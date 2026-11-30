@@ -11,6 +11,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -142,7 +143,7 @@ class WebFlowTest {
         mvc.perform(get("/stats").param("date", "20261115").param("box", "3")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("이날 당일 상위 3두를 박스로 샀다면")))
                 .andExpect(content().string(containsString("쌍승 6조합")))
-                .andExpect(content().string(containsString("복승 81%")));
+                .andExpect(content().string(not(containsString("최근 누적 · "))));   // '최근 누적 박스 손익' 카드는 뺐음
         mvc.perform(get("/stats").param("date", "20990101")).andExpect(status().isOk())        // 없는 날은 최근 날로
                 .andExpect(content().string(containsString("11월 15일 (일)")));
         mvc.perform(get("/admin")).andExpect(status().isOk());
