@@ -20,6 +20,8 @@ import java.util.function.Function;
  */
 @Service
 public class StatsService {
+    /** 전날 예상 모델 v2(출전 수 반영) 적용 첫 경주일 */
+    static final String PRE_V2_FROM = "20261128";
 
     public static final int REFERENCE_MEET = 4;
 
@@ -357,6 +359,9 @@ public class StatsService {
         public final List<String> dates = new ArrayList<>();
         public String date;
         public final Agg day = new Agg(), rolling = new Agg();
+        /** 전날 예상 모델 v1(~11/27) / v2(11/28~, 출전 수 반영) 각각의 전날 1위 적중 — 모든 날짜 */
+        public final Agg preV1 = new Agg(), preV2 = new Agg();
+        public String getPreV2Since() { return "11/28"; }
         /** 박스 두수: 3·4·5 */
         public int boxK = 5;
         /** 과거 2년(2025~2026, 3,969경주) 같은 박스의 승식별 회수율 */
@@ -542,6 +547,8 @@ public class StatsService {
         sel.sort(Comparator.comparingInt((RaceRec r) -> r.meet == REFERENCE_MEET ? 9 : r.meet).thenComparingInt(r -> r.rcNo));
         rp.races.addAll(sel);
         for (RaceRec r : sel) if (r.official) rp.day.add(r);
+        for (Map.Entry<String, List<RaceRec>> e : byDate.entrySet())
+            for (RaceRec r : e.getValue()) if (r.official) (e.getKey().compareTo(PRE_V2_FROM) >= 0 ? rp.preV2 : rp.preV1).add(r);
         List<String> window = new ArrayList<>();
         for (String d : byDate.keySet()) if (d.compareTo(rp.date) <= 0 && window.size() < ROLLING_DAYS) window.add(d);
         rp.rollingDays = window.size();

@@ -112,6 +112,7 @@ class WebFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("36.4% (4)")))
                 .andExpect(content().string(containsString("당일 1위 적중")))
+                .andExpect(content().string(containsString("전날 예상 모델 v2")))
                 .andExpect(content().string(containsString("승식별 회수율")))
                 .andExpect(content().string(containsString("이날 당일 분석은 얼마나 맞았나")))
                 .andExpect(content().string(containsString("11월 15일 (일)")))

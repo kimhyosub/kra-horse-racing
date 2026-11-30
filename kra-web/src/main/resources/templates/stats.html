@@ -145,6 +145,10 @@
       <span>당일 5두 중 3착 안 평균 <b th:text="|${rp.rolling.dayTop3In5Avg}두|"></b></span>
       <span>전날 예상 1위 적중 <b th:text="${rp.rolling.pre1Rate}"></b> <small th:text="|(${rp.rolling.pre1}/${rp.rolling.n}경주 전체)|"></small></span>
     </div>
+    <p class="rp-model">
+      <b>전날 예상 모델 v2</b> <span th:text="|${rp.preV2Since} 경주부터 출전 수를 반영했습니다 (노장을 높게·신예를 낮게 보던 편향 보정).|"></span>
+      <span th:if="${rp.preV2.n > 0}" th:text="|전날 1위 적중 v2 ${rp.preV2.pre1Rate} (${rp.preV2.pre1}/${rp.preV2.n}) · 이전 v1 ${rp.preV1.pre1Rate} (${rp.preV1.pre1}/${rp.preV1.n})|"></span>
+    </p>
 
 
     <!-- 추이 -->
