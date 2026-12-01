@@ -40,6 +40,7 @@ class PublicBetaTest {
         for (String u : new String[]{"/r/20261115/1/7", "/r/20261115/1/7/score", "/stats", "/model", "/about"})
             mvc.perform(get(u)).andExpect(status().isOk())
                     .andExpect(content().string(containsString("1336")))          // 바닥글 고지
+                    .andExpect(content().string(containsString("instagram.com/gachima_kr"))) // 바닥글 SNS
                     .andExpect(content().string(containsString("관리자 로그인")))
                     .andExpect(content().string(not(containsString("로그아웃"))));
         mvc.perform(get("/robots.txt")).andExpect(status().isOk()).andExpect(content().string(containsString("Disallow: /admin")));

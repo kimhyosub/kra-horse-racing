@@ -134,7 +134,7 @@ slides.append(f'''<div class="card dark">{brand()}{page(6)}
 <h2 style="color:#fff">경주 전 예상을 고정하고<br>결과를 그대로 공개합니다</h2>
 <div style="margin-top:36px">{pills}</div>
 <div class="url">gachima.co.kr</div>
-<div class="tg">텔레그램 채널 @gachima_kr · 무료</div>
+<div class="tg">인스타그램 · 텔레그램 채널 @gachima_kr</div>
 <div class="foot">{FOOT}</div></div>''')
 
 with sync_playwright() as p:

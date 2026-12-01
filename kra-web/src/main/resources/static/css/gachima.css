@@ -600,6 +600,8 @@ a.btn{text-decoration:none;display:inline-block}
 .calib tr.thin td{opacity:.55}
 @media (max-width:560px){.vs-row{grid-template-columns:92px 1fr auto;gap:8px}.vs-row small{display:none}.calib td small{display:none}.calib th,.calib td{padding:7px 4px}.calib .bars{width:34%}}
 .foot-legal .foot-src{color:var(--muted);font-size:12px}
+.foot-legal .foot-sns{font-size:12px}
+.foot-legal .foot-sns a{color:var(--ink);font-weight:700;text-decoration:none;margin-left:4px}
 
 /* 첫 화면 */
 .home .hm-hero{background:var(--ink);color:var(--paper);border-radius:18px;padding:20px 20px 16px;margin:6px 0 12px}
