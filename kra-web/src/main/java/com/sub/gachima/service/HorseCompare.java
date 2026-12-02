@@ -189,7 +189,7 @@ public final class HorseCompare {
                     if (h.firstStart) { Cell c = new Cell(); c.text = "첫 출전"; return c; }
                     return num(dblOf(h.facts.get("days")), "%.0f", "일", false);
                 }),
-                def("진료 1년", "경주 전 1년 진료 기록", Best.NONE, h -> {
+                def("진료 기록", clinicHint(hs), Best.NONE, h -> {
                     Integer n = intOf(h.cmp.get("clinicN"));
                     if (n == null) return new Cell();
                     Cell c = new Cell(); c.v = n.doubleValue(); c.text = n + "건";
@@ -217,8 +217,22 @@ public final class HorseCompare {
             }
             t.clinics.add(c);
         }
+        t.clinicSince = since(hs) == null ? null : since(hs).replace('-', '.');
         t.clinics.sort((a, b) -> b.items.size() != a.items.size() ? b.items.size() - a.items.size() : a.h.no - b.h.no);
         return t;
+    }
+
+    /** 진료 기록이 있는 기간: "10/31 이후" (자료가 한 달 남짓부터 쌓여 가므로 기간을 밝힌다) */
+    public String clinicSince;
+
+    static String since(List<EntryView> hs) {
+        for (EntryView h : hs) { String s = str(h.cmp.get("clinicFrom")); if (s != null) return s; }
+        return null;
+    }
+
+    static String clinicHint(List<EntryView> hs) {
+        String s = since(hs);
+        return s == null ? "경주 전 진료" : md(s) + " 이후";
     }
 
     private void add(List<EntryView> hs, Group g, List<ColDef> defs) {

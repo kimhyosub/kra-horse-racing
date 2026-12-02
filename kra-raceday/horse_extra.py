@@ -100,7 +100,7 @@ def fetch_clinic(key, out, horses, max_pages=40):
     p = os.path.join(out, 'horse-clinic.json')
     if os.path.exists(p) and dt.date.fromtimestamp(os.path.getmtime(p)) == dt.date.today():
         old = load(p)
-        if old.get('_src') == CLINIC and all(h in old for h in horses):
+        if old.get('_src') == CLINIC and old.get('_from') and all(h in old for h in horses):
             print('  진료현황: 오늘 이미 받음'); return
     today = dt.date.today().isoformat()
     by, page, got, total = {}, 1, 0, 0
@@ -118,13 +118,25 @@ def fetch_clinic(key, out, horses, max_pages=40):
         page += 1
     if not by:
         print('  진료현황: 받은 기록 없음 → 기존 파일 유지'); return
-    cl = {no: {'at': today, 'items': sorted(v, key=lambda r: r['d'], reverse=True)} for no, v in by.items()}
+    # API 는 최근 한 달 남짓만 준다 → 전에 받아 둔 기록과 합쳐서 기간을 늘려 간다 (같은 날·병명·병원은 하나로)
+    old = load(p) if os.path.exists(p) else {}
+    if old.get('_src') != CLINIC: old = {}
+    first = min(r['d'] for v in by.values() for r in v)
+    since = min([first] + ([old['_from']] if old.get('_from') else []))
+    cl = {}
+    for no in set(by) | {k for k in old if not k.startswith('_')}:
+        seen, items = set(), []
+        for r in by.get(no, []) + old.get(no, {}).get('items', []):
+            k = (r.get('d'), r.get('ill'), r.get('place'))
+            if k in seen: continue
+            seen.add(k); items.append(r)
+        cl[no] = {'at': today, 'items': sorted(items, key=lambda r: r['d'], reverse=True)}
     for h in horses:
         cl.setdefault(h, {'at': today, 'items': []})
     cl['_src'] = CLINIC   # 어느 API로 만든 파일인지 (예전 API141 파일은 다시 받는다)
+    cl['_from'] = since   # 이 날짜 이후 기록을 갖고 있음
     save(p, cl)
-    first = min(r['d'] for v in by.values() for r in v)
-    print(f'  진료현황 {got:,}건 / 전체 {total:,}건 (호출 {page}건), {first} 이후, 말 {len(by):,}두 · 출전마 중 기록 있음 {sum(1 for h in horses if h in by)}/{len(horses)}두')
+    print(f'  진료현황 {got:,}건 / 전체 {total:,}건 (호출 {page}건), 이번 {first} 이후 · 쌓인 기록 {since} 이후, 말 {len(by):,}두 · 출전마 중 기록 있음 {sum(1 for h in horses if h in by)}/{len(horses)}두')
 
 
 def main():

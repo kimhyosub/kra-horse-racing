@@ -183,6 +183,8 @@ def cmp_for(h, nm, P, day, meet, extra):
         items = [x for x in cl.get('items', []) if str(x.get('d', '')) >= lim and str(x.get('d', '')) < day.strftime('%Y-%m-%d')]
         c['clinic'] = sorted(items, key=lambda x: x.get('d', ''), reverse=True)[:20]
         c['clinicN'] = len(items)
+        since = (extra or {}).get('clinic', {}).get('_from')
+        if since: c['clinicFrom'] = max(since, lim)   # 진료 기록이 있는 기간의 시작일
     return c
 
 
