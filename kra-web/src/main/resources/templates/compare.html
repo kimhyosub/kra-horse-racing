@@ -32,7 +32,14 @@
   <div class="howto">
     <b>말 비교</b>
     <span>점수 없이 한국마사회 공식 기록을 그대로 나란히 놓았습니다. <b class="cp-best-k">굵은 칸</b>은 레이팅·기록·상금·승률처럼 좋고 나쁨이 분명한 항목에서 이 경주 가장 좋은 값입니다.</span>
-    <span>머리글을 누르면 그 항목으로 정렬됩니다. 같은 말은 모든 표에서 같은 번호 색입니다.</span>
+    <span>위 <b>보기</b>에서 보고 싶은 묶음만 켜 두세요(이 기기에 기억됩니다). 머리글을 누르면 그 항목으로 정렬됩니다. 같은 말은 모든 표에서 같은 번호 색입니다.</span>
+  </div>
+
+  <div class="cp-pick" role="group" aria-label="보고 싶은 항목">
+    <span class="cp-pick-l">보기</span>
+    <button type="button" th:each="g : ${t.groups}" th:attr="data-g=${g.key}" aria-pressed="true" th:text="${g.title.split(' · ')[0] == '속도' ? '속도' : g.title}"></button>
+    <button type="button" data-g="clinic" aria-pressed="true" th:if="${t.clinicChecked > 0}">진료 기록</button>
+    <button type="button" class="cp-all" data-all="1">전체</button>
   </div>
 
   <section class="cp" th:each="g : ${t.groups}" th:id="|cp-${g.key}|">
@@ -85,6 +92,34 @@
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>
 </div>
 <script>
+// 보고 싶은 묶음만: 칩을 누르면 켜고 끔. 고른 것은 이 기기에 기억 (저장이 안 되는 환경이면 그냥 이번만)
+(function () {
+  var KEY = 'gachima.cmp.hide', bar = document.querySelector('.cp-pick'); if (!bar) return;
+  var btns = bar.querySelectorAll('button[data-g]'), hide = {};
+  try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(function (k) { hide[k] = 1; }); } catch (e) {}
+  function apply() {
+    var shown = 0;
+    btns.forEach(function (b) {
+      var k = b.getAttribute('data-g'), on = !hide[k], sec = document.getElementById('cp-' + k);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (sec) sec.hidden = !on;
+      if (on) shown++;
+    });
+    bar.querySelector('.cp-all').setAttribute('aria-pressed', shown === btns.length ? 'true' : 'false');
+    try { localStorage.setItem(KEY, JSON.stringify(Object.keys(hide))); } catch (e) {}
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-g');
+      if (hide[k]) delete hide[k]; else hide[k] = 1;
+      var left = 0; btns.forEach(function (x) { if (!hide[x.getAttribute('data-g')]) left++; });
+      if (!left) delete hide[k];   // 하나는 남긴다
+      apply();
+    });
+  });
+  bar.querySelector('.cp-all').addEventListener('click', function () { hide = {}; apply(); });
+  apply();
+})();
 // 머리글을 누르면 정렬. 첫 클릭은 좋은 쪽부터(기록·순위는 작은 값, 나머지는 큰 값), 값 없는 말은 늘 맨 뒤
 document.querySelectorAll('.cp-t').forEach(function (t) {
   var cur = -1, dir = 1;

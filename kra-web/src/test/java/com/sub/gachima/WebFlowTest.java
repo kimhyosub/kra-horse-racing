@@ -106,6 +106,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("2026.09.01")))      // 진료 기록 전체 목록
                 .andExpect(content().string(containsString("출전마 2두 중 1두 기록 있음")))
                 .andExpect(content().string(containsString("cp-spark")))        // 마체중 흐름
+                .andExpect(content().string(containsString("data-g=\"speed\"")))  // 보고 싶은 묶음 고르기
                 .andExpect(content().string(containsString("class=\"best\"")));
         mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")));
 
