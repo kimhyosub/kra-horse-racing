@@ -181,7 +181,7 @@ def cmp_for(h, nm, P, day, meet, extra):
     if cl is not None:
         lim = (day - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
         items = [x for x in cl.get('items', []) if str(x.get('d', '')) >= lim and str(x.get('d', '')) < day.strftime('%Y-%m-%d')]
-        c['clinic'] = sorted(items, key=lambda x: x.get('d', ''), reverse=True)[:10]
+        c['clinic'] = sorted(items, key=lambda x: x.get('d', ''), reverse=True)[:20]
         c['clinicN'] = len(items)
     return c
 

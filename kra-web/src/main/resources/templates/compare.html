@@ -65,6 +65,20 @@
     </table>
   </section>
 
+  <section class="cp" id="cp-clinic" th:if="${t.clinicChecked > 0}">
+    <h2>진료 기록</h2>
+    <p class="cp-note" th:text="|경주 전 1년, 한국마사회 공개 진료 내역 · 출전마 ${t.clinicChecked}두 중 ${#lists.size(t.clinics)}두 기록 있음|"></p>
+    <p class="cp-note" th:if="${t.clinics.isEmpty()}">이 경주 출전마는 최근 1년 진료 기록이 없습니다.</p>
+    <details class="cp-cl" th:each="c : ${t.clinics}" th:attr="open=${#lists.size(t.clinics) <= 4} ? 'open' : null">
+      <summary><span class="cp-hn"><th:block th:insert="~{fragments :: cloth(${c.h.no})}"></th:block><b th:text="${c.h.name}"></b></span>
+        <span class="cp-cln" th:text="|${#lists.size(c.items)}건|"></span></summary>
+      <ul>
+        <li th:each="it : ${c.items}"><span class="d" th:text="${it['d']}"></span><b th:text="${it['ill']}"></b>
+          <small th:if="${it['place'] != null}" th:text="${it['place']}"></small></li>
+      </ul>
+    </details>
+  </section>
+
   <p class="hint" th:unless="${t.hasExtra}">최근 거래가와 경주 전 1년 진료 기록은 곧 붙습니다.</p>
   <p class="hint">기록 출처: 한국마사회 공개 자료(공공데이터포털). 진료 기록은 마사회가 공개한 경주 전 1년 내역이며, 진료가 있었다고 지금 아픈 것은 아닙니다.</p>
   <footer th:replace="~{fragments :: foot}"></footer>

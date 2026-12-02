@@ -103,6 +103,8 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("1억 6,500만")))     // 통산 상금
                 .andExpect(content().string(containsString("3,500만")))         // 최근 거래가
                 .andExpect(content().string(containsString("인후두염")))        // 진료 기록
+                .andExpect(content().string(containsString("2026.09.01")))      // 진료 기록 전체 목록
+                .andExpect(content().string(containsString("출전마 2두 중 1두 기록 있음")))
                 .andExpect(content().string(containsString("cp-spark")))        // 마체중 흐름
                 .andExpect(content().string(containsString("class=\"best\"")));
         mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")));

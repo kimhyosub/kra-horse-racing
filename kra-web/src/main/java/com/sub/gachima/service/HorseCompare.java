@@ -42,6 +42,15 @@ public final class HorseCompare {
     }
 
     public final List<Group> groups = new ArrayList<>();
+
+    /** 진료 기록 전체 (경주 전 1년, 최근 것부터). 기록이 있는 말만, 많은 순 */
+    public static class Clinic {
+        public EntryView h;
+        public List<Map<String, String>> items = new ArrayList<>();
+    }
+    public final List<Clinic> clinics = new ArrayList<>();
+    /** 진료 자료를 받은 말 수 (0이면 아직 못 받음) */
+    public int clinicChecked;
     public boolean hasExtra;   // 거래가·진료 자료가 들어왔나
 
     private interface Maker { Cell make(EntryView h); }
@@ -187,6 +196,23 @@ public final class HorseCompare {
                     return c;
                 }),
                 def("심판 지적", "최근 180일", Best.NONE, h -> num(dblOf(h.facts.get("ref180")), "%.0f", "건", true))));
+        for (EntryView h : hs) {
+            if (!h.cmp.containsKey("clinicN")) continue;
+            t.clinicChecked++;
+            Object o = h.cmp.get("clinic");
+            if (!(o instanceof List) || ((List<?>) o).isEmpty()) continue;
+            Clinic c = new Clinic(); c.h = h;
+            for (Object x : (List<?>) o) {
+                Map<String, Object> m = obj(x);
+                Map<String, String> it = new LinkedHashMap<>();
+                it.put("d", str(m.get("d")) == null ? "" : str(m.get("d")).replace('-', '.'));
+                it.put("ill", str(m.get("ill")) == null ? "(병명 없음)" : str(m.get("ill")));
+                it.put("place", str(m.get("place")));
+                c.items.add(it);
+            }
+            t.clinics.add(c);
+        }
+        t.clinics.sort((a, b) -> b.items.size() != a.items.size() ? b.items.size() - a.items.size() : a.h.no - b.h.no);
         return t;
     }
 
