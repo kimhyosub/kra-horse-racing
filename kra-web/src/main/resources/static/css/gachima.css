@@ -851,3 +851,4 @@ details.howto[open]{display:grid;gap:4px}
   .cpx .cp-hn{gap:4px}
   .cpx .cp-hn .cloth{width:20px;height:20px;font-size:11px}
 }
+.cp-cl li.f b{font-weight:400;color:var(--muted)}

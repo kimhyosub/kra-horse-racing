@@ -181,8 +181,10 @@ def cmp_for(h, nm, P, day, meet, extra):
     if cl is not None:
         lim = (day - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
         items = [x for x in cl.get('items', []) if str(x.get('d', '')) >= lim and str(x.get('d', '')) < day.strftime('%Y-%m-%d')]
+        # 병명 없이 장제소(편자 다는 곳)에 남은 기록은 진료가 아니라 발굽 관리 → 표시만 하고 건수에서 뺀다
+        items = [dict(x, ill='장제(편자 관리)', f=1) if not x.get('ill') and '장제' in str(x.get('place') or '') else x for x in items]
         c['clinic'] = sorted(items, key=lambda x: x.get('d', ''), reverse=True)[:20]
-        c['clinicN'] = len(items)
+        c['clinicN'] = sum(1 for x in items if not x.get('f'))
         since = (extra or {}).get('clinic', {}).get('_from')
         if since: c['clinicFrom'] = max(since, lim)   # 진료 기록이 있는 기간의 시작일
     return c

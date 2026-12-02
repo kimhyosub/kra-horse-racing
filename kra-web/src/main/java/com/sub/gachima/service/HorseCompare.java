@@ -52,6 +52,8 @@ public final class HorseCompare {
     public static class Clinic {
         public EntryView h;
         public List<Map<String, String>> items = new ArrayList<>();
+        /** 진료 건수 (장제 기록 뺀 것), 장제 건수 */
+        public int n, farrier;
     }
     public final List<Clinic> clinics = new ArrayList<>();
     /** 진료 자료를 받은 말 수 (0이면 아직 못 받음) */
@@ -194,9 +196,11 @@ public final class HorseCompare {
                     if (n == null) return new Cell();
                     Cell c = new Cell(); c.v = n.doubleValue(); c.text = n + "건";
                     List<?> items = h.cmp.get("clinic") instanceof List ? (List<?>) h.cmp.get("clinic") : Collections.emptyList();
-                    if (!items.isEmpty()) {
-                        Map<String, Object> x = obj(items.get(0));
+                    for (Object o : items) {                         // 가장 최근 진료 (장제 기록은 건너뜀)
+                        Map<String, Object> x = obj(o);
+                        if (x.get("f") != null) continue;
                         c.sub = md(str(x.get("d"))) + " " + (str(x.get("ill")) == null ? "" : str(x.get("ill")));
+                        break;
                     }
                     return c;
                 }),
@@ -213,12 +217,13 @@ public final class HorseCompare {
                 it.put("d", str(m.get("d")) == null ? "" : str(m.get("d")).replace('-', '.'));
                 it.put("ill", str(m.get("ill")) == null ? "(병명 없음)" : str(m.get("ill")));
                 it.put("place", str(m.get("place")));
+                if (m.get("f") != null) { it.put("f", "1"); c.farrier++; } else c.n++;
                 c.items.add(it);
             }
             t.clinics.add(c);
         }
         t.clinicSince = since(hs) == null ? null : since(hs).replace('-', '.');
-        t.clinics.sort((a, b) -> b.items.size() != a.items.size() ? b.items.size() - a.items.size() : a.h.no - b.h.no);
+        t.clinics.sort((a, b) -> b.n != a.n ? b.n - a.n : a.h.no - b.h.no);
         return t;
     }
 

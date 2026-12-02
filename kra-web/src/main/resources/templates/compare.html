@@ -88,9 +88,9 @@
     <p class="cp-note" th:if="${t.clinics.isEmpty()}">이 경주 출전마는 이 기간 진료 기록이 없습니다.</p>
     <details class="cp-cl" th:each="c : ${t.clinics}" th:attr="open=${#lists.size(t.clinics) <= 4} ? 'open' : null">
       <summary><span class="cp-hn"><th:block th:insert="~{fragments :: cloth(${c.h.no})}"></th:block><b th:text="${c.h.name}"></b></span>
-        <span class="cp-cln" th:text="|${#lists.size(c.items)}건|"></span></summary>
+        <span class="cp-cln" th:text="|진료 ${c.n}건${c.farrier > 0 ? ' · 장제 ' + c.farrier : ''}|"></span></summary>
       <ul>
-        <li th:each="it : ${c.items}"><span class="d" th:text="${it['d']}"></span><b th:text="${it['ill']}"></b>
+        <li th:each="it : ${c.items}" th:classappend="${it['f'] != null} ? 'f'"><span class="d" th:text="${it['d']}"></span><b th:text="${it['ill']}"></b>
           <small th:if="${it['place'] != null}" th:text="${it['place']}"></small></li>
       </ul>
     </details>
