@@ -132,6 +132,8 @@ public class RaceService {
 
     private void fill(RaceView v, Race race, DayModel model) {
         v.rcNo = race.getRcNo(); v.stTime = race.getStTime(); v.dist = race.getDist();
+        v.budamType = race.getBudamType(); v.rankCond = race.getRankCond();
+        v.ageCond = race.getAgeCond(); v.sexCond = race.getSexCond();
         Optional<DayInput> in = currentInput(race);
         v.inputSource = in.map(DayInput::getSource).orElse(null);
         v.inputBy = in.map(DayInput::getCreatedBy).orElse(null);
@@ -369,6 +371,8 @@ public class RaceService {
 
     public static class RaceView {
         public String date, meetName, stTime, track, inputSource, inputBy;
+        /** 경주 조건 (출전표): 부담 종류, 등급, 나이·성별 조건 */
+        public String budamType, rankCond, ageCond, sexCond;
         public int meet, rcNo, dist;
         public LocalDateTime inputAt;
         public List<MeetTab> meets = new ArrayList<>();

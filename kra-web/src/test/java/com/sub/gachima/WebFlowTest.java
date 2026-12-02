@@ -98,6 +98,8 @@ class WebFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/r/20261115/1/6/compare\"")))  // 경주 번호를 누르면 그 경주 비교
                 .andExpect(content().string(containsString("속도 · 오늘 1700m")))
+                .andExpect(content().string(containsString("핸디캡 · 국6등급 · 연령오픈")))   // 경주 조건 안내
+                .andExpect(content().string(containsString("핸디캡 경주: 레이팅이 높은")))
                 .andExpect(content().string(containsString("1:12.4")))          // 같은 거리 최고 기록
                 .andExpect(content().string(containsString("12전 2-1-3")))      // 통산 전적
                 .andExpect(content().string(containsString("1억 6,500만")))     // 통산 상금

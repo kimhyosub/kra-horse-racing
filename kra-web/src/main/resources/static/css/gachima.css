@@ -852,3 +852,8 @@ details.howto[open]{display:grid;gap:4px}
   .cpx .cp-hn .cloth{width:20px;height:20px;font-size:11px}
 }
 .cp-cl li.f b{font-weight:400;color:var(--muted)}
+.cp-cond{background:var(--value-soft);border-radius:12px;padding:10px 14px;display:grid;gap:4px}
+.cp-cond-t{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.cp-cond-t b{font:800 15px var(--display)}
+.cp-cond-t span{font:600 13px var(--num);color:var(--muted)}
+.cp-cond-x{margin:0;font-size:13px;line-height:1.5}

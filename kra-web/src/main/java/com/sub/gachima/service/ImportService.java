@@ -62,6 +62,11 @@ public class ImportService {
                 Race race = races.findByMeetDayAndRcNo(md, rc).orElseGet(Race::new);
                 race.setMeetDay(md); race.setRcNo(rc);
                 race.setStTime(r.path("stTime").asText()); race.setDist(r.path("dist").asInt());
+                JsonNode cond = r.path("cond");
+                if (cond.isObject()) {
+                    race.setBudamType(text(cond, "budam")); race.setRankCond(text(cond, "rank"));
+                    race.setAgeCond(text(cond, "age")); race.setSexCond(text(cond, "sex"));
+                }
                 if (r.path("div").isObject() && r.path("div").size() > 0) race.setDivJson(r.path("div").toString());
                 Map<Integer, Entry> byNo = new HashMap<>();
                 for (Entry e : race.getEntries()) byNo.put(e.getChulNo(), e);

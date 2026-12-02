@@ -44,6 +44,8 @@ public final class HorseCompare {
     }
 
     public final List<Group> groups = new ArrayList<>();
+    /** 경주 조건 안내: 제목 줄(예: "핸디캡 · 국6등급 · 연령오픈"), 부담 방식 풀이, 부담중량 범위 */
+    public String condTitle, condText, budamRange;
     /** 한 장짜리 표: 모든 묶음의 칸을 이어 붙인 것 (말 순서는 묶음마다 같음) */
     public final List<Col> allCols = new ArrayList<>();
     public final List<Row> table = new ArrayList<>();
@@ -73,6 +75,7 @@ public final class HorseCompare {
         hs.sort(Comparator.comparingInt(a -> a.no));
         t.hasExtra = hs.stream().anyMatch(h -> h.cmp.containsKey("amt") || h.cmp.containsKey("clinicN"));
 
+        t.cond(v, hs);
         t.add(hs, new Group("base", "기본", null), Arrays.asList(
                 def("나이·성별", null, Best.NONE, h -> {
                     Cell c = new Cell();
@@ -225,6 +228,27 @@ public final class HorseCompare {
         t.clinicSince = since(hs) == null ? null : since(hs).replace('-', '.');
         t.clinics.sort((a, b) -> b.n != a.n ? b.n - a.n : a.h.no - b.h.no);
         return t;
+    }
+
+    /** 부담 종류 풀이 (출전표의 budam 값: 핸디캡, 별정A~D, 마령, 정량 …) */
+    static String budamText(String b) {
+        if (b == null) return null;
+        if (b.contains("핸디")) return "핸디캡 경주: 레이팅이 높은 강한 말일수록 무거운 짐을 지워 차이를 줄인 경주입니다. 레이팅과 부담중량을 함께 보세요. 레이팅에 비해 가벼운 말이 조건상 유리합니다.";
+        if (b.contains("별정")) return "별정 경주: 정해진 기본 무게에 조건(그동안의 성적·상금 등)에 따라 무게를 더하거나 빼고, 암말·어린 말은 덜어 준 경주입니다. 부담중량 차이가 핸디캡보다 작은 편입니다.";
+        if (b.contains("마령")) return "마령 경주: 나이와 성별로만 무게를 정한 경주입니다. 같은 나이·성별이면 같은 무게라, 무게 보정 없이 실력 그대로 겨룹니다.";
+        if (b.contains("정량")) return "정량 경주: 정해진 무게를 지는 경주입니다(성별 등 일부만 조정). 실력 차이가 그대로 드러납니다.";
+        return null;
+    }
+
+    void cond(RaceView v, List<EntryView> hs) {
+        List<String> parts = new ArrayList<>();
+        for (String x : Arrays.asList(v.budamType, v.rankCond, v.ageCond, v.sexCond)) if (x != null && !x.isEmpty()) parts.add(x);
+        condTitle = parts.isEmpty() ? null : String.join(" · ", parts);
+        condText = budamText(v.budamType);
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (EntryView h : hs) { Double b = dblOf(h.facts.get("budam")); if (b != null && b > 0) { lo = Math.min(lo, b); hi = Math.max(hi, b); } }
+        if (hi > 0) budamRange = hi - lo < 0.05 ? String.format("부담중량 모두 %.1fkg", hi)
+                : String.format("부담중량 %.1f~%.1fkg (차이 %.1fkg)", lo, hi, hi - lo);
     }
 
     /** 진료 기록이 있는 기간: "10/31 이후" (자료가 한 달 남짓부터 쌓여 가므로 기간을 밝힌다) */

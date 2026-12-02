@@ -35,6 +35,11 @@
     <span><b class="cp-best-k">색칠한 칸</b>은 레이팅·기록·상금·승률처럼 좋고 나쁨이 분명한 항목에서 이 경주 가장 좋은 값입니다. 머리글을 누르면 정렬됩니다.</span>
   </div>
 
+  <div class="cp-cond" th:if="${t.condTitle != null or t.budamRange != null}">
+    <p class="cp-cond-t"><b th:text="${t.condTitle != null ? t.condTitle : '경주 조건'}"></b><span th:if="${t.budamRange != null}" th:text="${t.budamRange}"></span></p>
+    <p class="cp-cond-x" th:if="${t.condText != null}" th:text="${t.condText}"></p>
+  </div>
+
   <details class="cpk" id="cpk">
     <summary><b>항목 고르기</b> <span class="cpk-n"></span></summary>
     <div class="cpk-body">

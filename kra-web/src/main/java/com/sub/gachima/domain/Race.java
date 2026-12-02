@@ -22,6 +22,17 @@ public class Race {
 
     private int dist;
 
+    /** 경주 조건: 부담 종류(핸디캡·별정A·마령 …), 등급, 나이·성별 조건 — 출전표 그대로 */
+    private String budamType, rankCond, ageCond, sexCond;
+    public String getBudamType() { return budamType; }
+    public void setBudamType(String v) { this.budamType = v; }
+    public String getRankCond() { return rankCond; }
+    public void setRankCond(String v) { this.rankCond = v; }
+    public String getAgeCond() { return ageCond; }
+    public void setAgeCond(String v) { this.ageCond = v; }
+    public String getSexCond() { return sexCond; }
+    public void setSexCond(String v) { this.sexCond = v; }
+
     /** 실제 1·2·3착 조합의 승식별 확정 배당 {"단승":3.4,"복승":6.9,...} (수집 후) */
     @Column(length = 400)
     private String divJson;

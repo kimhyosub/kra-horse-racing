@@ -396,6 +396,11 @@ def export_day(a, date, pre, H, ref, raw_all, R, extra=None):
                     'cmp': cmp_for(h, nm, byhorse.get(h['hrNo']), day, m, extra)})   # 말 비교 화면
             t = str(st.get(rn, '')).replace('출발', '').strip().lstrip(':').strip()
             race = {'rcNo': int(rn), 'stTime': t, 'dist': int(d['rcDist'].iloc[0]), 'horses': horses}
+            rs = sub[K.num(sub['rcNo']) == rn]
+            if len(rs):   # 경주 조건 (말 비교 화면 안내)
+                cond = {k: text(rs.iloc[0].get(col)) for k, col in (('budam', 'budam'), ('rank', 'rank'), ('age', 'ageCond'), ('sex', 'sexCond'))}
+                cond = {k: v for k, v in cond.items() if v}
+                if cond: race['cond'] = cond
             if int(rn) in final and len(final[int(rn)]['odds']) >= 2:
                 race['final'] = final[int(rn)]
             if int(rn) in divs:
