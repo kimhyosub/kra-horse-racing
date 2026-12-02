@@ -58,12 +58,14 @@ class PublicBetaTest {
         mvc.perform(post("/r/20261115/1/7/input").with(csrf()).with(user("운영자").roles("ADMIN"))
                         .param("track", "양호").param("odds_1", "3.0").param("odds_2", "4.0").param("odds_3", "6.0"))
                 .andExpect(status().is3xxRedirection());
-        mvc.perform(get("/r/20261115/1/7").param("mode", "day"))
+        String page = mvc.perform(get("/r/20261115/1/7").param("mode", "day"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("마지막 입력")))
                 .andExpect(content().string(not(containsString("운영자"))))
-                .andExpect(content().string(not(containsString("텔레그램"))))
-                .andExpect(content().string(not(containsString("배당·마체중 입력"))));
+                .andExpect(content().string(not(containsString("배당·마체중 입력"))))
+                .andReturn().getResponse().getContentAsString();
+        // 입력 경로(텔레그램 등)는 본문에 안 보인다. 바닥글의 "텔레그램 채널" 링크는 공개 안내라 괜찮다.
+        org.junit.jupiter.api.Assertions.assertFalse(page.substring(0, page.indexOf("<footer")).contains("텔레그램"));
         mvc.perform(get("/r/20261115/1/7").param("mode", "day").with(user("운영자").roles("ADMIN")))
                 .andExpect(content().string(containsString("운영자")));
     }
