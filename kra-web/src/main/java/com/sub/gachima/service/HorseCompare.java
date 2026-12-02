@@ -87,6 +87,15 @@ public final class HorseCompare {
                     c.sub = str(h.cmp.get("prd"));
                     return c;
                 }),
+                def("최근 5경주", "왼쪽이 최근", Best.NONE, h -> {
+                    Cell c = new Cell();
+                    Object r = h.facts.get("recent");
+                    if (!(r instanceof List) || ((List<?>) r).isEmpty()) { if (h.firstStart) c.text = "첫 출전"; return c; }
+                    c.chips = new ArrayList<>();
+                    for (Object o : (List<?>) r) c.chips.add(String.valueOf(o));
+                    c.text = "";
+                    return c;
+                }),
                 def("레이팅", "마사회 능력 점수", Best.HIGH, h -> {
                     Double r = dblOf(h.facts.get("rating"));
                     if (r == null || r <= 0) { Cell c = new Cell(); c.text = "아직 없음"; return c; }   // 신마·출전 적은 말은 0(미부여)
@@ -139,6 +148,16 @@ public final class HorseCompare {
                     c.sub = intOf(b.get("n")) + "전 · " + md(str(b.get("d")));
                     return c;
                 }),
+                def("같은 거리 최근", "최근 3번 평균", Best.LOW, h -> {
+                    Map<String, Object> r = obj(h.cmp.get("recent"));
+                    Double tm = dblOf(r.get("t"));
+                    if (tm == null) return new Cell();
+                    Cell c = new Cell(); c.v = tm; c.text = time(tm);
+                    Double best = dblOf(obj(h.cmp.get("best")).get("t"));
+                    int n = intOf(r.get("n")) == null ? 0 : intOf(r.get("n"));
+                    c.sub = (n > 1 ? n + "번 평균" : "1번") + (best != null && tm - best >= 0.95 ? String.format(" · 최고보다 %.1f초 느림", tm - best) : "");
+                    return c;
+                }),
                 def("직전 기록", null, Best.NONE, h -> {
                     Map<String, Object> l = obj(h.cmp.get("last"));
                     Double tm = dblOf(l.get("t"));
@@ -154,15 +173,6 @@ public final class HorseCompare {
         t.add(hs, new Group("record", "전적", "1-2-3착 횟수"), Arrays.asList(
                 def("통산", null, Best.HIGH, h -> rec(h.cmp, "T")),
                 def("최근 1년", null, Best.HIGH, h -> rec(h.cmp, "Y")),
-                def("최근 5경주", "왼쪽이 최근", Best.NONE, h -> {
-                    Cell c = new Cell();
-                    Object r = h.facts.get("recent");
-                    if (!(r instanceof List) || ((List<?>) r).isEmpty()) { if (h.firstStart) c.text = "첫 출전"; return c; }
-                    c.chips = new ArrayList<>();
-                    for (Object o : (List<?>) r) c.chips.add(String.valueOf(o));
-                    c.text = "";
-                    return c;
-                }),
                 def("같은 거리", "±100m 입상/출전", Best.NONE, h -> {
                     Integer n = intOf(h.facts.get("distStarts")), p = intOf(h.facts.get("distTop3"));
                     if (n == null) return new Cell();

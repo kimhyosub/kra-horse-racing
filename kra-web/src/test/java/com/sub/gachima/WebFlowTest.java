@@ -101,6 +101,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("핸디캡 · 국6등급 · 연령오픈")))   // 경주 조건 안내
                 .andExpect(content().string(containsString("핸디캡 경주: 레이팅이 높은")))
                 .andExpect(content().string(containsString("1:12.4")))          // 같은 거리 최고 기록
+                .andExpect(content().string(containsString("최고보다 1.2초 느림")))  // 같은 거리 최근 3번 평균
                 .andExpect(content().string(containsString("12전 2-1-3")))      // 통산 전적
                 .andExpect(content().string(containsString("1억 6,500만")))     // 통산 상금
                 .andExpect(content().string(containsString("3,500만")))         // 최근 거래가

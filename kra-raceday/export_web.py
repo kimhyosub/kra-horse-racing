@@ -161,6 +161,8 @@ def cmp_for(h, nm, P, day, meet, extra):
         if len(same):
             b = same.loc[same['rcTime'].idxmin()]
             c['best'] = {'t': round(float(b['rcTime']), 1), 'd': b['date'].strftime('%Y-%m-%d'), 'n': int(len(same))}
+            r3 = same.iloc[-3:]   # 같은 거리 최근 3번 평균: 예전 최고 기록과 요즘 상태를 나눠 보기
+            c['recent'] = {'t': round(float(r3['rcTime'].mean()), 1), 'n': int(len(r3)), 'd': r3.iloc[-1]['date'].strftime('%Y-%m-%d')}
         if len(ok):
             l = ok.iloc[-1]
             c['last'] = {'t': round(float(l['rcTime']), 1), 'dist': int(l['rcDist']), 'd': l['date'].strftime('%Y-%m-%d'),
