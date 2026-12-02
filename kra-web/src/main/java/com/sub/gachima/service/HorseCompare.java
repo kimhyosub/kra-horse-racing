@@ -84,7 +84,11 @@ public final class HorseCompare {
                     c.sub = str(h.cmp.get("prd"));
                     return c;
                 }),
-                def("레이팅", null, Best.HIGH, h -> num(dblOf(h.facts.get("rating")), "%.0f", null, false)),
+                def("레이팅", "마사회 능력 점수", Best.HIGH, h -> {
+                    Double r = dblOf(h.facts.get("rating"));
+                    if (r == null || r <= 0) { Cell c = new Cell(); c.text = "아직 없음"; return c; }   // 신마·출전 적은 말은 0(미부여)
+                    return num(r, "%.0f", null, false);
+                }),
                 def("부담중량", "기수 포함 짊어지는 무게", Best.NONE, h -> num(dblOf(h.facts.get("budam")), "%.1f", "kg", false)),
                 def("기수", "이름 · 1년 승률", Best.HIGH, h -> person(h.jk, dblOf(h.facts.get("jkWin")), intOf(h.facts.get("jkStarts")))),
                 def("조교사", "이름 · 1년 승률", Best.HIGH, h -> person(h.tr, dblOf(h.facts.get("trWin")), intOf(h.facts.get("trStarts"))))));
