@@ -31,34 +31,43 @@
 
   <div class="howto">
     <b>말 비교</b>
-    <span>점수 없이 한국마사회 공식 기록을 그대로 나란히 놓았습니다. <b class="cp-best-k">굵은 칸</b>은 레이팅·기록·상금·승률처럼 좋고 나쁨이 분명한 항목에서 이 경주 가장 좋은 값입니다.</span>
-    <span>위 <b>보기</b>에서 보고 싶은 묶음만 켜 두세요(이 기기에 기억됩니다). 머리글을 누르면 그 항목으로 정렬됩니다. 같은 말은 모든 표에서 같은 번호 색입니다.</span>
+    <span>점수 없이 한국마사회 공식 기록을 그대로 한 표에 놓았습니다. 표를 <b>옆으로 넘기면</b> 다음 항목이 나오고, 말 이름은 왼쪽에 고정됩니다.</span>
+    <span><b class="cp-best-k">색칠한 칸</b>은 레이팅·기록·상금·승률처럼 좋고 나쁨이 분명한 항목에서 이 경주 가장 좋은 값입니다. 머리글을 누르면 정렬됩니다.</span>
   </div>
 
-  <div class="cp-pick" role="group" aria-label="보고 싶은 항목">
-    <span class="cp-pick-l">보기</span>
-    <button type="button" th:each="g : ${t.groups}" th:attr="data-g=${g.key}" aria-pressed="true" th:text="${g.title.split(' · ')[0] == '속도' ? '속도' : g.title}"></button>
-    <button type="button" data-g="clinic" aria-pressed="true" th:if="${t.clinicChecked > 0}">진료 기록</button>
-    <button type="button" class="cp-all" data-all="1">전체</button>
-  </div>
+  <details class="cpk" id="cpk">
+    <summary><b>항목 고르기</b> <span class="cpk-n"></span></summary>
+    <div class="cpk-body">
+      <fieldset th:each="g : ${t.groups}" th:attr="data-g=${g.key}">
+        <legend><label><input type="checkbox" class="cpk-g" th:attr="data-g=${g.key}" checked> <span th:text="${g.title}"></span></label></legend>
+        <label th:each="c : ${g.cols}"><input type="checkbox" class="cpk-c" th:attr="data-c=${c.key},data-g=${g.key}" checked> <span th:text="${c.label}"></span></label>
+      </fieldset>
+      <fieldset th:if="${t.clinicChecked > 0}">
+        <legend>표 아래</legend>
+        <label><input type="checkbox" class="cpk-x" data-x="cp-clinic" checked> 진료 기록 목록</label>
+      </fieldset>
+      <div class="cpk-act"><button type="button" data-act="all">모두 보기</button><button type="button" data-act="close">닫기</button></div>
+    </div>
+  </details>
 
-  <section class="cp" th:each="g : ${t.groups}" th:id="|cp-${g.key}|">
-    <h2 th:text="${g.title}"></h2>
-    <p class="cp-note" th:if="${g.note != null}" th:text="${g.note}"></p>
-    <table class="cp-t">
+  <div class="cpx-wrap">
+    <table class="cpx" id="cpx">
       <thead>
+        <tr class="cpx-g">
+          <th rowspan="2" class="cpx-h" data-c="h" data-asc="1">말</th>
+          <th th:each="g : ${t.groups}" th:attr="colspan=${#lists.size(g.cols)},data-g=${g.key}" th:text="${g.title}"></th>
+        </tr>
         <tr>
-          <th class="cp-h" data-asc="1">말</th>
-          <th th:each="c : ${g.cols}" th:attr="data-asc=${c.best.name() == 'LOW' ? '1' : '0'}">
+          <th th:each="c : ${t.allCols}" th:attr="data-c=${c.key},data-g=${c.group},data-asc=${c.best.name() == 'LOW' ? '1' : '0'}">
             <span th:text="${c.label}"></span><small th:if="${c.hint != null}" th:text="${c.hint}"></small></th>
         </tr>
       </thead>
       <tbody>
-        <tr th:each="r : ${g.rows}" th:classappend="${r.h.value} ? 'val'">
-          <td class="cp-h" th:attr="data-v=${r.h.no}">
+        <tr th:each="r : ${t.table}" th:classappend="${r.h.value} ? 'val'">
+          <td class="cpx-h" data-c="h" th:attr="data-v=${r.h.no}">
             <span class="cp-hn"><th:block th:insert="~{fragments :: cloth(${r.h.no})}"></th:block><b th:text="${r.h.name}"></b></span>
           </td>
-          <td th:each="c : ${r.cells}" th:attr="data-v=${c.sortKey}" th:classappend="${c.best} ? 'best'">
+          <td th:each="c, st : ${r.cells}" th:attr="data-v=${c.sortKey},data-c=${t.allCols[st.index].key}" th:classappend="${c.best} ? 'best'">
             <th:block th:if="${c.chips != null}"><span class="cp-chips"><i th:each="o : ${c.chips}" th:text="${o}"
                 th:classappend="${o == '1'} ? 'w' : (${o == '2' or o == '3'} ? 'p' : '')"></i></span></th:block>
             <th:block th:if="${c.chips == null}">
@@ -70,7 +79,8 @@
         </tr>
       </tbody>
     </table>
-  </section>
+  </div>
+  <p class="cpx-notes"><span th:each="g : ${t.groups}" th:if="${g.note != null}" th:text="|${g.title}: ${g.note}|"></span></p>
 
   <section class="cp" id="cp-clinic" th:if="${t.clinicChecked > 0}">
     <h2>진료 기록</h2>
@@ -92,43 +102,46 @@
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>
 </div>
 <script>
-// 보고 싶은 묶음만: 칩을 누르면 켜고 끔. 고른 것은 이 기기에 기억 (저장이 안 되는 환경이면 그냥 이번만)
+// 칸 고르기: 고른 칸은 이 기기에 기억 (저장이 안 되는 환경이면 이번만). 머리글 누르면 정렬 (첫 클릭은 좋은 쪽부터, 값 없는 말은 늘 맨 뒤)
 (function () {
-  var KEY = 'gachima.cmp.hide', bar = document.querySelector('.cp-pick'); if (!bar) return;
-  var btns = bar.querySelectorAll('button[data-g]'), hide = {};
+  var KEY = 'gachima.cmp.cols', t = document.getElementById('cpx'), box = document.getElementById('cpk');
+  if (!t || !box) return;
+  var hide = {};
   try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(function (k) { hide[k] = 1; }); } catch (e) {}
+  var cs = box.querySelectorAll('.cpk-c'), gs = box.querySelectorAll('.cpk-g'), xs = box.querySelectorAll('.cpk-x');
   function apply() {
     var shown = 0;
-    btns.forEach(function (b) {
-      var k = b.getAttribute('data-g'), on = !hide[k], sec = document.getElementById('cp-' + k);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (sec) sec.hidden = !on;
-      if (on) shown++;
+    cs.forEach(function (c) { var k = c.getAttribute('data-c'); c.checked = !hide[k]; if (c.checked) shown++; });
+    t.querySelectorAll('[data-c]').forEach(function (el) { var k = el.getAttribute('data-c'); el.hidden = k !== 'h' && !!hide[k]; });
+    gs.forEach(function (g) {
+      var k = g.getAttribute('data-g'), n = 0, all = box.querySelectorAll('.cpk-c[data-g="' + k + '"]');
+      all.forEach(function (c) { if (c.checked) n++; });
+      g.checked = n === all.length; g.indeterminate = n > 0 && n < all.length;
+      var th = t.querySelector('tr.cpx-g th[data-g="' + k + '"]');
+      if (th) { th.colSpan = Math.max(n, 1); th.hidden = n === 0; }
     });
-    bar.querySelector('.cp-all').setAttribute('aria-pressed', shown === btns.length ? 'true' : 'false');
+    xs.forEach(function (x) { var k = x.getAttribute('data-x'), el = document.getElementById(k); x.checked = !hide[k]; if (el) el.hidden = !!hide[k]; });
+    box.querySelector('.cpk-n').textContent = shown + '/' + cs.length + '칸';
     try { localStorage.setItem(KEY, JSON.stringify(Object.keys(hide))); } catch (e) {}
   }
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var k = b.getAttribute('data-g');
-      if (hide[k]) delete hide[k]; else hide[k] = 1;
-      var left = 0; btns.forEach(function (x) { if (!hide[x.getAttribute('data-g')]) left++; });
-      if (!left) delete hide[k];   // 하나는 남긴다
-      apply();
-    });
-  });
-  bar.querySelector('.cp-all').addEventListener('click', function () { hide = {}; apply(); });
+  cs.forEach(function (c) { c.addEventListener('change', function () { var k = c.getAttribute('data-c'); if (c.checked) delete hide[k]; else hide[k] = 1; apply(); }); });
+  gs.forEach(function (g) { g.addEventListener('change', function () {
+    box.querySelectorAll('.cpk-c[data-g="' + g.getAttribute('data-g') + '"]').forEach(function (c) { var k = c.getAttribute('data-c'); if (g.checked) delete hide[k]; else hide[k] = 1; });
+    apply(); }); });
+  xs.forEach(function (x) { x.addEventListener('change', function () { var k = x.getAttribute('data-x'); if (x.checked) delete hide[k]; else hide[k] = 1; apply(); }); });
+  box.querySelector('[data-act="all"]').addEventListener('click', function () { hide = {}; apply(); });
+  box.querySelector('[data-act="close"]').addEventListener('click', function () { box.open = false; });
   apply();
-})();
-// 머리글을 누르면 정렬. 첫 클릭은 좋은 쪽부터(기록·순위는 작은 값, 나머지는 큰 값), 값 없는 말은 늘 맨 뒤
-document.querySelectorAll('.cp-t').forEach(function (t) {
-  var cur = -1, dir = 1;
-  t.querySelectorAll('th').forEach(function (th, idx) {
+
+  var cur = null, dir = 1;
+  t.querySelectorAll('th[data-c]').forEach(function (th) {
     th.addEventListener('click', function () {
-      dir = (cur === idx) ? -dir : (th.getAttribute('data-asc') === '1' ? 1 : -1); cur = idx;
+      var k = th.getAttribute('data-c');
+      dir = (cur === k) ? -dir : (th.getAttribute('data-asc') === '1' ? 1 : -1); cur = k;
       var rows = Array.prototype.slice.call(t.tBodies[0].rows);
+      function val(r) { var c = r.querySelector('td[data-c="' + k + '"]'); return c ? c.getAttribute('data-v') : ''; }
       rows.sort(function (a, b) {
-        var x = a.cells[idx].getAttribute('data-v'), y = b.cells[idx].getAttribute('data-v');
+        var x = val(a), y = val(b);
         if (x === '' && y === '') return 0; if (x === '') return 1; if (y === '') return -1;
         return dir * (parseFloat(x) - parseFloat(y));
       });
@@ -137,7 +150,7 @@ document.querySelectorAll('.cp-t').forEach(function (t) {
       th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
     });
   });
-});
+})();
 </script>
 </body>
 </html>

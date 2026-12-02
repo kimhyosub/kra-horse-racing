@@ -26,6 +26,8 @@ public final class HorseCompare {
 
     public static class Col {
         public final String label, hint; public final Best best;
+        /** 칸 이름표 (묶음:번호) — 화면에서 칸 고르기·기억에 쓴다 */
+        public String key, group;
         Col(String label, String hint, Best best) { this.label = label; this.hint = hint; this.best = best; }
     }
 
@@ -42,6 +44,9 @@ public final class HorseCompare {
     }
 
     public final List<Group> groups = new ArrayList<>();
+    /** 한 장짜리 표: 모든 묶음의 칸을 이어 붙인 것 (말 순서는 묶음마다 같음) */
+    public final List<Col> allCols = new ArrayList<>();
+    public final List<Row> table = new ArrayList<>();
 
     /** 진료 기록 전체 (경주 전 1년, 최근 것부터). 기록이 있는 말만, 많은 순 */
     public static class Clinic {
@@ -227,11 +232,15 @@ public final class HorseCompare {
             byCol.add(cells); keep.add(d.col);
         }
         if (keep.isEmpty()) return;
+        for (int i = 0; i < keep.size(); i++) { keep.get(i).key = g.key + i; keep.get(i).group = g.key; }
         g.cols = keep;
+        allCols.addAll(keep);
         for (int i = 0; i < hs.size(); i++) {
             Row r = new Row(); r.h = hs.get(i);
             for (List<Cell> cells : byCol) r.cells.add(cells.get(i));
             g.rows.add(r);
+            if (table.size() <= i) { Row all = new Row(); all.h = r.h; table.add(all); }
+            table.get(i).cells.addAll(r.cells);
         }
         groups.add(g);
     }
