@@ -1,16 +1,16 @@
-"""말 비교용 추가 정보: 최근 거래가·혈통(경주마정보 API310), 경주 전 1년 진료 내역(API141)
+"""말 비교용 추가 정보: 최근 거래가·혈통(경주마정보 API310), 진료 내역(경주마 진료현황 API16_1)
 
   python horse_extra.py --entries /srv/kra-data/entry-sheet.csv --from 20261204 --to 20261206 --out /srv/kra-data
 
 만드는 파일 (export_web.py --extra 가 읽는다)
   horse-info.json   {마번: {"amt": 원, "sire": 부마, "dam": 모마}}           — 경마장별 현역마 전체, 하루 한 번
-  horse-clinic.json {마번: {"at": 받은 날, "items": [{"d","ill","place"}]}}  — 출전마만, 6일 지나면 다시
+  horse-clinic.json {마번: {"at": 받은 날, "items": [{"d","ill","place"}]}}  — 경주마 진료현황(API16_1) 전체, 하루 한 번
 인증키는 환경변수 KRA_SERVICE_KEY. 실패해도 이미 있는 파일은 그대로 두고 0으로 끝낸다 (웹 갱신을 막지 않음).
 """
 import argparse, datetime as dt, json, os, re, sys, time, urllib.parse, urllib.request
 
 BASE = 'https://apis.data.go.kr/B551015'
-INFO, CLINIC = 'API310/raceHorseInfo', 'API141/clincList'
+INFO, CLINIC = 'API310/raceHorseInfo', 'API16_1/raceHorseClinic_1'
 
 
 def call(path, params, key):
@@ -94,29 +94,37 @@ def fetch_info(key, out, meets):
     print(f'  경주마정보 {len(info)}두, 거래가 있음 {sum(1 for v in info.values() if "amt" in v)}두 (호출 {calls}건)')
 
 
-def fetch_clinic(key, out, horses, limit):
+def fetch_clinic(key, out, horses, max_pages=40):
+    """경주마 진료현황 전체(최근 것부터)를 1,000건씩 받아 말별로 묶는다. 출전마는 기록이 없어도 빈 목록으로 남겨
+    '0건'(확인함)과 '-'(모름)을 구분한다."""
     p = os.path.join(out, 'horse-clinic.json')
-    cl = load(p)
-    today = dt.date.today()
-    todo = [h for h in horses if h not in cl or (today - dt.date.fromisoformat(cl[h].get('at', '2000-01-01'))).days >= 6]
-    print(f'  진료내역: 출전마 {len(horses)}두 중 새로 받을 말 {len(todo)}두')
-    done = 0
-    for h in todo[:limit]:
-        try:
-            items, total = call(CLINIC, {'hrno': h, 'pageNo': 1, 'numOfRows': 100}, key)
-        except Exception as e:
-            print(f'  진료내역 중단 ({h}): {e}'); break
-        rows = []
+    if os.path.exists(p) and dt.date.fromtimestamp(os.path.getmtime(p)) == dt.date.today():
+        old = load(p)
+        if old.get('_src') == CLINIC and all(h in old for h in horses):
+            print('  진료현황: 오늘 이미 받음'); return
+    today = dt.date.today().isoformat()
+    by, page, got, total = {}, 1, 0, 0
+    while page <= max_pages:
+        items, total = call(CLINIC, {'pageNo': page, 'numOfRows': 1000}, key)
         for x in items:
-            d = day(x.get('treaDt'))
-            if not d: continue
-            rows.append({k: v for k, v in (('d', d), ('ill', (x.get('illName') or '').strip() or None),
-                                           ('place', (x.get('treaPlceNm') or x.get('busnNm') or '').strip() or None)) if v})
-        cl[h] = {'at': today.isoformat(), 'items': rows}
-        done += 1
-        if done % 50 == 0: save(p, cl)
+            no = str(x.get('hrNo') or '').strip(); d = day(x.get('clinicDate'))
+            if not no or not d: continue
+            ill = [str(x.get(k) or '').strip() for k in ('illName1', 'illName2')]
+            ill = ' · '.join(i for i in ill if i and i != '-') or None
+            place = str(x.get('hospiName') or '').strip() or None
+            by.setdefault(no, []).append({k: v for k, v in (('d', d), ('ill', ill), ('place', place)) if v})
+        got += len(items)
+        if not items or got >= total: break
+        page += 1
+    if not by:
+        print('  진료현황: 받은 기록 없음 → 기존 파일 유지'); return
+    cl = {no: {'at': today, 'items': sorted(v, key=lambda r: r['d'], reverse=True)} for no, v in by.items()}
+    for h in horses:
+        cl.setdefault(h, {'at': today, 'items': []})
+    cl['_src'] = CLINIC   # 어느 API로 만든 파일인지 (예전 API141 파일은 다시 받는다)
     save(p, cl)
-    print(f'  진료내역 {done}두 받음 (호출 {done}건)')
+    first = min(r['d'] for v in by.values() for r in v)
+    print(f'  진료현황 {got:,}건 / 전체 {total:,}건 (호출 {page}건), {first} 이후, 말 {len(by):,}두 · 출전마 중 기록 있음 {sum(1 for h in horses if h in by)}/{len(horses)}두')
 
 
 def main():
@@ -126,7 +134,6 @@ def main():
     ap.add_argument('--to', dest='t', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--meets', default='1,2,3')
-    ap.add_argument('--limit', type=int, default=1500, help='진료내역 하루 호출 상한 (API 하루 3,000건)')
     a = ap.parse_args()
     key = (os.environ.get('KRA_SERVICE_KEY') or '').strip()
     if not key:
@@ -138,7 +145,7 @@ def main():
     if not horses:
         print(f'  {a.f}~{a.t} 출전마 없음 → 건너뜀'); return
     for name, fn in (('경주마정보', lambda: fetch_info(key, a.out, [m for m in a.meets.split(',') if m])),
-                     ('진료내역', lambda: fetch_clinic(key, a.out, horses, a.limit))):
+                     ('진료현황', lambda: fetch_clinic(key, a.out, horses))):
         try:
             fn()
         except Exception as ex:
