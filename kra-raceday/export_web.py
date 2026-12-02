@@ -175,7 +175,7 @@ def cmp_for(h, nm, P, day, meet, extra):
         if len(gap): c['gap'] = round(float(gap.clip(lower=0).mean()), 1)   # 1착과 평균 차이 (초)
     hx = (extra or {}).get('info', {}).get(str(h['hrNo']))
     if hx:
-        for k in ('amt', 'sire', 'dam'):
+        for k in ('amt', 'amtKind', 'sire', 'dam'):
             if hx.get(k) not in (None, ''): c[k] = hx[k]
     cl = (extra or {}).get('clinic', {}).get(str(h['hrNo']))
     if cl is not None:

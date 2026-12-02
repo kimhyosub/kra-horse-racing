@@ -35,10 +35,20 @@ def call(path, params, key):
 
 
 def won(v):
-    """'35,000,000' / 35000000 / '-' → 정수 원 (없으면 None)"""
+    """'35,000,000' / 35000000 / '-' → 정수 원 (없으면 None). '56,979천원' 은 천원 단위"""
     if v is None: return None
     s = re.sub(r'[^\d]', '', str(v))
-    return int(s) if s and int(s) > 0 else None
+    if not s or int(s) <= 0: return None
+    return int(s) * (1000 if '천원' in str(v) else 1)
+
+
+def price(x):
+    """hrLastAmt '56,979천원(개별)' / '자가생산', hrLastAmtEn '56,979,000 won' → (원, 종류)"""
+    ko = str(x.get('hrLastAmt') or '').strip()
+    kind = re.search(r'\(([^)]+)\)', ko)
+    kind = kind.group(1) if kind else (ko if ko and not re.search(r'\d', ko) and ko != '-' else None)
+    amt = won(x.get('hrLastAmtEn')) if re.search(r'\d', str(x.get('hrLastAmtEn') or '')) else won(ko)
+    return amt, kind
 
 
 def day(v):
@@ -72,7 +82,8 @@ def fetch_info(key, out, meets):
             for x in items:
                 no = str(x.get('hrNo') or '').strip()
                 if not no: continue
-                info[no] = {k: v for k, v in (('amt', won(x.get('hrLastAmt'))), ('sire', (x.get('faHrName') or '').strip() or None),
+                amt, kind = price(x)
+                info[no] = {k: v for k, v in (('amt', amt), ('amtKind', kind), ('sire', (x.get('faHrName') or '').strip() or None),
                                               ('dam', (x.get('moHrName') or '').strip() or None)) if v is not None}
             got += len(items)
             if not items or got >= total or page >= 20: break

@@ -155,7 +155,13 @@ public final class HorseCompare {
         t.add(hs, new Group("money", "상금 · 가격", "상금은 착순 상금 합계"), Arrays.asList(
                 def("통산 상금", null, Best.HIGH, h -> won(dblOf(obj(h.cmp.get("prize")).get("T")))),
                 def("1년 상금", null, Best.HIGH, h -> won(dblOf(obj(h.cmp.get("prize")).get("Y")))),
-                def("최근 거래가", "경매·매매 가격", Best.NONE, h -> won(dblOf(h.cmp.get("amt")))),
+                def("최근 거래가", "경매·개별 거래", Best.NONE, h -> {
+                    Cell c = won(dblOf(h.cmp.get("amt")));
+                    String kind = str(h.cmp.get("amtKind"));
+                    if (c.v == null && kind != null) c.text = kind;      // 자가생산 등 거래 없음
+                    else if (c.v != null) c.sub = kind;
+                    return c;
+                }),
                 def("혈통", "부마 · 모마", Best.NONE, h -> {
                     String s = str(h.cmp.get("sire")), d = str(h.cmp.get("dam"));
                     Cell c = new Cell();
