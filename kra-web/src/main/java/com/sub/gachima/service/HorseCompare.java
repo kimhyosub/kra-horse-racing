@@ -86,12 +86,8 @@ public final class HorseCompare {
                 }),
                 def("레이팅", null, Best.HIGH, h -> num(dblOf(h.facts.get("rating")), "%.0f", null, false)),
                 def("부담중량", "기수 포함 짊어지는 무게", Best.NONE, h -> num(dblOf(h.facts.get("budam")), "%.1f", "kg", false)),
-                def("기수 · 조교사", "1년 승률", Best.HIGH, h -> {
-                    Cell c = num(dblOf(h.facts.get("jkWin")), "%.1f", "%", false);
-                    String tw = dblOf(h.facts.get("trWin")) == null ? "-" : String.format("%.1f%%", dblOf(h.facts.get("trWin")));
-                    c.sub = (h.jk == null ? "" : h.jk) + " · 조 " + tw;
-                    return c;
-                })));
+                def("기수", "이름 · 1년 승률", Best.HIGH, h -> person(h.jk, dblOf(h.facts.get("jkWin")), intOf(h.facts.get("jkStarts")))),
+                def("조교사", "이름 · 1년 승률", Best.HIGH, h -> person(h.tr, dblOf(h.facts.get("trWin")), intOf(h.facts.get("trStarts"))))));
 
         t.add(hs, new Group("weight", "마체중", "경주 날 잰 말의 몸무게. 흐름은 최근 5경주"), Arrays.asList(
                 def("직전", null, Best.NONE, h -> {
@@ -277,6 +273,16 @@ public final class HorseCompare {
     }
 
     private static ColDef def(String label, String hint, Best best, Maker m) { return new ColDef(new Col(label, hint, best), m); }
+
+    /** 기수·조교사: 이름을 크게, 아래에 "1년 승률 12.0% (250전)" */
+    static Cell person(String name, Double win, Integer starts) {
+        Cell c = new Cell();
+        if (name == null && win == null) return c;
+        c.text = name == null ? "-" : name;
+        c.v = win;
+        if (win != null) c.sub = String.format("승률 %.1f%%", win) + (starts != null && starts > 0 ? " · " + starts + "전" : "");
+        return c;
+    }
 
     static Cell num(Double v, String fmt, String unit, boolean zeroIsValue) {
         Cell c = new Cell();
