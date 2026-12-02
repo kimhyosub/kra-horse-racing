@@ -93,6 +93,20 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("1·4·1착")))
                 .andExpect(content().string(containsString("기대값")));
 
+        // 말 비교: 기록·수치를 항목별 표로 (점수 없음)
+        mvc.perform(get("/r/20261115/1/7/compare"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/r/20261115/1/6/compare\"")))  // 경주 번호를 누르면 그 경주 비교
+                .andExpect(content().string(containsString("속도 · 오늘 1700m")))
+                .andExpect(content().string(containsString("1:12.4")))          // 같은 거리 최고 기록
+                .andExpect(content().string(containsString("12전 2-1-3")))      // 통산 전적
+                .andExpect(content().string(containsString("1억 6,500만")))     // 통산 상금
+                .andExpect(content().string(containsString("3,500만")))         // 최근 거래가
+                .andExpect(content().string(containsString("인후두염")))        // 진료 기록
+                .andExpect(content().string(containsString("cp-spark")))        // 마체중 흐름
+                .andExpect(content().string(containsString("class=\"best\"")));
+        mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")));
+
         // 가중치
         mvc.perform(get("/model").param("date", "20261115").param("meet", "1"))
                 .andExpect(status().isOk())

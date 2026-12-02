@@ -165,6 +165,7 @@ public class RaceService {
             x.g1 = dblOf(run.get("g1")); x.gap = dblOf(run.get("gap"));
             Map<String, Object> facts = readObj(e.getFactsJson());
             x.facts = facts;
+            x.cmp = readObj(e.getCmpJson());
             x.preWhy = readDoubles(e.getPreWhyJson());
             x.record = PreReasons.record(facts);
             x.reasons = PreReasons.of(x.preWhy, facts, 3);
@@ -482,6 +483,8 @@ public class RaceService {
         /** 전날 예상 근거: 기록 한 줄, 순위를 움직인 요인 */
         public String record = "";
         public Map<String, Object> facts = Collections.emptyMap();
+        /** 말 비교 화면용 기록·수치 (export_web.py cmp_for) */
+        public Map<String, Object> cmp = Collections.emptyMap();
         public Map<String, Double> preWhy = Collections.emptyMap();
         public List<PreReasons.Reason> reasons = new ArrayList<>(), dayReasons = new ArrayList<>();
         public double preP, preBar, odds, pm, p, ev, xm, xp;

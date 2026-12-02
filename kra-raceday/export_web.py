@@ -124,6 +124,81 @@ def facts_for(h, P, H, day, meet):
     return f
 
 
+def _int(v):
+    v = num_or_none(v, 0)
+    return v
+
+
+def _mmdd(d):
+    return f'{d.month}/{d.day}'
+
+
+def cmp_for(h, nm, P, day, meet, extra):
+    """말 비교 화면용 기록·수치 (점수 없이 있는 그대로). 없는 값은 넣지 않는다."""
+    c = {}
+    if nm is not None:
+        for k, col in (('sex', 'sex'), ('prd', 'prd'), ('owner', 'owName')):
+            t = text(nm.get(col))
+            if t: c[k] = t
+        rec = {}
+        for per in ('T', 'Y'):
+            n = _int(nm.get(f'rcCnt{per}'))
+            if n is not None:
+                rec[per] = [n, _int(nm.get(f'ord1Cnt{per}')) or 0, _int(nm.get(f'ord2Cnt{per}')) or 0, _int(nm.get(f'ord3Cnt{per}')) or 0]
+        if rec: c['rec'] = rec
+        prize = {k: _int(nm.get(col)) for k, col in (('T', 'chaksunT'), ('Y', 'chaksunY'), ('M6', 'chaksun_6m'))}
+        prize = {k: v for k, v in prize.items() if v is not None}
+        if prize: c['prize'] = prize
+    if P is not None and len(P):
+        bd = text(P.iloc[-1].get('birthday')) if 'birthday' in P.columns else None
+        if bd and len(bd) >= 8 and bd[:8].isdigit(): c['birth'] = f'{bd[:4]}-{bd[4:6]}-{bd[6:8]}'
+        w = P[P['bw'] > 0].iloc[-5:]
+        if len(w):
+            c['wt'] = [[_mmdd(d), int(b)] for d, b in zip(w['date'], w['bw'])]
+        ok = P[(P['rcTime'] > 0) & ~P['dnf']]
+        dist = num_or_none(h.get('rcDist'), 0)
+        same = ok[(ok['rcDist'] == dist) & (ok['meetc'] == int(meet))] if dist else ok.iloc[0:0]
+        if len(same):
+            b = same.loc[same['rcTime'].idxmin()]
+            c['best'] = {'t': round(float(b['rcTime']), 1), 'd': b['date'].strftime('%Y-%m-%d'), 'n': int(len(same))}
+        if len(ok):
+            l = ok.iloc[-1]
+            c['last'] = {'t': round(float(l['rcTime']), 1), 'dist': int(l['rcDist']), 'd': l['date'].strftime('%Y-%m-%d'),
+                         'same': bool(dist and int(l['rcDist']) == dist and int(l['meetc']) == int(meet))}
+        r4 = P.iloc[-4:]
+        g = r4['g1f'].dropna()
+        if len(g): c['g1f'] = round(float(g.mean()), 2)          # 마지막 200m 평균 (초)
+        s1 = pd.to_numeric(np.where(r4['meetc'].isin([3, 4]), r4['buS1fOrd'], r4['sjS1fOrd']), errors='coerce')
+        s1 = s1[s1 > 0]
+        if len(s1): c['s1'] = round(float(np.mean(s1)), 1)        # 초반 평균 순위
+        gap = (r4['behind'] * r4['rcDist'] / 1000).dropna()
+        if len(gap): c['gap'] = round(float(gap.clip(lower=0).mean()), 1)   # 1착과 평균 차이 (초)
+    hx = (extra or {}).get('info', {}).get(str(h['hrNo']))
+    if hx:
+        for k in ('amt', 'sire', 'dam'):
+            if hx.get(k) not in (None, ''): c[k] = hx[k]
+    cl = (extra or {}).get('clinic', {}).get(str(h['hrNo']))
+    if cl is not None:
+        lim = (day - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
+        items = [x for x in cl.get('items', []) if str(x.get('d', '')) >= lim and str(x.get('d', '')) < day.strftime('%Y-%m-%d')]
+        c['clinic'] = sorted(items, key=lambda x: x.get('d', ''), reverse=True)[:10]
+        c['clinicN'] = len(items)
+    return c
+
+
+def load_extra(data_dir):
+    """수집기 밖에서 받는 말 정보 (horse_extra.py 가 만든 파일). 없으면 빈 값"""
+    out = {}
+    for k, fn in (('info', 'horse-info.json'), ('clinic', 'horse-clinic.json')):
+        p = os.path.join(data_dir, fn) if data_dir else None
+        if p and os.path.exists(p):
+            try:
+                out[k] = json.load(open(p, encoding='utf-8'))
+            except Exception as e:
+                print(f'  {fn} 읽기 실패: {e}')
+    return out
+
+
 def results_for(R, date, meet):
     r = R[(R['rcDate'] == date) & (R['src_meet'].astype(str) == str(meet))]
     out, jk, final = {}, {}, {}
@@ -261,11 +336,12 @@ def export(a):
         if not dates:
             print(f'출전표에 {a.date_from}~{a.date_to} 경주일이 없습니다: {a.entries}')
             return
+    extra = load_extra(a.extra)
     for d in dates:
-        export_day(a, d, pre, H, ref, raw_all, R)
+        export_day(a, d, pre, H, ref, raw_all, R, extra)
 
 
-def export_day(a, date, pre, H, ref, raw_all, R):
+def export_day(a, date, pre, H, ref, raw_all, R, extra=None):
     raw = raw_all[raw_all['rcDate'].astype(str) == date]
     meets = [int(x) for x in a.meets.split(',')] if a.meets else sorted({int(x) for x in raw['src_meet'].astype(str)})
     doc = {'date': date, 'feats': K.FEATS, 'bin': sorted(K.BIN), 'dayOnly': list(DAY_ONLY), 'meets': [],
@@ -312,7 +388,8 @@ def export_day(a, date, pre, H, ref, raw_all, R):
                     'run': runs.get(key),   # 경주 복기: 초반·4코너 순위, 마지막 200m, 1착과 차이
                     # 전날 예상에서 요인마다 이 말을 얼마나 올렸나(+)/내렸나(-) — 같은 경주 평균 대비, 로짓 단위
                     'preWhy': {f: round(float(C[i, j]), 4) for f, j in col.items() if abs(C[i, j]) >= 0.005},
-                    'facts': facts_for(h, byhorse.get(h['hrNo']), Hb, day, m)})
+                    'facts': facts_for(h, byhorse.get(h['hrNo']), Hb, day, m),
+                    'cmp': cmp_for(h, nm, byhorse.get(h['hrNo']), day, m, extra)})   # 말 비교 화면
             t = str(st.get(rn, '')).replace('출발', '').strip().lstrip(':').strip()
             race = {'rcNo': int(rn), 'stTime': t, 'dist': int(d['rcDist'].iloc[0]), 'horses': horses}
             if int(rn) in final and len(final[int(rn)]['odds']) >= 2:
@@ -345,4 +422,5 @@ if __name__ == '__main__':
     ap.add_argument('--referee', default='C:/kra-data/referee.csv')
     ap.add_argument('--raw', default='C:/kra-data/raw', help='수집기 원본 폴더 (all-odds 확정배당)')
     ap.add_argument('--out', default='C:/kra-data/web')
+    ap.add_argument('--extra', default=None, help='horse-info.json, horse-clinic.json 이 있는 폴더 (말 비교: 거래가·진료)')
     export(ap.parse_args())

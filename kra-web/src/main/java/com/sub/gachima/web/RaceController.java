@@ -102,6 +102,16 @@ public class RaceController {
         return "score";
     }
 
+    /** 말 비교: 점수 없이 기록·수치(마체중, 기록, 전적, 상금, 거래가, 진료 …)를 항목별로 */
+    @GetMapping("/r/{date}/{meet}/{rc}/compare")
+    public String compare(@PathVariable String date, @PathVariable int meet, @PathVariable int rc, Model model) {
+        RaceView v = raceService.view(date, meet, rc)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "경주가 없습니다"));
+        model.addAttribute("v", v);
+        model.addAttribute("t", com.sub.gachima.service.HorseCompare.of(v));
+        return "compare";
+    }
+
     /** 당일 배당·마체중·주로 입력. 폼 이름: odds_{마번}, bwd_{마번}, track */
     @PostMapping("/r/{date}/{meet}/{rc}/input")
     public String input(@PathVariable String date, @PathVariable int meet, @PathVariable int rc,

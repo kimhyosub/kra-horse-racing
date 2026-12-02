@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <th:block th:replace="~{fragments :: seo(|${v.meetName} ${v.rcNo}경주 출전마 비교 (${v.dateLabel}) · 가치마|, |${v.dateLabel} ${v.meetName} ${v.rcNo}경주 출전마의 마체중, 같은 거리 기록, 막판 200m, 전적, 상금을 한 화면에서 비교합니다.|)}"></th:block>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <link rel="apple-touch-icon" th:href="@{/icons/apple-touch-icon.png}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="가치마">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#fbefd2">
+  <link rel="stylesheet" th:href="@{/css/gachima.css}">
+</head>
+<body>
+<div class="wrap" th:with="base=|/r/${v.date}/${v.meet}/${v.rcNo}|">
+  <th:block th:replace="~{fragments :: racehead(${v}, 'pre', 'compare')}"></th:block>
+  <div class="mode">
+    <div class="seg" role="group" aria-label="분석 단계">
+      <a th:href="@{${base}(mode='pre')}">전날 예상</a>
+      <a th:href="@{${base}(mode='day')}">당일 분석</a>
+      <a th:href="@{|${base}/score|}">점수표</a>
+      <a th:href="@{|${base}/compare|}" aria-current="true">말 비교</a>
+    </div>
+  </div>
+
+  <div class="howto">
+    <b>말 비교</b>
+    <span>점수 없이 한국마사회 공식 기록을 그대로 나란히 놓았습니다. <b class="cp-best-k">굵은 칸</b>은 레이팅·기록·상금·승률처럼 좋고 나쁨이 분명한 항목에서 이 경주 가장 좋은 값입니다.</span>
+    <span>머리글을 누르면 그 항목으로 정렬됩니다. 같은 말은 모든 표에서 같은 번호 색입니다.</span>
+  </div>
+
+  <section class="cp" th:each="g : ${t.groups}" th:id="|cp-${g.key}|">
+    <h2 th:text="${g.title}"></h2>
+    <p class="cp-note" th:if="${g.note != null}" th:text="${g.note}"></p>
+    <table class="cp-t">
+      <thead>
+        <tr>
+          <th class="cp-h" data-asc="1">말</th>
+          <th th:each="c : ${g.cols}" th:attr="data-asc=${c.best.name() == 'LOW' ? '1' : '0'}">
+            <span th:text="${c.label}"></span><small th:if="${c.hint != null}" th:text="${c.hint}"></small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${g.rows}" th:classappend="${r.h.value} ? 'val'">
+          <td class="cp-h" th:attr="data-v=${r.h.no}">
+            <span class="cp-hn"><th:block th:insert="~{fragments :: cloth(${r.h.no})}"></th:block><b th:text="${r.h.name}"></b></span>
+          </td>
+          <td th:each="c : ${r.cells}" th:attr="data-v=${c.sortKey}" th:classappend="${c.best} ? 'best'">
+            <th:block th:if="${c.chips != null}"><span class="cp-chips"><i th:each="o : ${c.chips}" th:text="${o}"
+                th:classappend="${o == '1'} ? 'w' : (${o == '2' or o == '3'} ? 'p' : '')"></i></span></th:block>
+            <th:block th:if="${c.chips == null}">
+              <svg th:if="${c.spark != null}" class="cp-spark" viewBox="0 0 60 18" aria-hidden="true"><path th:attr="d=${c.spark}"/></svg>
+              <b th:text="${c.text}"></b>
+            </th:block>
+            <small th:if="${c.sub != null and c.sub != ''}" th:text="${c.sub}"></small>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p class="hint" th:unless="${t.hasExtra}">최근 거래가와 경주 전 1년 진료 기록은 곧 붙습니다.</p>
+  <p class="hint">기록 출처: 한국마사회 공개 자료(공공데이터포털). 진료 기록은 마사회가 공개한 경주 전 1년 내역이며, 진료가 있었다고 지금 아픈 것은 아닙니다.</p>
+  <footer th:replace="~{fragments :: foot}"></footer>
+  <nav th:replace="~{fragments :: tabbar('race')}"></nav>
+</div>
+<script>
+// 머리글을 누르면 정렬. 첫 클릭은 좋은 쪽부터(기록·순위는 작은 값, 나머지는 큰 값), 값 없는 말은 늘 맨 뒤
+document.querySelectorAll('.cp-t').forEach(function (t) {
+  var cur = -1, dir = 1;
+  t.querySelectorAll('th').forEach(function (th, idx) {
+    th.addEventListener('click', function () {
+      dir = (cur === idx) ? -dir : (th.getAttribute('data-asc') === '1' ? 1 : -1); cur = idx;
+      var rows = Array.prototype.slice.call(t.tBodies[0].rows);
+      rows.sort(function (a, b) {
+        var x = a.cells[idx].getAttribute('data-v'), y = b.cells[idx].getAttribute('data-v');
+        if (x === '' && y === '') return 0; if (x === '') return 1; if (y === '') return -1;
+        return dir * (parseFloat(x) - parseFloat(y));
+      });
+      rows.forEach(function (r) { t.tBodies[0].appendChild(r); });
+      t.querySelectorAll('th').forEach(function (z) { z.removeAttribute('aria-sort'); });
+      th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    });
+  });
+});
+</script>
+</body>
+</html>

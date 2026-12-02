@@ -169,25 +169,25 @@
   </details>
 </section>
 <!-- 경주 화면 머리 (전날 예상·당일 분석·점수표 공통): 로고, 날짜·경마장, 경주 번호 + 요약판 -->
-<th:block th:fragment="racehead(v, mode, score)">
+<th:block th:fragment="racehead(v, mode, score)" th:with="sub=${score == true ? 'score' : (score == false ? null : score)}">
   <header th:replace="~{fragments :: topbar('전날 예상하고, 당일 배당으로 다시 읽는 경마 분석')}"></header>
   <div class="picker">
       <span class="daynav">
-        <a class="dayarrow" th:if="${v.prevDay != null}" th:href="${score} ? @{|/r/${v.prevDay.date}/${v.prevDay.meet}/1/score|} : @{|/r/${v.prevDay.date}/${v.prevDay.meet}/1|(mode=${mode})}" aria-label="이전 경주일">‹</a>
+        <a class="dayarrow" th:if="${v.prevDay != null}" th:href="${sub != null} ? @{|/r/${v.prevDay.date}/${v.prevDay.meet}/1/${sub}|} : @{|/r/${v.prevDay.date}/${v.prevDay.meet}/1|(mode=${mode})}" aria-label="이전 경주일">‹</a>
         <span class="dayarrow off" th:if="${v.prevDay == null}">‹</span>
         <select class="daysel" aria-label="경주일 고르기" onchange="location.href=this.value">
-          <option th:each="d : ${v.days}" th:value="${score} ? @{|/r/${d.date}/${d.meet}/1/score|} : @{|/r/${d.date}/${d.meet}/1|(mode=${mode})}" th:text="${d.label}" th:selected="${d.date == v.date}">11.20 (금)</option>
+          <option th:each="d : ${v.days}" th:value="${sub != null} ? @{|/r/${d.date}/${d.meet}/1/${sub}|} : @{|/r/${d.date}/${d.meet}/1|(mode=${mode})}" th:text="${d.label}" th:selected="${d.date == v.date}">11.20 (금)</option>
         </select>
-        <a class="dayarrow" th:if="${v.nextDay != null}" th:href="${score} ? @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1/score|} : @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1|(mode=${mode})}" aria-label="다음 경주일">›</a>
+        <a class="dayarrow" th:if="${v.nextDay != null}" th:href="${sub != null} ? @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1/${sub}|} : @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1|(mode=${mode})}" aria-label="다음 경주일">›</a>
         <span class="dayarrow off" th:if="${v.nextDay == null}">›</span>
       </span>
-      <div class="meetpills"><a th:each="m : ${v.meets}" th:href="${score} ? @{|/r/${v.date}/${m.meet}/1/score|} : @{|/r/${v.date}/${m.meet}/1|(mode=${mode})}" th:text="${m.name}"
+      <div class="meetpills"><a th:each="m : ${v.meets}" th:href="${sub != null} ? @{|/r/${v.date}/${m.meet}/1/${sub}|} : @{|/r/${v.date}/${m.meet}/1|(mode=${mode})}" th:text="${m.name}"
          th:attr="aria-current=${m.meet == v.meet}">서울</a></div>
   </div>
 
   <section class="board">
     <nav class="tabs" aria-label="경주 선택">
-      <a th:each="t : ${v.tabs}" class="tab" th:href="${score} ? @{|/r/${v.date}/${v.meet}/${t.rcNo}/score|} : @{|/r/${v.date}/${v.meet}/${t.rcNo}|(mode=${mode})}"
+      <a th:each="t : ${v.tabs}" class="tab" th:href="${sub != null} ? @{|/r/${v.date}/${v.meet}/${t.rcNo}/${sub}|} : @{|/r/${v.date}/${v.meet}/${t.rcNo}|(mode=${mode})}"
          th:attr="aria-selected=${t.rcNo == v.rcNo}">[[${t.rcNo}]]R<i class="lit" th:if="${t.value}"></i></a>
     </nav>
     <div class="race">

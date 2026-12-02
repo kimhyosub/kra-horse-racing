@@ -85,6 +85,7 @@ public class ImportService {
                         e.setFinalOdds(h.path("finalOdds").isNumber() ? h.path("finalOdds").asDouble() : null);
                     }
                     if (h.path("run").isObject()) e.setRunJson(h.path("run").toString());
+                    if (h.path("cmp").isObject()) e.setCmpJson(h.path("cmp").toString());
                     nHorse++;
                 }
                 race = races.save(race);

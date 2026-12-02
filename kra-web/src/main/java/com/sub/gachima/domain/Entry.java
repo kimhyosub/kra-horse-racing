@@ -77,6 +77,12 @@ public class Entry {
     @Lob
     private String runJson;
     public String getRunJson() { return runJson; }
+
+    /** 말 비교: 전적·상금·마체중 흐름·기록·거래가·진료 (사람이 읽는 값) JSON */
+    @Lob
+    private String cmpJson;
+    public String getCmpJson() { return cmpJson; }
+    public void setCmpJson(String cmpJson) { this.cmpJson = cmpJson; }
     public void setRunJson(String runJson) { this.runJson = runJson; }
 
     public Long getId() { return id; }

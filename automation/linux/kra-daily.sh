@@ -117,11 +117,18 @@ if [ $SKIP_COLLECT = 0 ]; then
   esac
 fi
 
+# 말 비교용 거래가·진료 (실패해도 계속)
+if [ $SKIP_COLLECT = 0 ] && [ ${ODDS_ONLY:-0} = 0 ] && [ -n "${KRA_SERVICE_KEY:-}" ]; then
+  log "[+] 말 비교 정보 (거래가·진료, horse_extra.py)"
+  ( cd "$RACEDAY" && KRA_SERVICE_KEY="$KRA_SERVICE_KEY" "$PYTHON" horse_extra.py --entries "$DATA/entry-sheet.csv" \
+      --from "${F//-/}" --to "${T//-/}" --out "$DATA" 2>&1 | while IFS= read -r l; do log "  $l"; done ) || log "  말 비교 정보 실패 → 계속"
+fi
+
 if [ $SKIP_EXPORT = 0 ]; then
   log "[2/2] 웹용 파일 만들기 (export_web.py)"
   ( cd "$RACEDAY" && run "$PYTHON" export_web.py --from "${F//-/}" --to "${T//-/}" \
       --entries "$DATA/entry-sheet.csv" --history "$DATA/race-result.csv" --referee "$DATA/referee.csv" \
-      --raw "$DATA/raw" --out "$WEB" )
+      --raw "$DATA/raw" --out "$WEB" --extra "$DATA" )
   rc=$?
   [ $rc = 0 ] || fail "export_web.py 오류 (종료 코드 $rc)"
 fi
