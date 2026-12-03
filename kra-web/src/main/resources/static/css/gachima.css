@@ -862,3 +862,18 @@ details.howto[open]{display:grid;gap:4px}
 .lv-minor{color:var(--ink)}
 .lv-watch{background:var(--value-soft);border-color:var(--value);color:var(--ink)}
 .lv-alert{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+/* 관리자 방문 통계 */
+.vs-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.vs-kpi div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vs-kpi small{display:block;color:var(--muted);font-size:12px}
+.vs-kpi b{font:800 26px var(--num)}
+.vs-t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-size:13px}
+.vs-t th,.vs-t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--num)}
+.vs-t th:first-child,.vs-t td:first-child{text-align:left}
+.vs-t th{color:var(--muted);font:600 12px var(--body)}
+.vs-bars{display:grid;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vs-bars>div{display:grid;grid-template-columns:minmax(0,180px) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.vs-bars span,.vs-bars a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-bars i{display:block;height:10px;border-radius:5px;background:var(--model);min-width:2px}
+.vs-bars b{font:600 12px var(--num);color:var(--muted)}

@@ -56,7 +56,10 @@
 
   <section class="ab">
     <h2>개인정보</h2>
-    <p>가치마는 회원 가입이 없고, 방문자의 이름·연락처 같은 개인정보를 받지 않습니다. 운영자 로그인용 쿠키와 서비스 운영에 필요한 접속 기록(서버 로그)만 남습니다.</p>
+    <p>가치마는 회원 가입이 없고, 방문자의 이름·연락처 같은 개인정보를 받지 않습니다. 운영자 로그인용 쿠키와 서비스 운영에 필요한 접속 기록(서버 로그)이 남습니다.</p>
+    <p>방문 통계는 가치마 서버가 하루 단위 합계(화면별 조회 수, 유입 경로, 모바일/PC 비율)로만 셉니다. IP 주소는 저장하지 않습니다.</p>
+    <p th:if="${site.tracking}">방문 분석을 위해 <th:block th:if="${site.ga}"><b>Google 애널리틱스</b></th:block><th:block th:if="${site.ga and site.naverOn}">와 </th:block><th:block th:if="${site.naverOn}"><b>네이버 애널리틱스</b></th:block>를 씁니다. 이 서비스들은 쿠키로 방문 횟수, 본 화면, 들어온 경로 같은 정보를 모으며, 이용자를 직접 알아볼 수 있는 정보는 가치마에 전달되지 않습니다.
+      브라우저 설정에서 쿠키를 차단하거나, <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" rel="noopener" target="_blank">Google 애널리틱스 차단 부가 기능</a>으로 수집을 막을 수 있습니다.</p>
     <p th:if="${site.ads}">이 사이트는 <b>Google 애드센스</b> 광고를 게재합니다. Google을 비롯한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다.
       Google의 광고 쿠키 사용 방식은 <a href="https://policies.google.com/technologies/ads?hl=ko" rel="noopener" target="_blank">Google 광고 정책</a>에서 볼 수 있고,
       맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있습니다.</p>

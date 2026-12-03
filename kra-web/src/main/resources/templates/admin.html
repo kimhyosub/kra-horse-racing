@@ -33,6 +33,8 @@
       <form method="post" th:action="@{/admin/import(force=true)}"><button class="btn ghost" type="submit">전부 다시 불러오기</button></form>
     </div>
   </section>
+  <h2 class="sec">방문 통계</h2>
+  <p class="hint"><a th:href="@{/admin/visits}">방문 통계 보기 →</a> 날짜별 방문자·페이지뷰, 유입 경로, 많이 본 화면·경주</p>
   <h2 class="sec">가이드 글</h2>
   <section class="input">
     <p class="hint">공개 화면의 '가이드'에 올라가는 설명 글을 쓰고 고칩니다.</p>

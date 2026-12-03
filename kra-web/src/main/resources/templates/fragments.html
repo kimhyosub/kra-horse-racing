@@ -111,6 +111,14 @@
   <meta name="google-site-verification" th:if="${!#strings.isEmpty(site.gscVerify)}" th:content="${site.gscVerify}">
   <meta name="naver-site-verification" th:if="${!#strings.isEmpty(site.naverVerify)}" th:content="${site.naverVerify}">
   <link rel="alternate" type="application/rss+xml" title="가치마 가이드" th:href="|${site.url}/rss.xml|">
+  <th:block th:if="${site.ga}">
+    <script async th:src="|https://www.googletagmanager.com/gtag/js?id=${site.ga4}|"></script>
+    <script th:inline="javascript">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',[[${site.ga4}]]);</script>
+  </th:block>
+  <th:block th:if="${site.naverOn}">
+    <script src="https://wcs.naver.net/wcslog.js"></script>
+    <script th:inline="javascript">if(!window.wcs_add)window.wcs_add={};wcs_add["wa"]=[[${site.naverWa}]];if(window.wcs){wcs_do();}</script>
+  </th:block>
   <th:block th:if="${site.ads}">
     <meta name="google-adsense-account" th:content="${site.adsClient}">
     <script async th:src="|https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsClient}|" crossorigin="anonymous"></script>

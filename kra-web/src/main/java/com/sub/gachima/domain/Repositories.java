@@ -32,6 +32,11 @@ public final class Repositories {
         Optional<PaperBet> findByRaceDateAndMeetAndRcNoAndChulNo(String raceDate, int meet, int rcNo, int chulNo);
     }
 
+    public interface VisitStatRepository extends JpaRepository<VisitStat, Long> {
+        Optional<VisitStat> findByDayAndKindAndK(String day, String kind, String k);
+        List<VisitStat> findByDayGreaterThanEqual(String day);
+    }
+
     public interface ImportLogRepository extends JpaRepository<ImportLog, String> {
         List<ImportLog> findAllByOrderByFileNameDesc();
     }

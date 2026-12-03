@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>가치마 · 방문 통계</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="32x32">
+  <link rel="stylesheet" th:href="@{/css/gachima.css}">
+</head>
+<body>
+<div class="wrap">
+  <header th:replace="~{fragments :: topbar('관리 · 방문 통계')}"></header>
+  <p class="hint">가치마 서버가 직접 센 숫자입니다. 하루 단위 합계만 저장하고 IP는 저장하지 않습니다. 봇·관리자 화면은 빼고 셉니다. 1분마다 갱신. <a th:href="@{/admin}">← 관리</a></p>
+
+  <section class="vs-kpi">
+    <div><small th:text="|최근 ${r.topDays}일 방문자|"></small><b th:text="${#numbers.formatInteger(r.uv7, 1, 'COMMA')}"></b></div>
+    <div><small th:text="|최근 ${r.topDays}일 페이지뷰|"></small><b th:text="${#numbers.formatInteger(r.pv7, 1, 'COMMA')}"></b></div>
+  </section>
+
+  <h2 class="sec">날짜별</h2>
+  <table class="vs-t">
+    <thead><tr><th>날짜</th><th>방문자</th><th>페이지뷰</th><th>1인당</th><th>모바일</th></tr></thead>
+    <tbody>
+      <tr th:each="d : ${r.days}">
+        <td th:text="${d.label}"></td>
+        <td th:text="${#numbers.formatInteger(d.uv, 1, 'COMMA')}"></td>
+        <td th:text="${#numbers.formatInteger(d.pv, 1, 'COMMA')}"></td>
+        <td th:text="${d.uv == 0 ? '-' : #numbers.formatDecimal(1.0 * d.pv / d.uv, 1, 1)}"></td>
+        <td th:text="${d.mobilePct}"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec" th:text="|유입 경로 · 최근 ${r.topDays}일|"></h2>
+  <p class="hint">바깥에서 들어온 첫 화면 기준입니다. "직접 방문"에는 주소 입력·즐겨찾기와, 인스타·텔레그램 앱 안 브라우저처럼 출처를 안 남기는 경우가 섞여 있습니다.</p>
+  <div class="vs-bars">
+    <div th:each="t : ${r.refs}"><span th:text="${t.k}"></span><i th:style="|width:${t.pct}%|"></i><b th:text="|${t.cnt} (${t.pct}%)|"></b></div>
+    <p class="hint" th:if="${r.refs.isEmpty()}">아직 기록이 없습니다.</p>
+  </div>
+
+  <h2 class="sec" th:text="|많이 본 화면 · 최근 ${r.topDays}일|"></h2>
+  <div class="vs-bars">
+    <div th:each="t : ${r.pages}"><span th:text="${t.k}"></span><i th:style="|width:${t.pct}%|"></i><b th:text="|${t.cnt} (${t.pct}%)|"></b></div>
+    <p class="hint" th:if="${r.pages.isEmpty()}">아직 기록이 없습니다.</p>
+  </div>
+
+  <h2 class="sec" th:text="|많이 본 경주 · 최근 ${r.topDays}일|"></h2>
+  <div class="vs-bars">
+    <div th:each="t : ${r.races}"><a th:href="@{${t.link}}" th:text="${t.k}"></a><i th:style="|width:${t.pct}%|"></i><b th:text="${t.cnt}"></b></div>
+    <p class="hint" th:if="${r.races.isEmpty()}">아직 기록이 없습니다.</p>
+  </div>
+</div>
+</body>
+</html>
