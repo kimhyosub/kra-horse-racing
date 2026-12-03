@@ -857,3 +857,8 @@ details.howto[open]{display:grid;gap:4px}
 .cp-cond-t b{font:800 15px var(--display)}
 .cp-cond-t span{font:600 13px var(--num);color:var(--muted)}
 .cp-cond-x{margin:0;font-size:13px;line-height:1.5}
+.cp-cl li .cl-x{grid-column:2;display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.45}
+.lv{font-style:normal;font:700 10.5px var(--body);padding:1px 6px;border-radius:999px;white-space:nowrap;flex:none;border:1px solid var(--line);color:var(--muted)}
+.lv-minor{color:var(--ink)}
+.lv-watch{background:var(--value-soft);border-color:var(--value);color:var(--ink)}
+.lv-alert{background:var(--ink);border-color:var(--ink);color:var(--paper)}

@@ -231,6 +231,8 @@ public final class HorseCompare {
                 it.put("ill", str(m.get("ill")) == null ? "(병명 없음)" : str(m.get("ill")));
                 it.put("place", str(m.get("place")));
                 if (m.get("f") != null) { it.put("f", "1"); c.farrier++; } else c.n++;
+                ClinicTerms.Explain ex = ClinicTerms.explain(str(m.get("ill")));
+                if (ex != null) { it.put("x", ex.text); it.put("lv", ex.getLevelKey()); it.put("lvl", ex.getLevelLabel()); }
                 c.items.add(it);
             }
             t.clinics.add(c);

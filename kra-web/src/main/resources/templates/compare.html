@@ -96,12 +96,14 @@
         <span class="cp-cln" th:text="|진료 ${c.n}건${c.farrier > 0 ? ' · 장제 ' + c.farrier : ''}|"></span></summary>
       <ul>
         <li th:each="it : ${c.items}" th:classappend="${it['f'] != null} ? 'f'"><span class="d" th:text="${it['d']}"></span><b th:text="${it['ill']}"></b>
+          <span class="cl-x" th:if="${it['x'] != null}"><em th:class="|lv lv-${it['lv']}|" th:text="${it['lvl']}"></em><span th:text="${it['x']}"></span></span>
           <small th:if="${it['place'] != null}" th:text="${it['place']}"></small></li>
       </ul>
     </details>
   </section>
 
   <p class="hint" th:unless="${t.hasExtra}">최근 거래가와 진료 기록은 곧 붙습니다.</p>
+  <p class="hint">진료 풀이는 병명을 쉬운 말로 옮긴 것이며 수의사의 진단이 아닙니다. 정도 표시: <b>일상 관리</b>(정기 처치) · <b>가벼움</b>(작은 상처) · <b>지켜볼 것</b>(근육·감기 등) · <b>주의</b>(다리 저는 증상·뼈·힘줄·호흡 등 경주력에 영향이 클 수 있는 것).</p>
   <p class="hint">기록 출처: 한국마사회 공개 자료(공공데이터포털). 진료 기록은 마사회가 공개한 진료 현황으로, 가벼운 찰과상·정기 처치도 포함됩니다. 진료가 있었다고 지금 아픈 것은 아닙니다.</p>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>
