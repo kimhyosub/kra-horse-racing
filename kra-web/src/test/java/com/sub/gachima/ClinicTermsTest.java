@@ -34,7 +34,7 @@ class ClinicTermsTest {
 
     @Test
     void routineAndUnknown() {
-        assertTrue(x("진정(장제)").startsWith("[일상 관리] 편자 박기"));
+        assertEquals("[일상 관리] 처치·편자 박기·이동 때 말을 안정시키는 진정제", x("진정(장제)"));
         assertTrue(x("장제(편자 관리)").startsWith("[일상 관리] 편자"));
         assertNull(ClinicTerms.explain("무슨병"));
         assertNull(ClinicTerms.explain(null));
