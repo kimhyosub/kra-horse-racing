@@ -18,6 +18,11 @@ class ClinicTermsTest {
         assertEquals("[지켜볼 것] 오른쪽 앞다리 발목 관절 · 부어오름", x("우전지구절부종"));
         assertTrue(x("우제3중수골골막염").startsWith("[주의] 오른쪽 앞다리 정강이뼈 · 뼈를 감싼 막의 염증"));
         assertTrue(x("좌전지파행").startsWith("[주의] 왼쪽 앞다리 · 다리를 저는"));
+        assertEquals("[가벼움] 왼쪽 뒷다리 발목 관절 · 긁히거나 쓸린 상처", x("좌후 구절부 찰과상"));   // 좌후 = 왼쪽 뒷다리
+        assertEquals("[지켜볼 것] 오른쪽 앞다리 · 발목 관절을 삠", x("우전구절염좌"));
+        assertEquals("[주의] 관절 내시경 수술 뒤 관리", x("술후처치(관절경이용술)"));             // 수술 이름이 술후처치보다 먼저
+        assertEquals("[가벼움] 왼쪽 팔꿈치 · 부딪혀 생긴 상처", x("좌주두부 좌창"));
+        assertTrue(x("좌후두편마비").startsWith("[주의] 왼쪽 · 목구멍"));                        // 좌후두 ≠ 왼쪽 뒷다리
     }
 
     @Test
