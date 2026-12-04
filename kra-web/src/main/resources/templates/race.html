@@ -38,7 +38,10 @@
 
   <!-- 경주 안내: 확률이 고르게 갈린 경주, 첫 출전 말 -->
   <th:block th:with="isDay=${mode == 'day'}">
-  <div class="rnotes" th:if="${v.mixed(isDay) or v.debutCount >= 2}">
+  <div class="rnotes" th:if="${v.mixed(isDay) or v.debutCount >= 2 or v.paceKnown}">
+    <p class="rnote" th:if="${v.paceKnown}">
+      <b th:text="|전개 · ${v.paceTitle}|">전개</b><span th:text="${v.paceText}"></span>
+    </p>
     <p class="rnote" th:if="${v.mixed(isDay)}">
       <b>팽팽한 경주</b><span th:text="|${v.mixedText(isDay)} — 누가 이겨도 이상하지 않은 판|"></span>
     </p>

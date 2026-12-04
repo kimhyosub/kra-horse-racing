@@ -124,6 +124,53 @@ def facts_for(h, P, H, day, meet):
     return f
 
 
+# 초반 선두 확률 (kra-analysis/lead_analysis.py, 학습 2023-01~2025-06, 검증 2025-07~ 선두 적중 40.9%)
+# 경주 안 표준화 1단위당 가중치. 배당은 쓰지 않는다. 배당이 이미 반영하는 정보라 ★ 판단에는 쓰지 않고 안내용으로만 보인다.
+LEAD_W = {'s1t4': -0.671, 'gate': -0.362, 'last': -0.324, 'led4': 0.242, 'inner': 0.227, 'style': -0.210,
+          'runs': -0.168, 'dchg': 0.119, 'best': -0.119, 'rating': 0.052, 'wgBudam': -0.024}
+
+
+def lead_probs(d, byhorse):
+    """경주 d(출전마 행들)의 말마다 초반 200m 선두에 설 확률"""
+    n = len(d)
+    rows = []
+    for _, h in d.iterrows():
+        P = byhorse.get(h['hrNo'])
+        f = {k: np.nan for k in LEAD_W}
+        f['gate'] = float(h['chulNo']) / n
+        f['inner'] = 1.0 if float(h['chulNo']) <= 3 else 0.0
+        f['rating'] = num_or_none(h.get('rating'), 1)
+        f['wgBudam'] = num_or_none(h.get('wgBudam'), 1)
+        f['runs'] = 0.0 if P is None else math.log1p(len(P))
+        if P is not None and len(P):
+            r4 = P.iloc[-4:]
+            mc = r4['meetc']
+            s1t = np.select([mc == 1, mc.isin([3, 4]), mc == 2], [r4['seS1fAccTime'], r4['buS1fAccTime'], r4['jeS1fTime']], np.nan)
+            s1t = np.where((s1t > 5) & (s1t < 30), s1t, np.nan)
+            s1o = np.where(mc.isin([3, 4]), r4['buS1fOrd'], r4['sjS1fOrd'])
+            led = np.where(s1o > 0, (s1o == 1).astype(float), np.nan)
+            ep = r4['early_pos']
+            f['s1t4'] = np.nanmean(s1t) if np.isfinite(s1t).any() else np.nan
+            f['led4'] = np.nanmean(led) if np.isfinite(led).any() else np.nan
+            f['last'] = ep.iloc[-1]
+            f['best'] = ep.min()
+            f['style'] = ep.mean() if ep.notna().sum() >= 2 else np.nan
+            ld = P.iloc[-1]['rcDist']
+            if ld and h.get('rcDist'): f['dchg'] = math.log(float(h['rcDist']) / float(ld))
+        rows.append(f)
+    X = pd.DataFrame(rows).astype(float)
+    u = np.zeros(n)
+    for k, w in LEAD_W.items():
+        v = X[k]
+        c = v - v.mean()
+        if k != 'inner':
+            sd = v.std()
+            c = c / sd if sd and sd > 1e-9 else c * 0
+        u += w * c.fillna(0).clip(-4, 4).to_numpy()
+    e = np.exp(u - u.max())
+    return e / e.sum()
+
+
 def _int(v):
     v = num_or_none(v, 0)
     return v
@@ -378,6 +425,10 @@ def export_day(a, date, pre, H, ref, raw_all, R, extra=None):
             C = X * W   # 말마다 요인별 기여 (같은 경주 평균 대비)
             col = {f: j for j, f in enumerate(pre['feats'])}
             rank = {i: k + 1 for k, i in enumerate(np.argsort(-p))}
+            try:
+                lead = lead_probs(d, byhorse)
+            except Exception as ex:   # 안내용이라 실패해도 경주는 낸다
+                print(f'  선두 확률 실패 {rn}R: {ex}'); lead = None
             horses = []
             for i, h in d.iterrows():
                 key = (int(rn), int(h['chulNo']))
@@ -394,7 +445,8 @@ def export_day(a, date, pre, H, ref, raw_all, R, extra=None):
                     'run': runs.get(key),   # 경주 복기: 초반·4코너 순위, 마지막 200m, 1착과 차이
                     # 전날 예상에서 요인마다 이 말을 얼마나 올렸나(+)/내렸나(-) — 같은 경주 평균 대비, 로짓 단위
                     'preWhy': {f: round(float(C[i, j]), 4) for f, j in col.items() if abs(C[i, j]) >= 0.005},
-                    'facts': facts_for(h, byhorse.get(h['hrNo']), Hb, day, m),
+                    'facts': dict(facts_for(h, byhorse.get(h['hrNo']), Hb, day, m),
+                                  **({} if lead is None else {'lead': round(float(lead[i]), 3)})),
                     'cmp': cmp_for(h, nm, byhorse.get(h['hrNo']), day, m, extra)})   # 말 비교 화면
             t = str(st.get(rn, '')).replace('출발', '').strip().lstrip(':').strip()
             race = {'rcNo': int(rn), 'stTime': t, 'dist': int(d['rcDist'].iloc[0]), 'horses': horses}

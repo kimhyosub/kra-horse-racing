@@ -111,7 +111,10 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("cp-spark")))        // 마체중 흐름
                 .andExpect(content().string(containsString("data-g=\"speed\"")))  // 보고 싶은 묶음 고르기
                 .andExpect(content().string(containsString("class=\"best\"")));
-        mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")));
+        mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")))
+                .andExpect(content().string(containsString("전개 · 선행형 2두")))                  // 전개 안내
+                .andExpect(content().string(containsString("선두 후보 1번 이클립스서니 45%")));
+        mvc.perform(get("/r/20261115/1/7/compare")).andExpect(content().string(containsString("선두 확률")));
 
         // 가중치
         mvc.perform(get("/model").param("date", "20261115").param("meet", "1"))

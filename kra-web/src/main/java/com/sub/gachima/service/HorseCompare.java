@@ -168,6 +168,10 @@ public final class HorseCompare {
                 }),
                 def("막판 200m", "빠를수록 작음", Best.LOW, h -> num(dblOf(h.cmp.get("g1f")), "%.2f", "초", false)),
                 def("초반 순위", "출발 직후 몇 번째", Best.NONE, h -> num(dblOf(h.cmp.get("s1")), "%.1f", "위", false)),
+                def("선두 확률", "초반 200m 1위로 나설 확률", Best.NONE, h -> {
+                    Double p = dblOf(h.facts.get("lead"));
+                    return p == null ? new Cell() : num(p * 100, "%.0f", "%", false);
+                }),
                 def("1착과 차이", null, Best.LOW, h -> num(dblOf(h.cmp.get("gap")), "%.1f", "초", false))));
 
         t.add(hs, new Group("record", "전적", "1-2-3착 횟수"), Arrays.asList(

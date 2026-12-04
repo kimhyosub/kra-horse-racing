@@ -410,6 +410,37 @@ public class RaceService {
         }
         public int getDebutCount() { int n = 0; for (EntryView e : entries) if (e.firstStart) n++; return n; }
 
+        // ---- 전개 안내: 초반 선두 확률(export_web.py lead_probs)과 선행형 말 수 ----
+        /** 초반 선두 확률이 가장 높은 말 (자료 없으면 null) */
+        public EntryView getLeadTop() {
+            EntryView best = null; double bp = -1;
+            for (EntryView e : entries) {
+                Object o = e.facts.get("lead");
+                if (o instanceof Number && ((Number) o).doubleValue() > bp) { bp = ((Number) o).doubleValue(); best = e; }
+            }
+            return best;
+        }
+        public double getLeadTopP() { EntryView e = getLeadTop(); return e == null ? 0 : ((Number) e.facts.get("lead")).doubleValue(); }
+        /** 최근 경주 초반 위치 평균이 앞쪽 20% 안인 말 수 (선행형) */
+        public int getFrontCount() {
+            int n = 0;
+            for (EntryView e : entries) { Object o = e.facts.get("early"); if (o instanceof Number && ((Number) o).doubleValue() <= 0.20) n++; }
+            return n;
+        }
+        public boolean isPaceKnown() { return getLeadTop() != null && getDebutCount() * 2 < entries.size(); }
+        public String getPaceTitle() {
+            int f = getFrontCount();
+            return f == 0 ? "앞에 설 말이 뚜렷하지 않음" : f == 1 ? "선행형 1두" : f >= 3 ? "선행형 " + f + "두 · 앞 경쟁" : "선행형 2두";
+        }
+        public String getPaceText() {
+            EntryView t = getLeadTop();
+            String lead = String.format("선두 후보 %d번 %s %.0f%%", t.no, t.name, getLeadTopP() * 100);
+            int f = getFrontCount();
+            String tail = f == 1 ? " — 혼자 앞에 서면 편하게 달릴 수 있는 구도"
+                    : f >= 3 ? " — 앞에서 다투다 지칠 수 있는 구도" : "";
+            return lead + tail;
+        }
+
         public String getPreHashShort() { return Fingerprint.shortHash(preHash); }
         public String getStarHashShort() { return Fingerprint.shortHash(starHash); }
         public String getPreHashAtLabel() { return preHashAt == null ? "" : preHashAt.format(java.time.format.DateTimeFormatter.ofPattern("M/d HH:mm")); }
