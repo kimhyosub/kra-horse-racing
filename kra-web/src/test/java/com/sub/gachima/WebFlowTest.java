@@ -51,7 +51,12 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("포인트아이")))
                 .andExpect(content().string(containsString("7전 2승 · 입상 4 · 최근 1·4·1·2·4착 · 28일 만")))
                 .andExpect(content().string(containsString("최근 성적 좋음")))
-                .andExpect(content().string(containsString("마스터플랜")));
+                .andExpect(content().string(containsString("마스터플랜")))
+                .andExpect(content().string(containsString("맞은 조합 확정 배당")))     // 결과가 있는 경주
+                .andExpect(content().string(containsString("3→2→1")))
+                .andExpect(content().string(containsString("612.5배")))
+                .andExpect(content().string(containsString("612,500원")))     // 삼쌍승 1,000원이면
+                .andExpect(content().string(containsString("2-3")));
 
         mvc.perform(post("/r/20261115/1/7/input").with(csrf())
                         .param("track", "다습")

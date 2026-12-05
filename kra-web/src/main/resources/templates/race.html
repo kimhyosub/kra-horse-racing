@@ -101,6 +101,23 @@
     </details>
   </section>
 
+  <!-- 맞은 조합 확정 배당 (경주 복기 아래) -->
+  <section class="review payouts" th:if="${!v.payouts.empty}">
+    <header><span class="rv-tag solid">결과</span><b>맞은 조합 확정 배당</b></header>
+    <table class="rc-tbl po-tbl">
+      <thead><tr><th class="l">승식</th><th class="l">조합</th><th>배당</th><th>1,000원이면</th></tr></thead>
+      <tbody>
+        <tr th:each="x, st : ${v.payouts}" th:classappend="${st.index > 0 and v.payouts[st.index - 1].type == x.type} ? 'po-same'">
+          <td class="l"><b th:text="${x.type}">복승</b></td>
+          <td class="l po-combo" th:text="${x.combo}">3-8</td>
+          <td th:text="${x.oddsText}">12.3배</td>
+          <td th:text="${x.wonText}">12,300원</td>
+        </tr>
+      </tbody>
+    </table>
+    <small>한국마사회 확정 배당입니다. 연승·복연승은 들어온 말·조합마다 배당이 달라 각각 적었습니다.</small>
+  </section>
+
   <!-- 전날 예상: 순위와 그 근거 -->
   <th:block th:if="${mode == 'pre'}">
     <section th:replace="~{fragments :: review(${v.preReview}, '가치마 총평 · 전날 예상')}"></section>

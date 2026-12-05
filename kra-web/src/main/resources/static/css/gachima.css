@@ -902,3 +902,9 @@ details.howto[open]{display:grid;gap:4px}
 .hm-nx-go{color:var(--muted);font-size:18px}
 .hm-row.next{outline:2px solid var(--model);outline-offset:-2px;border-radius:10px}
 .hm-nx-b{display:block;font:700 10.5px var(--body);font-style:normal;color:#fff;background:var(--model);border-radius:999px;padding:1px 6px;margin-top:3px;text-align:center;white-space:nowrap}
+
+/* 맞은 조합 확정 배당 */
+.po-tbl td.po-combo{font:700 14px var(--body);letter-spacing:.02em}
+.po-tbl tr.po-same td:first-child b{visibility:hidden}
+.po-tbl tr.po-same td{border-top-color:transparent}
+.payouts>small{font-size:11px;color:var(--muted);line-height:1.5}

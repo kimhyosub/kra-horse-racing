@@ -192,9 +192,11 @@ public class RaceService {
         v.values = v.dayOrder.stream().filter(a -> a.value).collect(Collectors.toList());
         v.paperBets = paper.forRace(race);
         Map<String, Double> dv = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> x : readObj(race.getDivJson()).entrySet())
-            if (x.getValue() instanceof Number) dv.put(x.getKey(), ((Number) x.getValue()).doubleValue());   // 복연은 조합별이라 뺀다
+        Map<String, Object> divRaw = readObj(race.getDivJson());
+        for (Map.Entry<String, Object> x : divRaw.entrySet())
+            if (x.getValue() instanceof Number) dv.put(x.getKey(), ((Number) x.getValue()).doubleValue());   // 복연·연승은 조합별이라 뺀다
         v.divs = dv;
+        v.payouts = payouts(v.result, divRaw);
         v.paperLock = paper.lockState(race);
         v.review = Commentary.of(v.entries, v.track, true);
         v.picks = BetPicks.of(v.dayOrder);
@@ -217,6 +219,46 @@ public class RaceService {
         }
         v.starHashText = Fingerprint.starText(date, meet, race.getRcNo(), v.paperBets);
         if (v.starHashText != null) v.starHash = Fingerprint.sha256(v.starHashText);
+    }
+
+    /** 맞은 조합 한 줄: 승식, 조합(예 8→3), 확정 배당 */
+    public static class Payout {
+        public final String type, combo; public final double odds;
+        Payout(String type, String combo, double odds) { this.type = type; this.combo = combo; this.odds = odds; }
+        public String getOddsText() { return String.format("%,.1f배", odds); }
+        /** 1,000원 샀을 때 돌려받는 돈 */
+        public String getWonText() { return String.format("%,d원", Math.round(odds * 1000)); }
+    }
+
+    /** 확정 배당 JSON(div) + 1·2·3착 마번 → 승식 순서대로. 1·2·3착이 셋 다 있어야 만든다 */
+    @SuppressWarnings("unchecked")
+    static List<Payout> payouts(List<Integer> result, Map<String, Object> div) {
+        List<Payout> out = new ArrayList<>();
+        if (result == null || result.size() < 3 || div == null || div.isEmpty()) return out;
+        int a = result.get(0), b = result.get(1), c = result.get(2);
+        String q = Math.min(a, b) + "-" + Math.max(a, b);
+        int[] t = {a, b, c}; Arrays.sort(t);
+        add(out, "단승", String.valueOf(a), div.get("단승"));
+        if (div.get("연승") instanceof Map) {
+            Map<String, Object> m = (Map<String, Object>) div.get("연승");
+            for (int no : new int[]{a, b, c}) add(out, "연승", no + "번", m.get(String.valueOf(no)));
+        }
+        add(out, "복승", q, div.get("복승"));
+        add(out, "쌍승", a + "→" + b, div.get("쌍승"));
+        if (div.get("복연") instanceof Map) {
+            Map<String, Object> m = (Map<String, Object>) div.get("복연");
+            for (int[] pr : new int[][]{{a, b}, {a, c}, {b, c}}) {
+                String k = Math.min(pr[0], pr[1]) + "-" + Math.max(pr[0], pr[1]);
+                add(out, "복연승", k, m.get(k));
+            }
+        }
+        add(out, "삼복승", t[0] + "-" + t[1] + "-" + t[2], div.get("삼복승"));
+        add(out, "삼쌍승", a + "→" + b + "→" + c, div.get("삼쌍승"));
+        return out;
+    }
+
+    private static void add(List<Payout> out, String type, String combo, Object odds) {
+        if (odds instanceof Number && ((Number) odds).doubleValue() >= 1) out.add(new Payout(type, combo, ((Number) odds).doubleValue()));
     }
 
     /**
@@ -374,6 +416,8 @@ public class RaceService {
         public RaceRecap recap;
         /** 실제 1·2·3착 조합의 확정 배당 (복승·쌍승·삼쌍승 …), 없으면 빈 맵 */
         public Map<String, Double> divs = Collections.emptyMap();
+        /** 경주 복기 아래 '맞은 조합 확정 배당' 표: 승식 순서대로 (조합, 배당) */
+        public List<Payout> payouts = Collections.emptyList();
         /** 기록 지문: 전날 예상(경주일 0시 무렵 고정), ★ 기록(출발 전) */
         public String preHash, preHashText, starHash, starHashText;
         public LocalDateTime preHashAt;

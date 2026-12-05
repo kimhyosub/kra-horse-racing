@@ -263,6 +263,9 @@ def results_for(R, date, meet):
             continue
         out[(rc, no)] = (int(o), clean(x.winOdds))
         f = final.setdefault(rc, {'track': track_state(x.track), 'odds': {}, 'bwd': {}})
+        po = clean(getattr(x, 'plcOdds', None))
+        if po is not None and po >= 1:   # 연승 확정 배당 (3착 안에 든 말만 있음) → race['div']['연승']
+            f.setdefault('plc', {})[str(no)] = po
         od = clean(x.winOdds)
         if od is not None and od >= 1:
             f['odds'][str(no)] = od
@@ -380,7 +383,7 @@ def export(a):
     ref = K.load_referee(a.referee)
     raw_all = pd.read_csv(a.entries, encoding='utf-8-sig', dtype=str)
     R = pd.read_csv(a.history, encoding='utf-8-sig', dtype=str,
-                    usecols=lambda c: c in ('src_meet', 'rcDate', 'rcNo', 'chulNo', 'ord', 'winOdds', 'jkName', 'wgHr', 'track'))
+                    usecols=lambda c: c in ('src_meet', 'rcDate', 'rcNo', 'chulNo', 'ord', 'winOdds', 'plcOdds', 'jkName', 'wgHr', 'track'))
     if a.date:
         dates = [a.date]
     else:
@@ -455,10 +458,13 @@ def export_day(a, date, pre, H, ref, raw_all, R, extra=None):
                 cond = {k: text(rs.iloc[0].get(col)) for k, col in (('budam', 'budam'), ('rank', 'rank'), ('age', 'ageCond'), ('sex', 'sexCond'))}
                 cond = {k: v for k, v in cond.items() if v}
                 if cond: race['cond'] = cond
+            plc = final.get(int(rn), {}).pop('plc', None)
             if int(rn) in final and len(final[int(rn)]['odds']) >= 2:
                 race['final'] = final[int(rn)]
             if int(rn) in divs:
                 race['div'] = divs[int(rn)]   # 실제 착순 조합의 확정 배당 (승식별)
+            if plc:
+                race.setdefault('div', {})['연승'] = plc   # {"8": 1.4, "3": 2.1, "11": 3.0}
             races.append(race)
         doc['meets'].append({'meet': m, 'name': NAME[m], 'dayWeights': load_w(DAY_W[m]), 'races': races})
         print(f'{NAME[m]}: {len(races)}경주 {sum(len(r["horses"]) for r in races)}두, 확정 착순 {len(res)}두, 승식 배당 {len(divs)}경주, 구간 기록 {len(runs)}두')
