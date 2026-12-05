@@ -117,11 +117,16 @@ public final class Commentary {
         return c;
     }
 
-    /** Harville: i 1착, j 2착, k 3착 */
+    /** 할인 Harville (BetPicks 와 같은 식): i 1착, j 2착, k 3착 */
     static double harville(Map<Integer, Double> p, int i, int j, int k) {
-        double pi = p.get(i), pj = p.get(j), pk = p.get(k);
-        if (pi >= 1 || pi + pj >= 1) return 0;
-        return pi * pj / (1 - pi) * pk / (1 - pi - pj);
+        double s = 0, sa = 0, sb = 0;
+        for (double v : p.values()) s += Math.max(0, v);
+        if (s <= 0) return 0;
+        for (double v : p.values()) { double q = Math.max(0, v) / s; sa += Math.pow(q, BetPicks.DISC2); sb += Math.pow(q, BetPicks.DISC3); }
+        double pi = p.get(i) / s, pj = p.get(j) / s, pk = p.get(k) / s;
+        double d2 = sa - Math.pow(pi, BetPicks.DISC2), d3 = sb - Math.pow(pi, BetPicks.DISC3) - Math.pow(pj, BetPicks.DISC3);
+        if (d2 <= 1e-12 || d3 <= 1e-12) return 0;
+        return pi * Math.pow(pj, BetPicks.DISC2) / d2 * Math.pow(pk, BetPicks.DISC3) / d3;
     }
 
     /** i 가 3착 안에 들 확률, 실제 적중률에 맞게 보정 (Top3Calib) */

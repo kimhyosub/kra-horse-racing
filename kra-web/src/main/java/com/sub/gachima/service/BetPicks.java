@@ -5,7 +5,7 @@ import com.sub.gachima.service.RaceService.EntryView;
 import java.util.*;
 
 /**
- * 승식별 추천 조합: 당일 모델의 우승 확률로 Harville 식을 써서
+ * 승식별 추천 조합: 당일 모델의 우승 확률로 할인 Harville 식을 써서
  * 단승·연승·복승·쌍승·복연승·삼복승·삼쌍승마다 맞을 확률이 가장 높은 조합(과 차선)을 고른다.
  * 단승 말고는 배당을 모르므로 기대값 대신 '가치 배당'(1.1 ÷ 확률, 이 배당 이상이면 기대값 1.1↑)을 보여 준다.
  * 공식 모의 기록은 단승 ★ 만 센다 — 나머지는 참고.
@@ -51,17 +51,10 @@ public final class BetPicks {
         int[] no = new int[n];
         for (int i = 0; i < n; i++) { p[i] = hs.get(i).p / sum; no[i] = hs.get(i).no; }
 
-        // Harville: 순서 있는 2착·3착 조합 확률
+        // 할인 Harville: 순서 있는 2착·3착 조합 확률 (강한 말의 2·3착을 덜 믿음, DISC2·DISC3)
         double[][] o2 = new double[n][n];
         double[][][] o3 = new double[n][n][n];
-        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
-            if (i == j || p[i] >= 1) continue;
-            o2[i][j] = p[i] * p[j] / (1 - p[i]);
-            for (int k = 0; k < n; k++) {
-                if (k == i || k == j || p[i] + p[j] >= 1) continue;
-                o3[i][j][k] = o2[i][j] * p[k] / (1 - p[i] - p[j]);
-            }
-        }
+        orderProbs(p, o2, o3);
         double[] top2 = new double[n], top3 = new double[n];
         double[][] q2 = new double[n][n], pair3 = new double[n][n];
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
@@ -120,6 +113,39 @@ public final class BetPicks {
         }
         for (Pick x : b.picks) x.recommended = x.type.equals(b.adviceType);
         return b;
+    }
+
+    /**
+     * 할인 Harville (Lo·Bacon-Shone 식). 2착 | 1착 i = p_j^a / Σ_{k≠i} p_k^a, 3착 | i,j = p_k^b / Σ_{m≠i,j} p_m^b.
+     * a = b = 1 이면 Harville. kra-analysis/combo_model.py 로 2023~2026 8두 이상 9,307경주에서 고른 값
+     * (앞 절반으로 고르고 뒤 절반 확인): Harville 은 1순위 삼복승을 평균 14% 라고 했지만 실제 9.7%, 할인은 9.7% → 9.7%.
+     */
+    static final double DISC2 = 0.8, DISC3 = 0.7;
+
+    /** 정규화한 우승 확률 p → o2[i][j] (i 1착 j 2착), o3[i][j][k] (i→j→k) */
+    static void orderProbs(double[] p, double[][] o2, double[][][] o3) {
+        int n = p.length;
+        double[] pa = new double[n], pb = new double[n];
+        double sa = 0, sb = 0;
+        for (int i = 0; i < n; i++) {
+            pa[i] = Math.pow(Math.max(0, p[i]), DISC2); pb[i] = Math.pow(Math.max(0, p[i]), DISC3);
+            sa += pa[i]; sb += pb[i];
+        }
+        for (int i = 0; i < n; i++) {
+            double d2 = sa - pa[i];
+            if (d2 <= 1e-12) continue;
+            for (int j = 0; j < n; j++) {
+                if (i == j) continue;
+                o2[i][j] = p[i] * pa[j] / d2;
+                if (o3 == null) continue;
+                double d3 = sb - pb[i] - pb[j];
+                if (d3 <= 1e-12) continue;
+                for (int k = 0; k < n; k++) {
+                    if (k == i || k == j) continue;
+                    o3[i][j][k] = o2[i][j] * pb[k] / d3;
+                }
+            }
+        }
     }
 
     private static Pick single(double[] v, int[] no, String type, String rule) {
