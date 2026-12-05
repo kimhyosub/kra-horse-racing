@@ -189,7 +189,7 @@
         <a class="dayarrow" th:if="${v.nextDay != null}" th:href="${sub != null} ? @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1/${sub}|} : @{|/r/${v.nextDay.date}/${v.nextDay.meet}/1|(mode=${mode})}" aria-label="다음 경주일">›</a>
         <span class="dayarrow off" th:if="${v.nextDay == null}">›</span>
       </span>
-      <div class="meetpills"><a th:each="m : ${v.meets}" th:href="${sub != null} ? @{|/r/${v.date}/${m.meet}/1/${sub}|} : @{|/r/${v.date}/${m.meet}/1|(mode=${mode})}" th:text="${m.name}"
+      <div class="meetpills"><a th:each="m : ${v.meets}" th:href="${sub != null} ? @{|/r/${v.date}/${m.meet}/${m.rc}/${sub}|} : @{|/r/${v.date}/${m.meet}/${m.rc}|(mode=${mode})}" th:text="${m.name}"
          th:attr="aria-current=${m.meet == v.meet}">서울</a></div>
   </div>
 

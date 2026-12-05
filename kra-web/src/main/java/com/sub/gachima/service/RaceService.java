@@ -56,7 +56,9 @@ public class RaceService {
         DayModel model = model(md.get());
         RaceView v = new RaceView();
         v.date = date; v.meet = meet; v.meetName = md.get().getMeetName();
-        v.meets = meetsOn(date).stream().map(m -> new MeetTab(m.getMeet(), m.getMeetName())).collect(Collectors.toList());
+        v.meets = meetsOn(date).stream().map(m -> new MeetTab(m.getMeet(), m.getMeetName(),
+                m.getMeet() == meet ? currentRace(date, all) : currentRace(date, races.findByMeetDayOrderByRcNo(m))))
+                .collect(Collectors.toList());
         v.days = dayTabs(meet);
         for (int i = 0; i < v.days.size(); i++)
             if (v.days.get(i).date.equals(date)) {   // 목록은 최근 날짜가 앞
@@ -503,7 +505,29 @@ public class RaceService {
 
     public static class MeetTab {
         public final int meet; public final String name;
-        MeetTab(int meet, String name) { this.meet = meet; this.name = name; }
+        /** 이 경마장 버튼을 누르면 갈 경주: 오늘이면 다음에 출발할 경주, 아니면 1경주 */
+        public final int rc;
+        MeetTab(int meet, String name, int rc) { this.meet = meet; this.name = name; this.rc = rc; }
+    }
+
+    private static final java.util.regex.Pattern HHMM = java.util.regex.Pattern.compile("(\\d{1,2}):(\\d{2})");
+
+    /** 오늘 경주일이면 아직 출발하지 않은(출발 후 3분 안 포함) 첫 경주, 다 끝났거나 다른 날이면 1경주 */
+    static int currentRace(String date, List<Race> list) {
+        return currentRace(date, list, java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul")));
+    }
+
+    static int currentRace(String date, List<Race> list, java.time.LocalDateTime now) {
+        if (list == null || list.isEmpty()) return 1;
+        int first = list.get(0).getRcNo();
+        if (!now.toLocalDate().format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE).equals(date)) return first;
+        for (Race r : list) {
+            java.util.regex.Matcher m = HHMM.matcher(r.getStTime() == null ? "" : r.getStTime());
+            if (!m.find()) continue;
+            java.time.LocalTime t = java.time.LocalTime.of(Integer.parseInt(m.group(1)) % 24, Integer.parseInt(m.group(2)));
+            if (!now.toLocalTime().isAfter(t.plusMinutes(3))) return r.getRcNo();
+        }
+        return first;
     }
 
     public static class RaceTab {
