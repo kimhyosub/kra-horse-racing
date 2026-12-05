@@ -220,33 +220,16 @@ public class RaceService {
     }
 
     /**
-     * Harville 식: 1착 확률 p로 2·3착 확률까지 펼쳐 '3착 안' 확률을 구한다.
+     * Harville 식: 1착 확률 p로 2·3착 확률까지 펼쳐 '3착 안' 확률을 구하고, 실제 적중률에 맞게 보정한다 (Top3Calib).
      * pre=true면 전날 예상(preP), 아니면 당일 분석(p).
      */
     static void top3(List<EntryView> es, boolean pre) {
         int n = es.size();
         double[] p = new double[n];
-        double sum = 0;
-        for (int i = 0; i < n; i++) { p[i] = Math.max(0, pre ? es.get(i).preP : es.get(i).p); sum += p[i]; }
-        if (sum <= 0) return;
-        for (int i = 0; i < n; i++) p[i] /= sum;
-        double[] t = new double[n];
-        for (int a = 0; a < n; a++) {
-            t[a] += p[a];
-            if (p[a] >= 1) continue;
-            for (int b = 0; b < n; b++) {
-                if (b == a) continue;
-                double pb = p[a] * p[b] / (1 - p[a]);
-                t[b] += pb;
-                double rest = 1 - p[a] - p[b];
-                if (rest <= 1e-12) continue;
-                for (int c = 0; c < n; c++) {
-                    if (c == a || c == b) continue;
-                    t[c] += pb * p[c] / rest;
-                }
-            }
-        }
-        for (int i = 0; i < n; i++) { if (pre) es.get(i).preTop3 = Math.min(1, t[i]); else es.get(i).top3 = Math.min(1, t[i]); }
+        for (int i = 0; i < n; i++) p[i] = pre ? es.get(i).preP : es.get(i).p;
+        double[] t = Top3Calib.of(p);
+        if (t == null) return;
+        for (int i = 0; i < n; i++) { if (pre) es.get(i).preTop3 = t[i]; else es.get(i).top3 = t[i]; }
     }
 
     private static Integer intOf(Object o) { return o instanceof Number ? ((Number) o).intValue() : null; }

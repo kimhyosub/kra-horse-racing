@@ -117,7 +117,7 @@
             <th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block>
             <span class="pc-name"><b th:text="${h.name}">말</b><small th:text="|${h.jk} · ${h.tr}|"></small></span>
             <span class="pc-p"><b th:text="${#numbers.formatDecimal(h.preP*100,1,1)} + '%'">0%</b>
-              <small class="t3" th:text="|3착 안 ${h.preTop3Text}|">3착 안 0%</small>
+              <small class="t3" title="지난 경주 실제 3착 안 비율에 맞춰 보정한 확률" th:text="|3착 안 ${h.preTop3Text}|">3착 안 0%</small>
               <span class="bar"><i th:style="|width:${h.preBar}%|"></i></span>
               <span class="pc-res" th:if="${h.ord != null}" th:classappend="${h.ord == 1} ? 'w' : (${h.ord <= 3} ? 'p' : '')" th:text="|결과 ${h.ordLabel}|"></span></span>
           </summary>
@@ -236,7 +236,7 @@
             <span class="pc-name"><b><th:block th:text="${h.name}"></th:block> <span class="star" th:if="${h.value}">★ 가치마</span></b>
               <small th:text="${h.cardSub}"></small></span>
             <span class="pc-p"><b th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
-              <small class="t3" th:text="|3착 안 ${h.top3Text}|">3착 안 0%</small>
+              <small class="t3" title="지난 경주 실제 3착 안 비율에 맞춰 보정한 확률" th:text="|3착 안 ${h.top3Text}|">3착 안 0%</small>
               <small class="mvl" th:text="${h.moveLabel}"></small>
               <span class="pc-res" th:if="${h.ord != null}" th:classappend="${h.ord == 1} ? 'w' : (${h.ord <= 3} ? 'p' : '')" th:text="|결과 ${h.ordLabel}|"></span></span>
           </summary>
@@ -277,7 +277,7 @@
           </tr>
         </tbody>
       </table>
-      <small>맞을 확률은 모델의 우승 확률로 계산한 추정치(Harville)입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
+      <small>맞을 확률은 모델의 우승 확률로 계산한 추정치(Harville)입니다. 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
         실제 배당이 <b>가치 배당 이상</b>일 때만 기대값 1.1을 넘습니다. 모의 기록(성적)은 단승 ★만 셉니다.</small>
     </section>
   </th:block>

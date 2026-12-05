@@ -89,7 +89,9 @@ public final class BetPicks {
         b.picks.add(w);
 
         boolean small = n <= 7;
-        b.picks.add(single(small ? top2 : top3, no, "연승", small ? "2착 안 (7두 이하)" : "3착 안"));
+        // 3착 안은 Harville 이 강한 말을 부풀리므로 실제 적중률에 맞게 보정한 값을 쓴다 (Top3Calib)
+        double[] t3 = small ? top2 : Top3Calib.of(p);
+        b.picks.add(single(t3 == null ? top3 : t3, no, "연승", small ? "2착 안 (7두 이하)" : "3착 안"));
         b.picks.add(pair(q2, no, "복승", "1·2착, 순서 상관없음", false));
         b.picks.add(pair(o2, no, "쌍승", "1착→2착 순서대로", true));
         b.picks.add(pair(pair3, no, "복연승", "둘 다 3착 안", false));

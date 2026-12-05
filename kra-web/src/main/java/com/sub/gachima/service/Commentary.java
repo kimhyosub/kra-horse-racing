@@ -45,7 +45,7 @@ public final class Commentary {
         int[][] perm = {{a.no, b.no, d.no}, {a.no, d.no, b.no}, {b.no, a.no, d.no}, {b.no, d.no, a.no}, {d.no, a.no, b.no}, {d.no, b.no, a.no}};
         for (int[] q : perm) box += harville(p, q[0], q[1], q[2]);
         double inTop3 = pa + pb + pd;
-        double aTop3 = top3Prob(p, a.no);
+        double aTop3 = top3Calibrated(hs, p, a.no);
 
         List<EntryView> values = new ArrayList<>();
         if (day) for (EntryView e : hs) if (e.value) values.add(e);
@@ -124,7 +124,17 @@ public final class Commentary {
         return pi * pj / (1 - pi) * pk / (1 - pi - pj);
     }
 
-    /** i 가 3착 안에 들 확률 (Harville, 모든 조합 합) */
+    /** i 가 3착 안에 들 확률, 실제 적중률에 맞게 보정 (Top3Calib) */
+    static double top3Calibrated(List<EntryView> hs, Map<Integer, Double> p, int no) {
+        double[] w = new double[hs.size()];
+        for (int i = 0; i < w.length; i++) w[i] = p.get(hs.get(i).no);
+        double[] t = Top3Calib.of(w);
+        if (t == null) return top3Prob(p, no);
+        for (int i = 0; i < w.length; i++) if (hs.get(i).no == no) return t[i];
+        return top3Prob(p, no);
+    }
+
+    /** i 가 3착 안에 들 확률 (Harville, 모든 조합 합, 보정 전) */
     static double top3Prob(Map<Integer, Double> p, int i) {
         double s = p.get(i);
         for (int j : p.keySet()) {
