@@ -33,6 +33,17 @@
     </div>
   </section>
 
+  <section class="hm-next" th:unless="${#lists.isEmpty(h.nexts)}">
+    <b>곧 출발</b>
+    <a th:each="r : ${h.nexts}" th:href="${r.href}">
+      <span class="hm-nx-t"><em th:text="${r.leftText}">12분 뒤</em><small th:text="${r.stTime}">14:35</small></span>
+      <span class="hm-nx-r"><b th:text="|${r.meetName} ${r.rcNo}R|">서울 7R</b>
+        <small th:text="|1위 ${r.first.no}번 ${r.first.name} ${r.p1Text}|">1위 5번 연삼로 91%</small></span>
+      <i class="hm-star" th:each="s : ${r.stars}" th:text="|★${s.no}|">★3</i>
+      <span class="hm-nx-go">›</span>
+    </a>
+  </section>
+
   <section class="hm-sum" th:unless="${#lists.isEmpty(h.summary)}">
     <b>오늘 경주를 이렇게 봅니다</b>
     <p th:each="l : ${h.summary}" th:text="${l}"></p>
@@ -41,9 +52,9 @@
   <div class="hm-grid">
   <section class="hm-meet" th:each="m : ${h.meets}">
     <header><h2 th:text="${m.name}">부경</h2><i class="bd ref" th:if="${m.reference}">참고</i>
-      <a th:href="@{|/r/${h.date}/${m.meet}/1|}">경주 화면 ›</a></header>
-    <a class="hm-row" th:each="r : ${m.rows}" th:href="${r.href}" th:classappend="${r.finished} ? (${r.hit} ? 'hit' : 'miss')">
-      <span class="hm-rc"><b th:text="|${r.rcNo}R|">1R</b><small th:text="${r.stTime}">10:35</small></span>
+      <a th:href="@{|/r/${h.date}/${m.meet}/${m.goRc}|}">경주 화면 ›</a></header>
+    <a class="hm-row" th:each="r : ${m.rows}" th:href="${r.href}" th:classappend="${r.finished} ? (${r.hit} ? 'hit' : 'miss') : (${r.next} ? 'next' : '')">
+      <span class="hm-rc"><b th:text="|${r.rcNo}R|">1R</b><small th:text="${r.stTime}">10:35</small><em th:if="${r.next}" class="hm-nx-b">곧 출발</em></span>
       <span class="hm-pick">
         <span class="hm-name"><b th:text="|${r.first.no}번 ${r.first.name}|">7번 철웅</b>
           <i class="hm-src" th:text="${r.sourceLabel}">전날</i>

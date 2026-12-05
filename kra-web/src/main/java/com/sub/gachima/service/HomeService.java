@@ -50,6 +50,14 @@ public class HomeService {
         public String getSourceLabel() { return day ? "당일" : "전날"; }
         public String getHref() { return "/r/" + date + "/" + meet + "/" + rcNo + (day ? "?mode=day" : ""); }
         public boolean isClear() { return p1 >= CLEAR; }
+        /** 오늘 이 경마장에서 다음에 출발할 경주인가, 출발까지 남은 분(음수면 출발 직후) */
+        public boolean next;
+        public long minsLeft;
+        public String getLeftText() {
+            if (minsLeft <= 0) return "지금 출발";
+            if (minsLeft < 60) return minsLeft + "분 뒤";
+            return (minsLeft / 60) + "시간 " + (minsLeft % 60) + "분 뒤";
+        }
     }
 
     public static class MeetBlock {
@@ -57,6 +65,8 @@ public class HomeService {
         public String name;
         public boolean reference;
         public final List<Row> rows = new ArrayList<>();
+        /** 경주 화면 버튼이 갈 경주: 오늘이면 다음에 출발할 경주, 아니면 1경주 */
+        public int getGoRc() { for (Row r : rows) if (r.next) return r.rcNo; return rows.isEmpty() ? 1 : rows.get(0).rcNo; }
     }
 
     /** 지난 경주일 성적 */
@@ -81,6 +91,8 @@ public class HomeService {
         public int races, clear, stars, dayRaces;
         public Row best;
         public Past past;
+        /** 오늘 경마장마다 다음에 출발할 경주 (출발 시각 순) */
+        public final List<Row> nexts = new ArrayList<>();
         public boolean isEmpty() { return meets.isEmpty(); }
         public String getMeetNames() {
             StringBuilder b = new StringBuilder();
@@ -160,6 +172,7 @@ public class HomeService {
             if (h.best == null || r.p1 > h.best.p1) h.best = r;
             if (r.day && manual(ov.get())) { h.dayRaces++; h.stars += r.stars.size(); }   // 출발 전 직접 입력한 경주만 (공식 ★)
         }
+        if (h.today) markNext(blocks.values(), java.time.LocalTime.now(clock.withZone(KST)), h.nexts);
         // 영천(참고)은 맨 뒤로
         blocks.values().stream().filter(b -> !b.reference).forEach(h.meets::add);
         blocks.values().stream().filter(b -> b.reference).forEach(h.meets::add);
@@ -170,6 +183,26 @@ public class HomeService {
             if (p.races > 0) { h.past = p; break; }
         }
         return h;
+    }
+
+    private static final java.util.regex.Pattern HHMM = java.util.regex.Pattern.compile("(\\d{1,2}):(\\d{2})");
+
+    /** 경마장마다 아직 출발하지 않은(출발 후 3분 안 포함) 첫 경주에 표시하고, 시각 순으로 모은다 */
+    static void markNext(Collection<MeetBlock> blocks, java.time.LocalTime now, List<Row> out) {
+        for (MeetBlock b : blocks) {
+            for (Row r : b.rows) {
+                if (r.finished) continue;
+                java.util.regex.Matcher m = HHMM.matcher(r.stTime == null ? "" : r.stTime);
+                if (!m.find()) continue;
+                java.time.LocalTime t = java.time.LocalTime.of(Integer.parseInt(m.group(1)) % 24, Integer.parseInt(m.group(2)));
+                if (now.isAfter(t.plusMinutes(3))) continue;
+                r.next = true;
+                r.minsLeft = java.time.Duration.between(now, t).toMinutes();
+                out.add(r);
+                break;
+            }
+        }
+        out.sort(Comparator.comparingLong(r -> r.minsLeft));
     }
 
     /** 그날 경주(영천 제외)가 모두 결과가 났나 */
