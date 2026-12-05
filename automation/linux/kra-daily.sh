@@ -122,6 +122,9 @@ if [ $SKIP_COLLECT = 0 ] && [ ${ODDS_ONLY:-0} = 0 ] && [ -n "${KRA_SERVICE_KEY:-
   log "[+] 말 비교 정보 (거래가·진료, horse_extra.py)"
   ( cd "$RACEDAY" && KRA_SERVICE_KEY="$KRA_SERVICE_KEY" "$PYTHON" horse_extra.py --entries "$DATA/entry-sheet.csv" \
       --from "${F//-/}" --to "${T//-/}" --out "$DATA" 2>&1 | while IFS= read -r l; do log "  $l"; done ) || log "  말 비교 정보 실패 → 계속"
+  log "[+] 연승 확정 배당 (place_odds.py, 지난달~이번 달)"
+  ( cd "$RACEDAY" && KRA_SERVICE_KEY="$KRA_SERVICE_KEY" "$PYTHON" place_odds.py --out "$DATA" 2>&1 \
+      | while IFS= read -r l; do log "  $l"; done ) || log "  연승 배당 실패 → 계속"
 fi
 
 if [ $SKIP_EXPORT = 0 ]; then
