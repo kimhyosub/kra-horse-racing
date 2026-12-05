@@ -36,7 +36,38 @@ public final class BetPicks {
     }
 
     public final List<Pick> picks = new ArrayList<>();
+    /** 여러 조합을 나눠 살 때: 복승·쌍승·삼복승·삼쌍승 상위 TOP_N 조합과 누적 확률 */
+    public final List<Top> tops = new ArrayList<>();
     public String advice, adviceType;
+
+    public static final int TOP_N = 5;
+
+    public static class Row {
+        public final String combo; public final double p, cum;
+        Row(String combo, double p, double cum) { this.combo = combo; this.p = p; this.cum = cum; }
+        public String getPct() { return pct(p); }
+        public String getCumPct() { return pct(cum); }
+        public String getValueOdds() { return p <= 0 ? "-" : String.format("%.1f", EV_LINE / p); }
+    }
+
+    public static class Top {
+        public final String type, rule;
+        public final List<Row> rows = new ArrayList<>();
+        /** 지난 경주 검증: 상위 TOP_N 조합 안에 실제 조합이 든 비율 (8두 이상, null 이면 표시 안 함) */
+        public Double hist;
+        public boolean recommended;
+        Top(String type, String rule) { this.type = type; this.rule = rule; }
+        public String getTotalPct() { return rows.isEmpty() ? "-" : pct(rows.get(rows.size() - 1).cum); }
+        public String getHistPct() { return hist == null ? null : pct(hist); }
+        public int getCount() { return rows.size(); }
+    }
+
+    /**
+     * kra-analysis/combo_model.py 뒤 절반 4,654경주(8두 이상, 2024-12~2026-11)에서 할인 Harville 상위 5조합 안에 실제 조합이 든 비율.
+     * 배당으로 만든 우승 확률 기준이라 당일 모델과 조금 다를 수 있음.
+     */
+    static final Map<String, Double> HIST_TOP5 = new HashMap<>();
+    static { HIST_TOP5.put("복승", 0.508); HIST_TOP5.put("쌍승", 0.364); HIST_TOP5.put("삼복승", 0.320); HIST_TOP5.put("삼쌍승", 0.110); }
     public boolean isEmpty() { return picks.isEmpty(); }
 
     public static BetPicks of(List<EntryView> scored) {
@@ -91,6 +122,24 @@ public final class BetPicks {
         b.picks.add(trio(o3, no, "삼복승", "1~3착 셋, 순서 상관없음", false));
         b.picks.add(trio(o3, no, "삼쌍승", "1→2→3착 순서대로", true));
 
+        // 여러 조합 나눠 사기: 상위 TOP_N
+        List<double[]> qn = new ArrayList<>(), ex = new ArrayList<>(), tr = new ArrayList<>(), tf = new ArrayList<>();
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
+            if (i == j) continue;
+            ex.add(new double[]{o2[i][j], i, j});
+            if (i < j) qn.add(new double[]{q2[i][j], i, j});
+            for (int k = 0; k < n; k++) {
+                if (k == i || k == j) continue;
+                tf.add(new double[]{o3[i][j][k], i, j, k});
+                if (i < j && j < k)
+                    tr.add(new double[]{o3[i][j][k] + o3[i][k][j] + o3[j][i][k] + o3[j][k][i] + o3[k][i][j] + o3[k][j][i], i, j, k});
+            }
+        }
+        b.tops.add(top(qn, no, "복승", "1·2착, 순서 상관없음", false, n));
+        b.tops.add(top(ex, no, "쌍승", "1착→2착 순서대로", true, n));
+        b.tops.add(top(tr, no, "삼복승", "1~3착 셋, 순서 상관없음", false, n));
+        b.tops.add(top(tf, no, "삼쌍승", "1→2→3착 순서대로", true, n));
+
         // 이 경주에 맞는 방식
         double pa = p[0], pb = p[1];
         boolean star = hs.stream().anyMatch(e -> e.value);
@@ -112,6 +161,7 @@ public final class BetPicks {
             b.advice = "확실한 축이 없어, 두 마리가 모두 3착 안에만 들면 되는 복연승이 무난합니다.";
         }
         for (Pick x : b.picks) x.recommended = x.type.equals(b.adviceType);
+        for (Top t : b.tops) t.recommended = t.type.equals(b.adviceType);
         return b;
     }
 
@@ -146,6 +196,23 @@ public final class BetPicks {
                 }
             }
         }
+    }
+
+    /** 후보 [확률, 말 인덱스...] 중 확률 높은 TOP_N 개 (누적 확률 포함) */
+    static Top top(List<double[]> cand, int[] no, String type, String rule, boolean ordered, int field) {
+        cand.sort((x, y) -> Double.compare(y[0], x[0]));
+        Top t = new Top(type, rule);
+        double cum = 0;
+        for (int r = 0; r < Math.min(TOP_N, cand.size()); r++) {
+            double[] c = cand.get(r);
+            List<Integer> nos = new ArrayList<>();
+            for (int m = 1; m < c.length; m++) nos.add(no[(int) c[m]]);
+            if (!ordered) Collections.sort(nos);
+            cum += c[0];
+            t.rows.add(new Row(join(nos, ordered), c[0], Math.min(1, cum)));
+        }
+        if (field >= 8) t.hist = HIST_TOP5.get(type);
+        return t;
     }
 
     private static Pick single(double[] v, int[] no, String type, String rule) {

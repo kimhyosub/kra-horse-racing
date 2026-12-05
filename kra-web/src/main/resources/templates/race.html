@@ -277,6 +277,29 @@
           </tr>
         </tbody>
       </table>
+      <div class="pk-tops" th:if="${!v.picks.tops.empty}">
+        <b class="pk-tops-h">여러 조합 나눠 살 때 · 상위 5조합</b>
+        <details class="pk-top" th:each="t : ${v.picks.tops}" th:open="${t.recommended}">
+          <summary>
+            <b th:text="${t.type}">복승</b><small th:text="${t.rule}"></small>
+            <span class="pk-tot" th:text="|${t.count}조합 다 사면 ${t.totalPct}|">5조합 다 사면 52%</span>
+          </summary>
+          <table class="pk pk-tt">
+            <thead><tr><th>#</th><th>조합</th><th class="num">맞을 확률</th><th class="num">누적</th><th class="num">가치 배당</th></tr></thead>
+            <tbody>
+              <tr th:each="r, st : ${t.rows}">
+                <td th:text="${st.count}">1</td>
+                <td><span class="pk-combo" th:text="${r.combo}">1-3</span></td>
+                <td class="num" th:text="${r.pct}">15%</td>
+                <td class="num" th:text="${r.cumPct}">15%</td>
+                <td class="num" th:text="|${r.valueOdds}배↑|">7.3배↑</td>
+              </tr>
+            </tbody>
+          </table>
+          <small th:if="${t.histPct != null}" th:text="|지난 4,654경주(8두 이상)에서 같은 방식의 상위 5조합 안에 실제 결과가 든 비율 ${t.histPct}.|"></small>
+        </details>
+        <small class="pk-tops-n">조합을 늘리면 맞을 확률은 오르지만 산 금액도 늘어납니다. 각 조합의 실제 배당이 가치 배당 이상일 때만 기대값이 1.1을 넘습니다.</small>
+      </div>
       <small>맞을 확률은 모델의 우승 확률로 계산한 추정치입니다. 강한 말이 2·3착까지 차지할 확률은 지난 경주 결과에 맞춰 덜어 냈습니다(할인 Harville). 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
         실제 배당이 <b>가치 배당 이상</b>일 때만 기대값 1.1을 넘습니다. 모의 기록(성적)은 단승 ★만 셉니다.</small>
     </section>
