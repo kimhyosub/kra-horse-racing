@@ -32,7 +32,8 @@ class VisitTest {
 
     @Test
     void analyticsScriptsAndPrivacyNote() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk())
+        // 이 테스트 DB 에는 경주가 없어 "/" 는 /about 으로 넘어간다 — 스크립트는 모든 공개 화면에 같다
+        mvc.perform(get("/about")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("googletagmanager.com/gtag/js?id=G-TEST123")))
                 .andExpect(content().string(containsString("wcs_add[\"wa\"]=\"abc123\"")));
         mvc.perform(get("/about"))
@@ -42,14 +43,14 @@ class VisitTest {
 
     @Test
     void countsPublicPagesNotBotsOrAdmin() throws Exception {
-        mvc.perform(get("/").header("User-Agent", PHONE).header("Referer", "https://m.search.naver.com/search.naver?query=x")).andExpect(status().isOk());
+        mvc.perform(get("/about").header("User-Agent", PHONE).header("Referer", "https://m.search.naver.com/search.naver?query=x")).andExpect(status().isOk());
         mvc.perform(get("/stats").header("User-Agent", PHONE).header("Referer", "http://localhost/")).andExpect(status().isOk());
         mvc.perform(get("/guide").header("User-Agent", "Mozilla/5.0 (compatible; Googlebot/2.1)")).andExpect(status().isOk());
         counter.flush();
         mvc.perform(get("/admin/visits").with(user("sub").roles("ADMIN"))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("네이버 검색")))
                 .andExpect(content().string(containsString("성적 (검증 리포트)")))
-                .andExpect(content().string(containsString("홈")))
+                .andExpect(content().string(containsString("이용안내")))
                 .andExpect(content().string(not(containsString("가이드 목록"))));       // 봇은 안 셈
         mvc.perform(get("/admin/visits")).andExpect(status().is3xxRedirection());       // 관리자만
     }
