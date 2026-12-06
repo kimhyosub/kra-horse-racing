@@ -186,16 +186,20 @@ class DistConv:
       기준        경마장·거리별 기록 중간값 (최근 3년)
       주로 빠르기 같은 날·경마장·거리 출주(6두 이상)의 기준 대비 비율 중간값, 없으면 1
       거리 바꿈 보정  경마장마다 b·log(오늘 거리/그 거리) — 거리를 늘린 말은 환산보다 실제로 더 느렸다
-    같은 경마장 기록만 환산한다."""
+    다른 경마장 기록도 환산한다 (서울·부경·영천끼리, 제주는 제주끼리): 그 경마장 기준 대비 빠르기를 오늘 경마장 기준에 옮긴다.
+    영천처럼 기록이 적은 거리는 부경 기준 × (영천/부경 공통 거리 기준 비율) 로 채운다."""
 
     def __init__(self, H):
-        x = H[(H['rcTime'] > 0) & ~H['dnf'] & H['meetc'].isin([1, 2, 3])]
+        x = H[(H['rcTime'] > 0) & ~H['dnf'] & H['meetc'].isin([1, 2, 3, 4])]
         x = x[x['date'] >= x['date'].max() - pd.Timedelta(days=3 * 365)].copy()
         sm = x['rcTime'] / x['rcDist']
         z = sm.groupby([x['meetc'], x['rcDist']]).transform(lambda s: (s - s.median()) / (s.std() or 1))
         x = x[z.abs() < 4].copy()
         cnt = x.groupby(['meetc', 'rcDist']).size()
         self.std = x.groupby(['meetc', 'rcDist'])['rcTime'].median()[cnt >= 50].to_dict()
+        # 영천(4) 비어 있는 거리: 부경(3) 기준 × 공통 거리 비율
+        common = [d for (m, d) in self.std if m == 4 and (3, d) in self.std]
+        self.k43 = float(np.median([self.std[(4, d)] / self.std[(3, d)] for d in common])) if common else 1.0
         x['std'] = [self.std.get((m, d), np.nan) for m, d in zip(x['meetc'], x['rcDist'])]
         rel = (x['rcTime'] / x['std']).groupby([x['meetc'], x['date'], x['rcDist']])
         x['var'] = rel.transform('median').where(rel.transform('size') >= 6, 1.0)
@@ -213,13 +217,27 @@ class DistConv:
             k = ok & (x['meetc'] == m) & res.notna() & (res.abs() < 10)
             if k.sum() >= 300:
                 self.b[m] = float((res[k] * lr[k]).sum() / (lr[k] ** 2).sum())
-        print('  거리 환산: 기준 기록 ' + str(len(self.std)) + '개, 거리 바꿈 보정 ' + ', '.join(f'{m}:{v:+.1f}' for m, v in self.b.items()))
+        print('  거리 환산: 기준 기록 ' + str(len(self.std)) + '개, 거리 바꿈 보정 ' + ', '.join(f'{m}:{v:+.1f}' for m, v in self.b.items())
+              + f', 영천/부경 {self.k43:.3f}')
 
-    def __call__(self, t, d1, date, meet, d2):
-        a, b = self.std.get((meet, d1)), self.std.get((meet, d2))
+    def ref(self, meet, d):
+        v = self.std.get((meet, d))
+        if v is None and meet == 4 and (3, d) in self.std:
+            v = self.std[(3, d)] * self.k43
+        return v
+
+    @staticmethod
+    def ok_pair(m1, m2):
+        return m1 == m2 or (m1 != 2 and m2 != 2)   # 제주(조랑말)는 제주끼리만
+
+    def __call__(self, t, d1, date, meet, d2, src=None):
+        src = meet if src is None else src
+        if not self.ok_pair(src, meet): return None
+        a, b = self.ref(src, d1), self.ref(meet, d2)
         if not a or not b or not t or t <= 0: return None
-        v = self.var.get((meet, date, d1), 1.0)
-        return t / v * b / a + self.b.get(meet, 0.0) * math.log(d2 / d1)
+        v = self.var.get((src, date, d1), 1.0)
+        bb = self.b.get(meet, self.b.get(3, 0.0) if meet == 4 else 0.0)
+        return t / v * b / a + bb * math.log(d2 / d1)
 
 
 CONV = None
@@ -259,10 +277,13 @@ def cmp_for(h, nm, P, day, meet, extra):
             l = ok.iloc[-1]
             c['last'] = {'t': round(float(l['rcTime']), 1), 'dist': int(l['rcDist']), 'd': l['date'].strftime('%Y-%m-%d'),
                          'same': bool(dist and int(l['rcDist']) == dist and int(l['meetc']) == int(meet))}
-            # 다른 거리였으면 오늘 거리로 환산 (같은 경마장 기록만)
-            if CONV is not None and dist and not c['last']['same'] and int(l['meetc']) == int(meet):
-                cv = CONV(float(l['rcTime']), int(l['rcDist']), l['date'], int(meet), int(dist))
-                if cv: c['conv'] = {'t': round(cv, 1), 'from': int(l['rcDist'])}
+            # 다른 거리·다른 경마장이었으면 오늘 거리·경마장으로 환산
+            if CONV is not None and dist and not c['last']['same']:
+                lm = int(l['meetc'])
+                cv = CONV(float(l['rcTime']), int(l['rcDist']), l['date'], int(meet), int(dist), src=lm)
+                if cv:
+                    c['conv'] = {'t': round(cv, 1), 'from': int(l['rcDist'])}
+                    if lm != int(meet): c['conv']['fromMeet'] = NAME.get(lm, '')
         r4 = P.iloc[-4:]
         g = r4['g1f'].dropna()
         if len(g): c['g1f'] = round(float(g.mean()), 2)          # 마지막 200m 평균 (초)

@@ -166,13 +166,14 @@ public final class HorseCompare {
                     c.sub = intOf(l.get("dist")) + "m · " + md(str(l.get("d")));
                     return c;
                 }),
-                def("오늘 거리 환산", "직전이 다른 거리였던 말만", Best.NONE, h -> {
+                def("오늘 거리 환산", "직전이 다른 거리·경마장이었던 말만", Best.NONE, h -> {
                     Map<String, Object> cv = obj(h.cmp.get("conv"));
                     Double tm = dblOf(cv.get("t"));
                     Cell c = new Cell();
                     if (tm != null) {
                         c.v = tm; c.text = time(tm);
-                        c.sub = intOf(cv.get("from")) + "m 기록 → " + v.dist + "m";
+                        String fm = str(cv.get("fromMeet"));
+                        c.sub = (fm == null ? "" : fm + " ") + intOf(cv.get("from")) + "m 기록 → " + v.dist + "m";
                     }
                     return c;
                 }),
