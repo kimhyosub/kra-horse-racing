@@ -111,7 +111,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("최고보다 1.2초 느림")))  // 같은 거리 최근 3번 평균
                 .andExpect(content().string(containsString("오늘 거리 환산")))
                 .andExpect(content().string(containsString("1:52.0")))          // 1200m 직전 기록을 1700m 로 환산
-                .andExpect(content().string(containsString("1200m 기록 환산")))
+                .andExpect(content().string(containsString("1200m 기록 → 1700m")))
                 .andExpect(content().string(containsString("12전 2-1-3")))      // 통산 전적
                 .andExpect(content().string(containsString("1억 6,500만")))     // 통산 상금
                 .andExpect(content().string(containsString("3,500만")))         // 최근 거래가
