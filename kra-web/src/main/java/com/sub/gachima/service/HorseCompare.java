@@ -139,7 +139,7 @@ public final class HorseCompare {
                     return c;
                 })));
 
-        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균"), Arrays.asList(
+        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균. 오늘 거리 환산은 경마장·거리별 기준 기록 비율과 그날 주로 빠르기로 계산한 추정(평균 오차 약 1.8초)"), Arrays.asList(
                 def("같은 거리 최고", null, Best.LOW, h -> {
                     Map<String, Object> b = obj(h.cmp.get("best"));
                     Double tm = dblOf(b.get("t"));
@@ -164,6 +164,20 @@ public final class HorseCompare {
                     if (tm == null) return new Cell();
                     Cell c = new Cell(); c.v = tm; c.text = time(tm);
                     c.sub = intOf(l.get("dist")) + "m · " + md(str(l.get("d")));
+                    return c;
+                }),
+                def("오늘 거리 환산", "직전 기록을 오늘 거리로", Best.LOW, h -> {
+                    Map<String, Object> l = obj(h.cmp.get("last"));
+                    Map<String, Object> cv = obj(h.cmp.get("conv"));
+                    Double tm = dblOf(cv.get("t"));
+                    Cell c = new Cell();
+                    if (tm != null) {
+                        c.v = tm; c.text = time(tm);
+                        c.sub = intOf(cv.get("from")) + "m 기록 환산";
+                    } else if (Boolean.TRUE.equals(l.get("same")) && dblOf(l.get("t")) != null) {
+                        c.v = dblOf(l.get("t")); c.text = time(c.v);
+                        c.sub = "같은 거리 직전";
+                    }
                     return c;
                 }),
                 def("막판 200m", "빠를수록 작음", Best.LOW, h -> num(dblOf(h.cmp.get("g1f")), "%.2f", "초", false)),
