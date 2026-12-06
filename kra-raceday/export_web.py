@@ -243,10 +243,27 @@ class DistConv:
         print('  거리 환산: 기준 기록 ' + str(len(self.std)) + '개, 거리 바꿈 보정 ' + ', '.join(f'{m}:{v:+.1f}' for m, v in self.b.items())
               + f', 영천/부경 {self.k43:.3f}, 경마장 사이 ' + ', '.join(f'{a}→{b}:{r:.3f}' for (a, b), r in sorted(self.pair.items())))
 
+    def _interp(self, meet, d):
+        ds = sorted(x for (m, x) in self.std if m == meet)
+        lo = [x for x in ds if x < d]; hi = [x for x in ds if x > d]
+        if not lo or not hi: return None
+        a, b = lo[-1], hi[0]
+        return self.std[(meet, a)] + (self.std[(meet, b)] - self.std[(meet, a)]) * (d - a) / (b - a)
+
     def ref(self, meet, d):
         v = self.std.get((meet, d))
         if v is None and meet == 4 and (3, d) in self.std:
             v = self.std[(3, d)] * self.k43
+        if v is None:   # 기준 없는 거리(예: 부경 2200m): 그 경마장 앞뒤 거리로 보간, 안 되면 가까운 거리 × 서울 거리 비율
+            v = self._interp(meet, d)
+        if v is None and meet != 1 and meet != 2:
+            s1 = self.std.get((1, d)) or self._interp(1, d)
+            near = [x for (m, x) in self.std if m in (meet, 3 if meet == 4 else meet)]
+            if s1 and near:
+                n = min(near, key=lambda x: abs(x - d))
+                base = self.std.get((meet, n)) or self.std.get((3, n), 0) * (self.k43 if meet == 4 else 1)
+                s1n = self.std.get((1, n)) or self._interp(1, n)
+                if base and s1n: v = base * s1 / s1n
         return v
 
     @staticmethod
