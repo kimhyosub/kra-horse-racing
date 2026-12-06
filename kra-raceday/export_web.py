@@ -183,9 +183,9 @@ def _mmdd(d):
 class DistConv:
     """다른 거리 기록 → 오늘 거리 환산 (kra-analysis/dist_convert.py 로 검증: 평균 오차 1.8초, 같은 거리 직전 기록 1.4초)
     환산 = 기록 ÷ 그날 주로 빠르기 × 기준(오늘 거리) ÷ 기준(그 거리) + 거리 바꿈 보정 + 거리 조합별 치우침
-    그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록(최근 3번 평균)과 반반 섞는다.
+    그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록(최근 3번 평균)을 35% 섞는다.
       기준        경마장·거리별 기록 중간값 (최근 3년)
-      주로 빠르기 같은 날·경마장·거리 출주(6두 이상)의 기준 대비 비율 중간값, 없으면 1
+      주로 빠르기 같은 날·경마장 모든 출주(20두 이상)의 거리별 기준 대비 비율 중간값, 없으면 1
       거리 바꿈 보정  경마장마다 b·log(오늘 거리/그 거리) — 거리를 늘린 말은 환산보다 실제로 더 느렸다
     다른 경마장 기록도 환산한다 (서울·부경·영천끼리, 제주는 제주끼리):
       그 경마장 안에서 오늘 거리로 환산한 뒤 × 경마장 사이 비율.
@@ -205,9 +205,11 @@ class DistConv:
         common = [d for (m, d) in self.std if m == 4 and (3, d) in self.std]
         self.k43 = float(np.median([self.std[(4, d)] / self.std[(3, d)] for d in common])) if common else 1.0
         x['std'] = [self.std.get((m, d), np.nan) for m, d in zip(x['meetc'], x['rcDist'])]
-        rel = (x['rcTime'] / x['std']).groupby([x['meetc'], x['date'], x['rcDist']])
-        x['var'] = rel.transform('median').where(rel.transform('size') >= 6, 1.0)
-        self.var = x.groupby(['meetc', 'date', 'rcDist'])['var'].first().to_dict()
+        # 그날 주로 빠르기: 같은 날·경마장 모든 경주(거리별 기준 대비)의 중간값. 한 경주만 보면 그 경주 수준·페이스가 섞인다
+        rel = (x['rcTime'] / x['std']).groupby([x['meetc'], x['date']])
+        x['var'] = rel.transform('median').where(rel.transform('count') >= 20, 1.0)
+        dv = x.groupby(['meetc', 'date'])['var'].first()
+        self.dvar = dv.to_dict()
         # 거리 바꿈 보정: 같은 경마장, 120일 안 연속 출주에서 (실제 - 환산) ~ b·log(d2/d1)
         x = x.sort_values(['hrNo', 'date', 'rcNo'])
         g = x.groupby('hrNo')
@@ -257,7 +259,9 @@ class DistConv:
         k = 1.0
         if src != meet:
             k = self.pair.get((src, meet))
-            if k is None: return None          # 두 경마장을 오간 말이 적으면 환산하지 않는다
+            if k is None and (src, 3) in self.pair and (3, meet) in self.pair:
+                k = self.pair[(src, 3)] * self.pair[(3, meet)]   # 영천↔서울처럼 오간 말이 적으면 부경을 거쳐서
+            if k is None: return None          # 그래도 없으면 환산하지 않는다
         # 그 경마장 안에서 오늘 거리로 (그 경마장에 오늘 거리 기준이 없으면 오늘 경마장의 거리 비율)
         if src == 4 and ((4, d1) not in self.std or (4, d2) not in self.std) and (3, d1) in self.std and (3, d2) in self.std:
             a, b = self.std[(3, d1)], self.std[(3, d2)]   # 영천은 두 거리 다 기준이 있을 때만 영천 기준, 아니면 부경 거리 비율
@@ -266,7 +270,7 @@ class DistConv:
         if not a or not b:
             a, b = self.ref(meet, d1), self.ref(meet, d2)
         if not a or not b or not t or t <= 0 or not math.isfinite(a) or not math.isfinite(b) or not math.isfinite(t): return None
-        v = self.var.get((src, date, d1), 1.0)
+        v = self.dvar.get((src, date), 1.0)
         if not (isinstance(v, float) and math.isfinite(v) and 0.8 < v < 1.2): v = 1.0   # 기준 없는 거리면 주로 보정 없이
         bb = self.b.get(src, self.b.get(3, 0.0) if src == 4 else 0.0)
         pb = self.pb.get((src, d1, d2), self.pb.get((3, d1, d2), 0.0) if src == 4 else 0.0)
@@ -318,11 +322,11 @@ def cmp_for(h, nm, P, day, meet, extra):
                 if cv:
                     c['conv'] = {'t': round(cv, 1), 'from': int(l['rcDist'])}
                     if lm != int(meet): c['conv']['fromMeet'] = NAME.get(lm, '')
-                    # 이 말이 오늘 거리를 1년 안에 뛴 적이 있으면 그 기록과 반반 (검증: 오차 1.49 → 1.35초)
+                    # 이 말이 오늘 거리를 1년 안에 뛴 적이 있으면 환산 65% + 그 기록 35% (검증: 오차 1.36 → 1.29초)
                     if len(same):
                         r3y = same[same['date'] >= pd.Timestamp(day) - pd.Timedelta(days=365)].iloc[-3:]
                         if len(r3y):
-                            c['conv']['t'] = round((cv + float(r3y['rcTime'].mean())) / 2, 1)
+                            c['conv']['t'] = round(cv * 0.65 + float(r3y['rcTime'].mean()) * 0.35, 1)
                             c['conv']['mix'] = int(len(r3y))
         r4 = P.iloc[-4:]
         g = r4['g1f'].dropna()
