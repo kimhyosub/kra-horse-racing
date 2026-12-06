@@ -259,7 +259,10 @@ class DistConv:
             k = self.pair.get((src, meet))
             if k is None: return None          # 두 경마장을 오간 말이 적으면 환산하지 않는다
         # 그 경마장 안에서 오늘 거리로 (그 경마장에 오늘 거리 기준이 없으면 오늘 경마장의 거리 비율)
-        a, b = self.ref(src, d1), self.ref(src, d2)
+        if src == 4 and ((4, d1) not in self.std or (4, d2) not in self.std) and (3, d1) in self.std and (3, d2) in self.std:
+            a, b = self.std[(3, d1)], self.std[(3, d2)]   # 영천은 두 거리 다 기준이 있을 때만 영천 기준, 아니면 부경 거리 비율
+        else:
+            a, b = self.ref(src, d1), self.ref(src, d2)
         if not a or not b:
             a, b = self.ref(meet, d1), self.ref(meet, d2)
         if not a or not b or not t or t <= 0 or not math.isfinite(a) or not math.isfinite(b) or not math.isfinite(t): return None
