@@ -1,18 +1,20 @@
 """가치마 명함 (90×50mm, 사방 재단 여백 1mm → 92×52mm) — 앞면 로고·소개, 뒷면 QR
 
-  python3 marketing/namecard.py → marketing/out/namecard/
+  python3 marketing/namecard.py              → marketing/out/namecard/
+  python3 marketing/namecard.py --telegram   → marketing/out/namecard-tg/  (텔레그램 채널 줄 추가)
      namecard-print.pdf   인쇄소용 (2쪽: 앞·뒤, 92×52mm, 글자는 벡터)
      front.png, back.png  미리보기 (300dpi)
      qr.svg, qr.png       QR 단독 (다른 인쇄물에 재사용)
 
 QR 주소에 ?utm_source=card 를 붙여 명함으로 들어온 방문을 GA4 에서 따로 셀 수 있게 한다.
 """
-import os
+import os, sys
 import segno
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, 'out', 'namecard')
+TG = '--telegram' in sys.argv
+OUT = os.path.join(HERE, 'out', 'namecard-tg' if TG else 'namecard')
 os.makedirs(OUT, exist_ok=True)
 URL = 'https://gachima.co.kr/?utm_source=card'
 LOGO = open(os.path.join(HERE, '..', 'kra-web', 'src', 'main', 'resources', 'static', 'logo.svg'), encoding='utf-8').read()
@@ -61,6 +63,7 @@ body{font-family:Pretendard,'Noto Sans CJK KR',sans-serif;color:#131a2e;word-bre
 .fine{position:absolute;left:5mm;right:5mm;bottom:2.4mm;font-size:5pt;color:#8a93a6;letter-spacing:-.05pt;white-space:nowrap}
 """
 
+TGLINE = '<span style="white-space:nowrap">텔레그램 채널 <b>t.me/gachima_kr</b> · 무료 알림</span><br>' if TG else ''
 HTML = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <section class="side front">
   <div class="stripe"></div>
@@ -80,7 +83,7 @@ HTML = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style>
         <li>전날 예상과 당일 배당 분석</li>
         <li>복승·삼복승 조합별 맞을 확률</li>
       </ul>
-      <p class="sns">인스타 <b>@gachima_kr</b> · 블로그 <b>gachima</b><br>contact@gachima.co.kr</p>
+      <p class="sns">인스타 <b>@gachima_kr</b> · 블로그 <b>gachima</b><br>{TGLINE}contact@gachima.co.kr</p>
     </div>
   </div>
   <p class="fine">한국마사회와 관계없는 개인 분석 서비스 · 만 19세 이상 · 경마는 즐길 만큼만</p>
