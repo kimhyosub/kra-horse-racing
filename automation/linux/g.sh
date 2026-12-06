@@ -38,8 +38,11 @@ case "$cmd" in
   web)
     F="${1:-$(date -d '-7 day' +%F)}"; T="${2:-$(date -d '+4 day' +%F)}"
     echo "웹용 파일 다시 만들기 $F ~ $T (수집 없이)"
-    bash "$REPO/automation/linux/kra-daily.sh" --from "$F" --to "$T" --skip-collect
-    echo "끝. 1분 안에 웹이 새 파일을 불러옵니다."
+    if bash "$REPO/automation/linux/kra-daily.sh" --from "$F" --to "$T" --skip-collect; then
+      echo "✅ 끝. 1분 안에 웹이 새 파일을 불러옵니다."
+    else
+      echo "❌ 실패 — 위 오류를 확인하세요 (웹은 이전 파일 그대로)"; exit 1
+    fi
     ;;
   log)
     f=$(ls -t "$DATA"/logs/daily-*.log 2>/dev/null | head -1)

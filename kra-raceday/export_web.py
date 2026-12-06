@@ -234,10 +234,12 @@ class DistConv:
         src = meet if src is None else src
         if not self.ok_pair(src, meet): return None
         a, b = self.ref(src, d1), self.ref(meet, d2)
-        if not a or not b or not t or t <= 0: return None
+        if not a or not b or not t or t <= 0 or not math.isfinite(a) or not math.isfinite(b) or not math.isfinite(t): return None
         v = self.var.get((src, date, d1), 1.0)
+        if not (isinstance(v, float) and math.isfinite(v) and 0.8 < v < 1.2): v = 1.0   # 기준 없는 거리면 주로 보정 없이
         bb = self.b.get(meet, self.b.get(3, 0.0) if meet == 4 else 0.0)
-        return t / v * b / a + bb * math.log(d2 / d1)
+        out = t / v * b / a + bb * math.log(d2 / d1)
+        return out if math.isfinite(out) else None
 
 
 CONV = None
