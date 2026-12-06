@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+@page{size:92mm 52mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:92mm}
+body{font-family:Pretendard,'Noto Sans CJK KR',sans-serif;color:#131a2e;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.side{width:92mm;height:52mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+/* 안전 영역: 재단선(1mm) 안쪽으로 4mm 더 → 글자는 5mm 안쪽 */
+.safe{position:absolute;left:5mm;top:5mm;right:5mm;bottom:5mm;display:flex}
+
+.front{background:#131a2e;color:#eef1f8}
+.front .safe{flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:2.6mm}
+.brand .lg{width:11mm;height:11mm;background:#fff;border-radius:2.6mm;padding:.8mm;display:flex}
+.brand .lg svg{width:100%;height:100%}
+.brand b{font-size:18pt;font-weight:850;letter-spacing:-.4pt;line-height:1}
+.brand small{display:block;font-size:6.5pt;color:#9aa6c2;font-weight:600;margin-top:1mm;letter-spacing:.2pt}
+.tag{font-size:11pt;font-weight:800;line-height:1.35;letter-spacing:-.2pt}
+.tag em{font-style:normal;color:#f0b93a}
+.url{display:flex;justify-content:space-between;align-items:flex-end;font-size:8pt;font-weight:700;color:#c9d2e6}
+.url span{font-size:6pt;color:#8f9ab3;font-weight:600}
+.stripe{position:absolute;right:0;top:0;bottom:0;width:2.2mm;background:#e3a21a}
+
+.back{background:#fff}
+.back .safe{gap:4mm;align-items:center}
+.qr{width:31mm;height:31mm;flex:none;padding:1.6mm;border:.35mm solid #d6dbe5;border-radius:2mm;display:flex}
+.qr svg{width:100%;height:100%;display:block}
+.info{display:flex;flex-direction:column;gap:1.6mm;min-width:0;height:100%;justify-content:center}
+.info h3{font-size:9.5pt;font-weight:850;letter-spacing:-.2pt;line-height:1.25}
+.info h3 em{font-style:normal;color:#2f5bd3}
+.info ul{list-style:none;display:flex;flex-direction:column;gap:.9mm}
+.info li{font-size:6.8pt;font-weight:600;color:#3c465c;padding-left:2.4mm;position:relative;line-height:1.3}
+.info li:before{content:'';position:absolute;left:0;top:1.15mm;width:1.1mm;height:1.1mm;border-radius:50%;background:#e3a21a}
+.sns{font-size:6.3pt;color:#5b6478;font-weight:600;line-height:1.45}
+.sns b{color:#131a2e}
+.fine{position:absolute;left:5mm;right:5mm;bottom:2.4mm;font-size:5pt;color:#8a93a6;letter-spacing:-.05pt;white-space:nowrap}
+</style></head><body>
+<section class="side front">
+  <div class="stripe"></div>
+  <div class="safe">
+    <div class="brand"><span class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 말 -->
+  <g fill="var(--ink,#131a2e)" stroke="var(--ink,#131a2e)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 31 C 10 27, 14 28, 17 33" fill="none" stroke-width="3.2"/>
+    <ellipse cx="30" cy="39" rx="15" ry="8.5" stroke="none"/>
+    <path d="M38 36 L44 22 C45.5 18.5 49 16 52.5 17.5 L58.5 23 C60 24.6 59 27.2 56.8 27.3 L51 27.6 L46 40 Z" stroke-width="1"/>
+    <path d="M44.5 21.5 L41.8 22.8 M43.3 25 L40.6 26.4 M42 28.4 L39.6 29.8" fill="none" stroke-width="2.2"/>
+    <path d="M48.6 17.2 L49.6 12.4 L52.4 16.6 Z" stroke-width="1"/>
+    <path d="M42 44 L49 50 L54 48" fill="none" stroke-width="3.4"/>
+    <path d="M37 45 L40 53" fill="none" stroke-width="3.4"/>
+    <path d="M22 45 L14 50 L9 47.5" fill="none" stroke-width="3.4"/>
+    <path d="M18 43 L16 53" fill="none" stroke-width="3.4"/>
+  </g>
+  <circle cx="53" cy="21" r="1.3" fill="var(--paper,#fff)"/>
+  <!-- 안장 천 -->
+  <path d="M20.5 31.2 h17 a1.8 1.8 0 0 1 1.8 1.8 v1.6 a3.4 3.4 0 0 1 -3.4 3.4 h-13.8 a3.4 3.4 0 0 1 -3.4 -3.4 v-1.6 a1.8 1.8 0 0 1 1.8 -1.8 z" fill="var(--value,#e3a21a)"/>
+  <!-- 고삐 -->
+  <path d="M39.6 27.6 Q 47 23.5, 55.8 25.6" fill="none" stroke="#7a4a1c" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- 아기감자 -->
+  <path d="M29.3 12 C 30 7.5, 35 7, 35.5 9.5 C 33.5 11.2, 31 12, 29.3 12 Z" fill="#4caf50"/>
+  <path d="M29 12.2 C 26 8.5, 22 9.6, 22.3 12.2 C 24.3 13.3, 27 13.3, 29 12.2 Z" fill="#66bb6a"/>
+  <path d="M29.5 12.5 C 36.5 12, 39.5 17.5, 38.8 23.5 C 38.2 29.5, 34 32.6, 28.6 32.3 C 23 32, 20 28, 20.4 22.5 C 20.8 16.5, 24 12.8, 29.5 12.5 Z"
+        fill="#e0ad6a" stroke="#8a5a2a" stroke-width="1.3"/>
+  <circle cx="24.5" cy="27.5" r="0.9" fill="#b9813f"/>
+  <circle cx="26.5" cy="17" r="0.8" fill="#b9813f"/>
+  <circle cx="22.8" cy="21.5" r="0.7" fill="#b9813f"/>
+  <ellipse cx="31.4" cy="21.2" rx="1.25" ry="1.55" fill="#2a1a0c"/>
+  <ellipse cx="36.2" cy="21" rx="1.15" ry="1.45" fill="#2a1a0c"/>
+  <circle cx="31.8" cy="20.6" r="0.4" fill="#fff"/>
+  <circle cx="36.6" cy="20.4" r="0.38" fill="#fff"/>
+  <ellipse cx="29.8" cy="24.6" rx="1.6" ry="1" fill="#f28b82" opacity=".75"/>
+  <ellipse cx="37.6" cy="24.3" rx="1.2" ry=".9" fill="#f28b82" opacity=".75"/>
+  <path d="M32.6 24.6 Q 34 26 35.4 24.5" fill="none" stroke="#2a1a0c" stroke-width=".9" stroke-linecap="round"/>
+  <!-- 팔 -->
+  <path d="M37.6 28.6 Q 39 28.6 40 27.4" fill="none" stroke="#8a5a2a" stroke-width="1.7" stroke-linecap="round"/>
+</svg>
+</span><div><b>가치마</b><small>GACHIMA · 경마 기록 분석</small></div></div>
+    <p class="tag">감 말고 <em>기록</em>으로 보는 경마<br>출전마를 숫자로 한눈에</p>
+    <div class="url"><span>무료 · 회원가입 없음</span>gachima.co.kr</div>
+  </div>
+</section>
+<section class="side back">
+  <div class="safe">
+    <div class="qr"><svg viewBox="0 0 37 37" class="segno"><path class="qrline" stroke="#131a2e" d="M0 0.5h7m1 0h3m2 0h1m1 0h2m1 0h2m1 0h1m1 0h3m4 0h7m-37 1h1m5 0h1m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m2 0h6m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m1 0h1m7 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h2m3 0h2m3 0h1m3 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h3m3 0h1m1 0h1m2 0h3m1 0h1m3 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h2m1 0h2m4 0h1m1 0h2m1 0h1m4 0h2m1 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h2m4 0h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-27 1h3m1 0h1m1 0h4m3 0h2m2 0h1m1 0h1m1 0h1m5 0h3m2 0h3m-36 1h2m2 0h1m3 0h1m1 0h3m1 0h5m1 0h8m2 0h1m2 0h2m-33 1h1m1 0h3m2 0h1m1 0h3m1 0h1m1 0h2m3 0h4m3 0h1m1 0h1m3 0h1m-37 1h1m1 0h1m7 0h1m2 0h3m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h1m4 0h1m-30 1h2m1 0h2m2 0h2m1 0h2m1 0h1m3 0h4m2 0h2m1 0h4m-36 1h2m1 0h2m3 0h3m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1m1 0h2m-34 1h2m3 0h2m3 0h1m2 0h4m1 0h10m1 0h1m2 0h1m1 0h2m-34 1h1m4 0h4m1 0h1m4 0h3m1 0h1m1 0h1m4 0h3m3 0h1m-33 1h1m1 0h2m2 0h3m2 0h1m3 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m-37 1h1m1 0h3m8 0h5m4 0h2m4 0h1m2 0h1m1 0h2m-32 1h1m2 0h2m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m2 0h4m1 0h1m1 0h1m1 0h2m-37 1h1m2 0h1m5 0h2m3 0h1m2 0h3m1 0h1m2 0h1m1 0h1m2 0h4m-33 1h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m4 0h2m1 0h4m1 0h8m-36 1h1m2 0h2m1 0h2m1 0h2m1 0h1m3 0h1m1 0h1m2 0h5m2 0h3m2 0h2m-36 1h1m1 0h2m2 0h2m1 0h2m2 0h6m1 0h2m1 0h5m1 0h2m3 0h1m1 0h1m-37 1h3m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h3m4 0h2m3 0h2m-36 1h1m3 0h2m1 0h1m1 0h1m2 0h1m5 0h2m1 0h1m1 0h1m1 0h1m3 0h3m1 0h3m-37 1h2m1 0h2m4 0h1m4 0h2m1 0h1m1 0h1m7 0h1m2 0h2m1 0h1m-34 1h1m2 0h6m1 0h1m2 0h2m1 0h1m1 0h4m1 0h5m2 0h2m2 0h1m1 0h1m-37 1h1m4 0h1m3 0h2m3 0h1m1 0h2m1 0h5m2 0h2m1 0h1m-30 1h1m2 0h1m1 0h5m2 0h3m2 0h3m2 0h13m1 0h1m-29 1h2m1 0h2m1 0h2m5 0h1m1 0h1m1 0h1m2 0h1m3 0h1m-33 1h7m6 0h5m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h2m1 0h2m-37 1h1m5 0h1m3 0h1m1 0h2m2 0h1m1 0h3m1 0h3m1 0h1m1 0h1m3 0h1m2 0h2m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m1 0h1m3 0h8m1 0h1m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m3 0h2m3 0h3m2 0h1m1 0h1m1 0h1m1 0h5m-35 1h1m1 0h3m1 0h1m1 0h3m1 0h3m2 0h2m2 0h1m3 0h1m2 0h2m1 0h1m4 0h1m-37 1h1m5 0h1m2 0h1m1 0h1m5 0h2m1 0h3m1 0h1m2 0h3m1 0h1m4 0h1m-37 1h7m2 0h1m2 0h2m1 0h3m2 0h1m3 0h3m4 0h1m1 0h4"/></svg></div>
+    <div class="info">
+      <h3>찍으면 <em>오늘 경주</em><br>분석이 바로 열립니다</h3>
+      <ul>
+        <li>출전마 기록·마체중·부상 이력 비교</li>
+        <li>전날 예상과 당일 배당 분석</li>
+        <li>복승·삼복승 조합별 맞을 확률</li>
+      </ul>
+      <p class="sns">인스타 <b>@gachima_kr</b> · 블로그 <b>gachima</b><br>contact@gachima.co.kr</p>
+    </div>
+  </div>
+  <p class="fine">한국마사회와 관계없는 개인 분석 서비스 · 만 19세 이상 · 경마는 즐길 만큼만</p>
+</section>
+</body></html>
