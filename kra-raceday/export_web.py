@@ -182,7 +182,8 @@ def _mmdd(d):
 
 class DistConv:
     """다른 거리 기록 → 오늘 거리 환산 (kra-analysis/dist_convert.py 로 검증: 평균 오차 1.8초, 같은 거리 직전 기록 1.4초)
-    환산 = 기록 ÷ 그날 주로 빠르기 × 기준(오늘 거리) ÷ 기준(그 거리) + 거리 바꿈 보정
+    환산 = 기록 ÷ 그날 주로 빠르기 × 기준(오늘 거리) ÷ 기준(그 거리) + 거리 바꿈 보정 + 거리 조합별 치우침
+    그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록(최근 3번 평균)과 반반 섞는다.
       기준        경마장·거리별 기록 중간값 (최근 3년)
       주로 빠르기 같은 날·경마장·거리 출주(6두 이상)의 기준 대비 비율 중간값, 없으면 1
       거리 바꿈 보정  경마장마다 b·log(오늘 거리/그 거리) — 거리를 늘린 말은 환산보다 실제로 더 느렸다
@@ -230,6 +231,13 @@ class DistConv:
             k = ok & (x['meetc'] == m) & res.notna() & (res.abs() < 10)
             if k.sum() >= 300:
                 self.b[m] = float((res[k] * lr[k]).sum() / (lr[k] ** 2).sum())
+        # 거리 조합별 남는 치우침 (예: 서울 1600→1700 은 1.4초 더 빠르게 뜀): 중간값, 적으면 0 쪽으로
+        self.pb = {}
+        rest = res - pd.Series([self.b.get(m, 0.0) for m in x['meetc']], index=x.index) * lr
+        k = ok & rest.notna() & (rest.abs() < 10)
+        for (m, a, b), r in rest[k].groupby([x.loc[k, 'meetc'], pd_[k], x.loc[k, 'rcDist']]):
+            if len(r) >= 40:
+                self.pb[(int(m), int(a), int(b))] = float(r.median()) * len(r) / (len(r) + 100)
         print('  거리 환산: 기준 기록 ' + str(len(self.std)) + '개, 거리 바꿈 보정 ' + ', '.join(f'{m}:{v:+.1f}' for m, v in self.b.items())
               + f', 영천/부경 {self.k43:.3f}, 경마장 사이 ' + ', '.join(f'{a}→{b}:{r:.3f}' for (a, b), r in sorted(self.pair.items())))
 
@@ -258,7 +266,8 @@ class DistConv:
         v = self.var.get((src, date, d1), 1.0)
         if not (isinstance(v, float) and math.isfinite(v) and 0.8 < v < 1.2): v = 1.0   # 기준 없는 거리면 주로 보정 없이
         bb = self.b.get(src, self.b.get(3, 0.0) if src == 4 else 0.0)
-        out = (t / v * b / a + bb * math.log(d2 / d1)) * k
+        pb = self.pb.get((src, d1, d2), self.pb.get((3, d1, d2), 0.0) if src == 4 else 0.0)
+        out = (t / v * b / a + bb * math.log(d2 / d1) + pb) * k
         return out if math.isfinite(out) else None
 
 
@@ -306,6 +315,12 @@ def cmp_for(h, nm, P, day, meet, extra):
                 if cv:
                     c['conv'] = {'t': round(cv, 1), 'from': int(l['rcDist'])}
                     if lm != int(meet): c['conv']['fromMeet'] = NAME.get(lm, '')
+                    # 이 말이 오늘 거리를 1년 안에 뛴 적이 있으면 그 기록과 반반 (검증: 오차 1.49 → 1.35초)
+                    if len(same):
+                        r3y = same[same['date'] >= pd.Timestamp(day) - pd.Timedelta(days=365)].iloc[-3:]
+                        if len(r3y):
+                            c['conv']['t'] = round((cv + float(r3y['rcTime'].mean())) / 2, 1)
+                            c['conv']['mix'] = int(len(r3y))
         r4 = P.iloc[-4:]
         g = r4['g1f'].dropna()
         if len(g): c['g1f'] = round(float(g.mean()), 2)          # 마지막 200m 평균 (초)

@@ -139,7 +139,7 @@ public final class HorseCompare {
                     return c;
                 })));
 
-        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균. 오늘 거리 환산은 경마장·거리별 기준 기록 비율과 그날 주로 빠르기로 계산한 추정(평균 오차 약 1.8초)"), Arrays.asList(
+        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균. 오늘 거리 환산은 경마장·거리별 기준 기록 비율과 그날 주로 빠르기로 계산한 추정(평균 오차 약 1.4~1.8초). 그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록과 반반 섞음"), Arrays.asList(
                 def("같은 거리 최고", null, Best.LOW, h -> {
                     Map<String, Object> b = obj(h.cmp.get("best"));
                     Double tm = dblOf(b.get("t"));
@@ -173,7 +173,9 @@ public final class HorseCompare {
                     if (tm != null) {
                         c.v = tm; c.text = time(tm);
                         String fm = str(cv.get("fromMeet"));
-                        c.sub = (fm == null ? "" : fm + " ") + intOf(cv.get("from")) + "m 기록 → " + v.dist + "m";
+                        Integer mix = intOf(cv.get("mix"));
+                        c.sub = (fm == null ? "" : fm + " ") + intOf(cv.get("from")) + "m 기록 → " + v.dist + "m"
+                                + (mix != null && mix > 0 ? " · 같은 거리 " + mix + "번과 반반" : "");
                     }
                     return c;
                 }),
