@@ -186,8 +186,11 @@ class DistConv:
       기준        경마장·거리별 기록 중간값 (최근 3년)
       주로 빠르기 같은 날·경마장·거리 출주(6두 이상)의 기준 대비 비율 중간값, 없으면 1
       거리 바꿈 보정  경마장마다 b·log(오늘 거리/그 거리) — 거리를 늘린 말은 환산보다 실제로 더 느렸다
-    다른 경마장 기록도 환산한다 (서울·부경·영천끼리, 제주는 제주끼리): 그 경마장 기준 대비 빠르기를 오늘 경마장 기준에 옮긴다.
-    영천처럼 기록이 적은 거리는 부경 기준 × (영천/부경 공통 거리 기준 비율) 로 채운다."""
+    다른 경마장 기록도 환산한다 (서울·부경·영천끼리, 제주는 제주끼리):
+      그 경마장 안에서 오늘 거리로 환산한 뒤 × 경마장 사이 비율.
+      비율은 '같은 말이 같은 거리를 두 경마장에서 연달아 뛴 기록'의 중간값 (경마장 기준 기록끼리 비교하면
+      출전마 수준 차이까지 섞여 과장된다: 영천/부경 기준 기록은 0.963 이지만 같은 말은 0.979).
+    영천처럼 기록이 적은 거리는 부경 기준 × 그 비율로 채운다."""
 
     def __init__(self, H):
         x = H[(H['rcTime'] > 0) & ~H['dnf'] & H['meetc'].isin([1, 2, 3, 4])]
@@ -208,6 +211,16 @@ class DistConv:
         x = x.sort_values(['hrNo', 'date', 'rcNo'])
         g = x.groupby('hrNo')
         pt, pd_, pm, pv, pdt = (g[c].shift(1) for c in ('rcTime', 'rcDist', 'meetc', 'var', 'date'))
+        # 경마장 사이 비율: 같은 말·같은 거리·120일 안, 이전 경마장 a → 이번 경마장 b 의 기록 비율 (주로 빠르기 뺀 값)
+        same = (pd_ == x['rcDist']) & pt.notna() & (pm != x['meetc']) & ((x['date'] - pdt).dt.days <= 120)
+        rr = (x['rcTime'] / x['var']) / (pt / pv)
+        self.pair = {}
+        for (a, b), r in rr[same & rr.between(0.85, 1.15)].groupby([pm[same], x.loc[same, 'meetc']]):
+            if len(r) >= 30:
+                self.pair[(int(a), int(b))] = 1 + (float(r.median()) - 1) * len(r) / (len(r) + 50)   # 적으면 1 쪽으로
+        for (a, b), r in list(self.pair.items()):
+            self.pair.setdefault((b, a), 1 / r)
+        if (3, 4) in self.pair: self.k43 = self.pair[(3, 4)]
         ok = (pm == x['meetc']) & pt.notna() & (pd_ != x['rcDist']) & ((x['date'] - pdt).dt.days <= 120)
         pstd = pd.Series([self.std.get((m, d), np.nan) for m, d in zip(pm, pd_)], index=x.index)
         res = x['rcTime'] - pt / pv * x['std'] / pstd
@@ -218,7 +231,7 @@ class DistConv:
             if k.sum() >= 300:
                 self.b[m] = float((res[k] * lr[k]).sum() / (lr[k] ** 2).sum())
         print('  거리 환산: 기준 기록 ' + str(len(self.std)) + '개, 거리 바꿈 보정 ' + ', '.join(f'{m}:{v:+.1f}' for m, v in self.b.items())
-              + f', 영천/부경 {self.k43:.3f}')
+              + f', 영천/부경 {self.k43:.3f}, 경마장 사이 ' + ', '.join(f'{a}→{b}:{r:.3f}' for (a, b), r in sorted(self.pair.items())))
 
     def ref(self, meet, d):
         v = self.std.get((meet, d))
@@ -233,12 +246,19 @@ class DistConv:
     def __call__(self, t, d1, date, meet, d2, src=None):
         src = meet if src is None else src
         if not self.ok_pair(src, meet): return None
-        a, b = self.ref(src, d1), self.ref(meet, d2)
+        k = 1.0
+        if src != meet:
+            k = self.pair.get((src, meet))
+            if k is None: return None          # 두 경마장을 오간 말이 적으면 환산하지 않는다
+        # 그 경마장 안에서 오늘 거리로 (그 경마장에 오늘 거리 기준이 없으면 오늘 경마장의 거리 비율)
+        a, b = self.ref(src, d1), self.ref(src, d2)
+        if not a or not b:
+            a, b = self.ref(meet, d1), self.ref(meet, d2)
         if not a or not b or not t or t <= 0 or not math.isfinite(a) or not math.isfinite(b) or not math.isfinite(t): return None
         v = self.var.get((src, date, d1), 1.0)
         if not (isinstance(v, float) and math.isfinite(v) and 0.8 < v < 1.2): v = 1.0   # 기준 없는 거리면 주로 보정 없이
-        bb = self.b.get(meet, self.b.get(3, 0.0) if meet == 4 else 0.0)
-        out = t / v * b / a + bb * math.log(d2 / d1)
+        bb = self.b.get(src, self.b.get(3, 0.0) if src == 4 else 0.0)
+        out = (t / v * b / a + bb * math.log(d2 / d1)) * k
         return out if math.isfinite(out) else None
 
 
