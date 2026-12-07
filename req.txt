@@ -1,2 +1,1 @@
-# 시험
-status
+py kra-analysis/site_check.py
