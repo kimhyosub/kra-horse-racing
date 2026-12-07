@@ -59,7 +59,12 @@ for i in range(3):
     k = txt.find('총평')
     txt = txt[max(0, k - 40):] if k >= 0 else txt
     print(f'\n===== {d} =====')
-    print(txt if FULL else txt[:1600] + (' …(생략)' if len(txt) > 1600 else ''))
+    if FULL or len(txt) <= 1600:
+        print(txt)
+    else:
+        print(txt[:1600] + ' …(생략)')
+        k = txt.find('\n가치마는')   # 잘려도 가치마 성적 줄은 꼭
+        if k >= 0: print(txt[k:k + 300].strip())
 st = page('/stats')
 print('\n===== 검증 리포트 =====')
 if FULL:
