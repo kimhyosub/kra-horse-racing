@@ -159,7 +159,10 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("5두 안 3착")))
                 .andExpect(content().string(containsString("같은 경주 인기 1위 우승")))
                 .andExpect(content().string(containsString("확정 배당 기준")))
-                .andExpect(content().string(containsString("이날 당일 상위 5두를 박스로 샀다면")))
+                .andExpect(content().string(containsString("이날 당일 상위 5두 박스 · 적중과 회수율")))
+                .andExpect(content().string(containsString("길게 보면: 과거 2년(3,969경주) 같은 5두 박스의 회수율은 복승 74%")))
+                .andExpect(content().string(not(containsString("산 돈"))))            // 박스는 금액 대신 적중·회수율만
+                .andExpect(content().string(not(containsString("rp-boxp"))))
                 .andExpect(content().string(containsString("복승 10조합")))
                 .andExpect(content().string(containsString("복연 10조합")))
                 .andExpect(content().string(containsString("href=\"/stats?date=20261115&amp;box=3\"")))
@@ -174,7 +177,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
                 .andExpect(content().string(containsString("공식 합계")));
         mvc.perform(get("/stats").param("date", "20261115").param("box", "3")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("이날 당일 상위 3두를 박스로 샀다면")))
+                .andExpect(content().string(containsString("이날 당일 상위 3두 박스 · 적중과 회수율")))
                 .andExpect(content().string(containsString("쌍승 6조합")))
                 .andExpect(content().string(not(containsString("최근 누적 · "))));   // '최근 누적 박스 손익' 카드는 뺐음
         mvc.perform(get("/stats").param("date", "20990101")).andExpect(status().isOk())        // 없는 날은 최근 날로
