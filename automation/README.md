@@ -73,3 +73,5 @@ kra-daily.bat -From 20261120 -To 20261122 -SkipOdds
 ## 웹 자동 실행 · 밖에서 접속
 
 `register-task.ps1 -Web` 으로 로그인할 때 가치마 웹을 띄웁니다. 휴대폰으로 밖에서 쓰는 설정은 [REMOTE.md](REMOTE.md).
+
+자동 배포 시험 2026-12-07 11:04:52
