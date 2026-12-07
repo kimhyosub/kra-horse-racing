@@ -1,1 +1,2 @@
-# 한 줄에 하나: web [시작 끝] | weekly [금요일] | log [줄] | status | testlog | py kra-analysis/<이름>.py [인자]
+# 시험
+status
