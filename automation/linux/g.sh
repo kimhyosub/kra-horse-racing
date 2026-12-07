@@ -5,6 +5,7 @@
 #   web [시작 끝]   수집 없이 웹용 파일 다시 만들기 (기본: 7일 전 ~ 4일 뒤, YYYY-MM-DD)
 #   log [줄 수]     가장 최근 수집 로그 끝부분
 #   status          서버 상태 한눈에
+#   weekly [금요일]  주간 총평 재료 (금·토·일 일간 총평 + 검증 리포트 글)
 #   run <명령...>   저장소 폴더에서 아무 명령 실행 (예: run python3 kra-analysis/check_conv.py /srv/kra-data/web)
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -50,6 +51,10 @@ case "$cmd" in
     ;;
   status)
     bash "$REPO/automation/linux/status.sh"
+    ;;
+  weekly)
+    f=/srv/kra-data/weekly-input.txt
+    python3 "$REPO/kra-analysis/weekly_input.py" "$@" > "$f" && cat "$f" && echo && echo "== 저장: $f ($(wc -c < "$f") 바이트)"
     ;;
   run)
     cd "$REPO" && git pull -q --ff-only || true
