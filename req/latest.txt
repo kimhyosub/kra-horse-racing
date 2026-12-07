@@ -1,0 +1,33 @@
+== 2026-12-07 11:08:06 요청 257865f (코드 a5528ed)
+
+$ status 
+== 서비스
+gachima-web active
+cloudflared active
+== 다음 수집
+NEXT                          LEFT LAST                              PASSED UNIT                  ACTIVATES
+Mon 2026-12-07 11:30:00 KST  21min Mon 2026-12-07 11:00:02 KST     8min ago gachima-results.timer gachima-results.service
+Mon 2026-12-07 21:40:00 KST    10h Sun 2026-12-06 21:40:21 KST      13h ago gachima-daily.timer   gachima-daily.service
+Tue 2026-12-08 04:10:00 KST    17h Mon 2026-12-07 04:10:12 KST       6h ago gachima-backup.timer  gachima-backup.service
+Fri 2026-12-11 08:40:00 KST 3 days Sun 2026-12-06 08:40:12 KST 1 day 2h ago gachima-morning.timer gachima-morning.service
+== 마지막 수집
+{
+  "startedAt": "2026-12-07 11:00:02",
+  "finishedAt": "2026-12-07 11:00:26",
+  "ok": true,
+  "from": "2026-12-07",
+  "to": "2026-12-07",
+  "message": "[결과 반영] 완료",
+  "log": "/srv/kra-data/logs/results-20261207-1100.log"
+}
+== 최근 로그
+results-20261207-1100.log
+web.log
+daily-20261207-0828.log
+web.log.2026-12-06.0.gz
+daily-20261206-2140.log
+== 디스크
+/dev/sda1        96G  6.9G   89G   8% /
+== 웹 응답
+200 (0.019382s)
+== 2026-12-07 11:08:06 요청 끝
