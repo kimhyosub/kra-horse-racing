@@ -15,8 +15,11 @@ for a in "$@"; do
 done
 cd "$REPO"
 OLD=$(git rev-parse HEAD)
-echo "== git pull"
-git pull --ff-only
+if [ -n "${DEPLOY_REF:-}" ]; then   # 자동 배포: 테스트한 그 커밋까지만
+  echo "== git merge $DEPLOY_REF"; git merge -q --ff-only "$DEPLOY_REF"
+else
+  echo "== git pull"; git pull --ff-only
+fi
 NEW=$(git rev-parse HEAD)
 changed() { [ $ALL = 1 ] || [ ! -f "$2" ] || ! git diff --quiet "$OLD" "$NEW" -- "$1"; }
 MVN=(mvn -q -B package); [ $TEST = 1 ] || MVN+=(-DskipTests)
