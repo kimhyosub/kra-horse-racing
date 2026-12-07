@@ -6,6 +6,7 @@
 #   log [줄 수]     가장 최근 수집 로그 끝부분
 #   status          서버 상태 한눈에
 #   weekly [금요일]  주간 총평 재료 (금·토·일 일간 총평 + 검증 리포트 글)
+#   (자동 배포는 autoops.sh 가 2분마다: 새 커밋 → 테스트 → 배포 → ops-log 브랜치에 결과)
 #   run <명령...>   저장소 폴더에서 아무 명령 실행 (예: run python3 kra-analysis/check_conv.py /srv/kra-data/web)
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
