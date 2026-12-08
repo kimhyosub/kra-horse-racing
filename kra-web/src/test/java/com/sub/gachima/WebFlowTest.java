@@ -165,7 +165,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("복승 10조합")))
                 .andExpect(content().string(containsString("복연 10조합")))
                 .andExpect(content().string(containsString("href=\"/stats?date=20261115&amp;box=3\"")))
-                .andExpect(content().string(containsString("BY BET TYPE")))
+                .andExpect(content().string(containsString("승식별 회수율 · 당일 1·2·3위 그대로")))
                 .andExpect(content().string(containsString("1위→2위→3위")))
                 .andExpect(content().string(containsString("10.7% / 80%")))        // 삼복승 과거 검증
                 .andExpect(content().string(containsString("1경주 · 적중")))        // 서울 7R 만 승식 배당이 있음

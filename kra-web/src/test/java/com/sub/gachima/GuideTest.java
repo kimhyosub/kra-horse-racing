@@ -61,7 +61,9 @@ class GuideTest {
         String all = mvc.perform(get("/guide")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"gtabs\"")))
                 .andReturn().getResponse().getContentAsString();
-        // 전체: 최신 글이 위 (주간 총평 → 데이터 분석 → 기초 가이드)
+        // 전체: 맨 위에 "처음이라면" 세 편 고정, 그 아래 목록은 최신 글이 위 (주간 총평 → 데이터 분석 → 기초 가이드)
+        org.junit.jupiter.api.Assertions.assertTrue(all.contains("처음이라면 이 세 편부터"));
+        all = all.substring(all.indexOf("class=\"guide-list\""));
         int w = all.indexOf("/guide/weekly-2026-11-22"), a = all.indexOf("/guide/favorites-roi"), b = all.indexOf("/guide/how-to-read");
         org.junit.jupiter.api.Assertions.assertTrue(w > 0 && w < a && a < b, "최신 글이 위");
         // 기초 가이드 탭: 읽는 순서(order), 분석 글은 없음
