@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "kra-web/src/main/resources/templates/stats.html"
+        ],
+        "createdAt": "2026-12-08T11:23:54.298Z",
+        "reason": "Claude: 템플릿 파일만 읽어 브라우저 기본 16px로 판정한 오탐. 실제 글자 크기는 th:href로 연결된 gachima.css에서 옴 (경주 화면 h1 22px, 번호 64px 등 렌더링으로 확인)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "kra-web/src/main/resources/templates/home.html"
+        ],
+        "createdAt": "2026-12-08T11:23:54.481Z",
+        "reason": "Claude: 템플릿 파일만 읽어 브라우저 기본 16px로 판정한 오탐. 실제 글자 크기는 th:href로 연결된 gachima.css에서 옴 (경주 화면 h1 22px, 번호 64px 등 렌더링으로 확인)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "kra-web/src/main/resources/templates/about.html"
+        ],
+        "createdAt": "2026-12-08T11:23:54.665Z",
+        "reason": "Claude: 템플릿 파일만 읽어 브라우저 기본 16px로 판정한 오탐. 실제 글자 크기는 th:href로 연결된 gachima.css에서 옴 (경주 화면 h1 22px, 번호 64px 등 렌더링으로 확인)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "kra-web/src/main/resources/templates/fragments.html"
+        ],
+        "createdAt": "2026-12-08T11:23:54.849Z",
+        "reason": "Claude: 템플릿 파일만 읽어 브라우저 기본 16px로 판정한 오탐. 실제 글자 크기는 th:href로 연결된 gachima.css에서 옴 (경주 화면 h1 22px, 번호 64px 등 렌더링으로 확인)"
+      }
+    ]
+  }
+}

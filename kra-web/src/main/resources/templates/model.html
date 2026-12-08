@@ -5,7 +5,9 @@
   <th:block th:replace="~{fragments :: seo('예상 모델 가중치 | 가치마', '가치마 전날 예상과 당일 분석 모델이 요인마다 얼마나 무게를 두는지 경마장별로 공개합니다.')}"></th:block>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+  <!-- 로고 글꼴: "가치마" 세 글자만 받아 오고, 화면 그리기를 막지 않게 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap&text=%EA%B0%80%EC%B9%98%EB%A7%88" media="print" onload="this.media='all'">
   <link rel="icon" th:href="@{/favicon.ico}" sizes="32x32">
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
   <!-- 휴대폰 홈 화면에 추가하면 앱처럼 (PWA) -->
