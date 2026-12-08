@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T11:32:01+00:00",
+  "title": "Design System: 가치마",
+  "extensions": {
+    "colorMeta": {
+      "model-blue": {
+        "role": "primary",
+        "displayName": "모델 파랑",
+        "canonical": "#2f5bd3",
+        "tonalRamp": [
+          "#151e37",
+          "#203160",
+          "#27428b",
+          "#2b52ba",
+          "#5376d5",
+          "#92a6dd",
+          "#c8d1ea",
+          "#edf0f7"
+        ]
+      },
+      "value-gold": {
+        "role": "secondary",
+        "displayName": "가치 금색",
+        "canonical": "#e3a21a",
+        "tonalRamp": [
+          "#3b2e11",
+          "#674e18",
+          "#976f1c",
+          "#ca921c",
+          "#e3b045",
+          "#e5c88a",
+          "#eee0c4",
+          "#f8f4ec"
+        ]
+      },
+      "value-gold-soft": {
+        "role": "secondary",
+        "displayName": "연한 금색",
+        "canonical": "#fbefd2",
+        "tonalRamp": [
+          "#3c2f10",
+          "#695116",
+          "#9a7419",
+          "#ce9917",
+          "#e7b641",
+          "#e8cb88",
+          "#efe2c3",
+          "#f9f5ec"
+        ]
+      },
+      "value-gold-ink": {
+        "role": "secondary",
+        "displayName": "가치 금색 글자",
+        "canonical": "#8a5d00",
+        "tonalRamp": [
+          "#402f0c",
+          "#71510e",
+          "#a6740c",
+          "#e09905",
+          "#f7b631",
+          "#f1cc7e",
+          "#f3e2bf",
+          "#faf5eb"
+        ]
+      },
+      "market-gray": {
+        "role": "tertiary",
+        "displayName": "시장 회색",
+        "canonical": "#7f889e",
+        "tonalRamp": [
+          "#23252a",
+          "#393d47",
+          "#4f5564",
+          "#646c82",
+          "#868ea2",
+          "#b0b4bf",
+          "#d5d7dc",
+          "#f1f2f3"
+        ]
+      },
+      "good-green": {
+        "role": "tertiary",
+        "displayName": "좋음 초록",
+        "canonical": "#187a42",
+        "tonalRamp": [
+          "#153824",
+          "#1f613b",
+          "#258d52",
+          "#29bc68",
+          "#51d78a",
+          "#91deb2",
+          "#c7ead6",
+          "#edf7f2"
+        ]
+      },
+      "bad-red": {
+        "role": "tertiary",
+        "displayName": "나쁨 빨강",
+        "canonical": "#c0392b",
+        "tonalRamp": [
+          "#371916",
+          "#5f2620",
+          "#8a3128",
+          "#b83a2d",
+          "#d36155",
+          "#dc9a93",
+          "#e9cbc8",
+          "#f7eeed"
+        ]
+      },
+      "board-night": {
+        "role": "neutral",
+        "displayName": "전광판 밤색",
+        "canonical": "#131a2e",
+        "tonalRamp": [
+          "#1b2131",
+          "#2b3654",
+          "#394a79",
+          "#455da0",
+          "#6b80bd",
+          "#a0accf",
+          "#ced4e4",
+          "#eff1f5"
+        ]
+      },
+      "board-ink": {
+        "role": "neutral",
+        "displayName": "전광판 글자",
+        "canonical": "#eef1f8",
+        "tonalRamp": [
+          "#1b2231",
+          "#2b3854",
+          "#394c79",
+          "#4560a0",
+          "#6a83bd",
+          "#a0aecf",
+          "#ced4e4",
+          "#eff1f5"
+        ]
+      },
+      "board-muted": {
+        "role": "neutral",
+        "displayName": "전광판 흐린 글자",
+        "canonical": "#8f9ab3",
+        "tonalRamp": [
+          "#21242b",
+          "#363c49",
+          "#4a5468",
+          "#5e6b88",
+          "#818ca7",
+          "#adb3c3",
+          "#d4d7de",
+          "#f1f2f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "잉크",
+        "canonical": "#131a2e",
+        "tonalRamp": [
+          "#1b2131",
+          "#2b3654",
+          "#394a79",
+          "#455da0",
+          "#6b80bd",
+          "#a0accf",
+          "#ced4e4",
+          "#eff1f5"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "흐린 잉크",
+        "canonical": "#5b6478",
+        "tonalRamp": [
+          "#23252a",
+          "#393d47",
+          "#4f5564",
+          "#646d82",
+          "#868fa2",
+          "#b0b5bf",
+          "#d5d7dc",
+          "#f1f2f3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "선",
+        "canonical": "#d6dbe5",
+        "tonalRamp": [
+          "#20242c",
+          "#353c4b",
+          "#48536b",
+          "#5a6b8b",
+          "#7e8caa",
+          "#abb3c4",
+          "#d3d7df",
+          "#f1f2f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "종이",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#b8b8b8",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "바닥",
+        "canonical": "#eceff4",
+        "tonalRamp": [
+          "#1f252d",
+          "#333c4d",
+          "#45546e",
+          "#566b90",
+          "#798dae",
+          "#a8b4c7",
+          "#d2d7e0",
+          "#f0f2f4"
+        ]
+      },
+      "dark-ground": {
+        "role": "neutral",
+        "displayName": "다크 모드 · ground"
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "다크 모드 · paper"
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "다크 모드 · ink"
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "다크 모드 · muted"
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "다크 모드 · line"
+      },
+      "dark-board": {
+        "role": "neutral",
+        "displayName": "다크 모드 · board"
+      },
+      "dark-model-blue": {
+        "role": "dark-variant",
+        "displayName": "다크 모드 · model-blue"
+      },
+      "dark-value-gold": {
+        "role": "dark-variant",
+        "displayName": "다크 모드 · value-gold"
+      },
+      "dark-value-gold-soft": {
+        "role": "dark-variant",
+        "displayName": "다크 모드 · value-gold-soft"
+      },
+      "dark-good-green": {
+        "role": "dark-variant",
+        "displayName": "다크 모드 · good-green"
+      },
+      "dark-bad-red": {
+        "role": "dark-variant",
+        "displayName": "다크 모드 · bad-red"
+      }
+    },
+    "typographyMeta": {
+      "logo": {
+        "displayName": "로고",
+        "purpose": "\"가치마\" 세 글자만."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "전광판 경주 번호."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "경주 제목 h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "섹션 제목 h2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "본문·총평."
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "카드 우승 확률."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "태그·배지."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-bar",
+        "value": "0 8px 24px rgba(19,26,46,.16)",
+        "purpose": "휴대폰 아래 탭 바."
+      },
+      {
+        "name": "sheet",
+        "value": "0 8px 24px rgba(19,26,46,.18)",
+        "purpose": "더보기 펼침 메뉴."
+      },
+      {
+        "name": "hairline-lift",
+        "value": "0 1px 2px rgba(0,0,0,.04)",
+        "purpose": "날짜·경마장 알약 묶음."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "520px"
+      },
+      {
+        "name": "md",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "720px"
+      },
+      {
+        "name": "rail",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "기본 버튼",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "결과를 바꾸는 동작(다시 계산).",
+      "html": "<button class=\"ds-btn\">다시 계산</button>",
+      "css": ".ds-btn{border:1px solid #131a2e;background:#131a2e;color:#fff;font:500 13px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}.ds-btn:hover{background:#26304a}.ds-btn:focus-visible{outline:2px solid #2f5bd3;outline-offset:2px}"
+    },
+    {
+      "name": "고스트 버튼",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "다음 단계로 가는 동작(배당·마체중 입력).",
+      "html": "<button class=\"ds-btn-ghost\">배당·마체중 입력</button>",
+      "css": ".ds-btn-ghost{border:1px solid #131a2e;background:transparent;color:#131a2e;font:500 13px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}.ds-btn-ghost:hover{background:#eceff4}.ds-btn-ghost:focus-visible{outline:2px solid #2f5bd3;outline-offset:2px}"
+    },
+    {
+      "name": "알약 전환",
+      "kind": "nav",
+      "refersTo": "segment",
+      "description": "전날 예상/당일 분석, 정렬, 경마장 선택.",
+      "html": "<div class=\"ds-seg\"><a aria-current=\"true\">전날 예상</a><a>당일 분석</a><a>점수표</a></div>",
+      "css": ".ds-seg{display:inline-flex;background:#fff;border:1px solid #d6dbe5;border-radius:999px;padding:3px}.ds-seg a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;color:#5b6478;font:500 13px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;cursor:pointer;text-decoration:none}.ds-seg a:hover{color:#131a2e}.ds-seg a[aria-current=true]{background:#131a2e;color:#fff}.ds-seg a:focus-visible{outline:2px solid #2f5bd3;outline-offset:-3px}"
+    },
+    {
+      "name": "태그",
+      "kind": "chip",
+      "refersTo": "value-tag",
+      "description": "★ 가치마(금색), 결과·당일 순위(파랑), 없음(중립).",
+      "html": "<span class=\"ds-tag ds-v\">★ 가치마</span> <span class=\"ds-tag ds-m\">당일 1·2·3위</span> <span class=\"ds-tag\">가치마 없음</span>",
+      "css": ".ds-tag{display:inline-block;font:700 12px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:#eceff4;color:#5b6478}.ds-v{background:#e3a21a;color:#1b1400}.ds-m{background:#2f5bd3;color:#fff}"
+    },
+    {
+      "name": "마번 번호판",
+      "kind": "custom",
+      "description": "한국 경마 공식 마번 색. 26px 정사각.",
+      "html": "<span class=\"ds-cl\" style=\"background:#fff;color:#111\">1</span><span class=\"ds-cl\" style=\"background:#f2c230;color:#111\">2</span><span class=\"ds-cl\" style=\"background:#d8352a;color:#fff\">3</span><span class=\"ds-cl\" style=\"background:#1d1d1d;color:#fff\">4</span><span class=\"ds-cl\" style=\"background:#3b5fc4;color:#fff\">5</span><span class=\"ds-cl\" style=\"background:#2f8a4a;color:#fff\">6</span>",
+      "css": ".ds-cl{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:5px;border-radius:5px;font:700 13px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;font-feature-settings:'tnum';box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}"
+    },
+    {
+      "name": "전광판",
+      "kind": "custom",
+      "description": "경주 화면 머리: 경주 탭, 큰 경주 번호, 요약판.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-tabs\"><a>8R</a><a class=\"on\">9R</a><a>10R<i></i></a></div><div class=\"ds-race\"><b>9R</b><div><h1>서울 9경주</h1><small>16:55 출발 · 2300m · 불량 · 16두</small></div></div><div class=\"ds-tote\"><div><h2>전날 예상 5두</h2><span>9 · 13 · 12 · 1 · 11</span></div><div><h2 class=\"v\">당일 분석 · 가치마</h2><span>11 · 6 · 1</span></div></div></div>",
+      "css": ".ds-board{background:#131a2e;color:#eef1f8;border-radius:16px;padding:16px 18px;display:grid;gap:14px;font-family:\"Pretendard Variable\",Pretendard,system-ui,sans-serif;font-feature-settings:'tnum'}.ds-tabs{display:flex;gap:4px}.ds-tabs a{position:relative;color:#8f9ab3;font:700 15px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;padding:6px 10px;border-radius:8px;cursor:pointer}.ds-tabs a.on{background:#eef1f8;color:#131a2e}.ds-tabs a i{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#e3a21a}.ds-tabs a:focus-visible{outline:2px solid #e3a21a;outline-offset:2px}.ds-race{display:flex;gap:18px;align-items:end}.ds-race b{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:.9}.ds-race h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}.ds-race small{color:#8f9ab3;font-size:13px}.ds-tote{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#ffffff1a;border-radius:10px;overflow:hidden}.ds-tote>div{background:#131a2e;padding:10px 12px;display:grid;gap:6px;font-size:13px}.ds-tote h2{margin:0;font-size:11px;letter-spacing:.12em;color:#8f9ab3;font-weight:500}.ds-tote h2.v{color:#e3a21a}"
+    },
+    {
+      "name": "말 카드",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "순위·마번·이름·확률. ★ 가치마는 2px 금색 안쪽 테두리.",
+      "html": "<div class=\"ds-pc\"><span class=\"ds-rk\">1<small>위</small></span><span class=\"ds-nm\"><b>강풍마 <i>★ 가치마</i></b><small>기수 · 조교사</small></span><span class=\"ds-p\"><b>64.9%</b><small>3착 안 89%</small><span class=\"ds-bar\"><i style=\"width:65%\"></i></span></span></div>",
+      "css": ".ds-pc{display:grid;grid-template-columns:40px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:12px 14px;background:#fff;border:1px solid #e3a21a;box-shadow:0 0 0 2px #e3a21a inset;border-radius:14px;font-family:\"Pretendard Variable\",Pretendard,system-ui,sans-serif;color:#131a2e;cursor:pointer}.ds-pc:hover{background:#fffdf7}.ds-rk{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#e3a21a;color:#1b1400;font-weight:800;font-size:20px;line-height:1}.ds-rk small{font-size:10px}.ds-nm b{display:block;font-size:16px}.ds-nm i{font:700 11px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;font-style:normal;background:#e3a21a;color:#1b1400;border-radius:999px;padding:1px 7px}.ds-nm small,.ds-p small{display:block;font-size:12px;color:#5b6478}.ds-p{text-align:right}.ds-p b{display:block;font-size:18px;color:#2f5bd3;font-feature-settings:'tnum'}.ds-bar{display:block;height:5px;border-radius:3px;background:#eceff4;margin-top:4px;overflow:hidden}.ds-bar i{display:block;height:100%;background:#2f5bd3}"
+    },
+    {
+      "name": "아래 탭 바",
+      "kind": "nav",
+      "description": "휴대폰 아래에 떠 있는 메뉴. PC에서는 왼쪽 레일.",
+      "html": "<nav class=\"ds-tb\"><a class=\"on\">경주</a><a>성적</a><a>가이드</a><a>더보기</a></nav>",
+      "css": ".ds-tb{display:grid;grid-template-columns:repeat(4,1fr);width:360px;background:#fff;border:1px solid #d6dbe5;border-radius:18px;box-shadow:0 8px 24px rgba(19,26,46,.16);padding:4px}.ds-tb a{text-align:center;padding:12px 4px;border-radius:14px;color:#5b6478;font:700 11px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;cursor:pointer}.ds-tb a:hover{color:#131a2e}.ds-tb a.on{color:#131a2e;background:#eceff4}.ds-tb a:focus-visible{outline:2px solid #2f5bd3;outline-offset:2px}"
+    },
+    {
+      "name": "입력 칸",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "배당·마체중 입력.",
+      "html": "<input class=\"ds-in\" placeholder=\"배당\" inputmode=\"decimal\">",
+      "css": ".ds-in{font:500 14px \"Pretendard Variable\",Pretendard,system-ui,sans-serif;padding:6px;border:1px solid #d6dbe5;border-radius:6px;background:#eceff4;color:#131a2e;width:120px}.ds-in::placeholder{color:#5b6478}.ds-in:focus-visible{outline:2px solid #2f5bd3;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "경마장 전광판",
+    "overview": "가치마의 화면은 경마장 전광판을 휴대폰 한 장에 옮겨 놓은 것이다. 경주마다 맨 위에 어두운 전광판(토트판)이 놓인다. 그 위에서 경주 번호, 출발 시각, 마번 번호판이 또렷하게 빛나고, ★ 가치마만 금색 램프처럼 켜진다. 전광판 아래는 밝은 종이 카드다. 말별 근거, 총평, 승식 추천이 차례로 이어진다. 결론은 전광판에서 바로 읽히고, 근거는 펼쳐야 보인다.\n\n분위기는 친근하고 가볍다. 말 타는 아기감자 로고, 둥근 알약 모양 버튼, 넉넉한 둥근 모서리가 숫자 많은 화면의 긴장을 풀어 준다. 그래도 숫자를 장식으로 쓰지는 않는다. 모든 숫자는 자릿수를 맞춘 글자(tnum)로 같은 칸에 서고, 색은 뜻이 있을 때만 쓴다. 파랑은 모델이 계산한 것, 금색은 배당에 비해 가치가 있는 것, 회색은 배당(시장)이 보는 것이다.\n\n화면은 대부분 평평하다. 그림자 대신 얇은 선과 바탕 색의 차이로 층을 나눈다. 휴대폰에서는 아래 탭 바가, PC에서는 왼쪽 레일이 메뉴를 맡는다. 밝은 화면과 다크 모드는 같은 색 변수로 짜여 있어 모양은 같고 밝기만 바뀐다.",
+    "keyCharacteristics": [
+      "어두운 전광판(토트판) 하나에 경주의 결론을 모은다. 그 아래는 밝은 카드가 이어진다.",
+      "색은 세 가지 뜻만 가진다: 모델 파랑, 가치 금색, 시장 회색.",
+      "마번 번호판은 한국 경마 공식 마번 색을 그대로 쓴다.",
+      "숫자는 모두 tnum, 글꼴은 Pretendard 하나다(로고만 Black Han Sans).",
+      "둥근 알약 버튼과 14px 모서리 카드로 친근하게 만든다. 평평한 면 위에 얇은 선을 쓴다."
+    ],
+    "rules": [
+      {
+        "name": "The Three Meanings Rule",
+        "body": "색은 세 가지 뜻만 가진다: 파랑 = 모델, 금색 = 가치·우승, 회색 = 시장. 뜻이 없는 곳에 이 세 색을 장식으로 쓰지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lamp Not Ink Rule",
+        "body": "가치 금색(`value-gold`)은 램프다. 바탕, 테두리, 점으로만 켜고, 흰 바탕 위 글자는 반드시 `value-gold-ink`로 쓴다(금색 글자는 2.22:1로 읽히지 않는다).",
+        "section": "colors"
+      },
+      {
+        "name": "The Official Cloth Rule",
+        "body": "마번 번호판 14색(1번 흰색, 2번 노랑, 3번 빨강, 4번 검정, 5번 파랑, 6번 초록 …)은 한국 경마 공식 색이다. 팔레트에 맞춰 바꾸지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "모든 숫자는 자릿수를 맞춘 글자(`font-feature-settings: \"tnum\"`)로 쓴다. 확률, 배당, 기대값이 위아래로 줄을 맞춰야 비교된다.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "글꼴은 Pretendard 하나다. 위계는 크기와 굵기로 만들고, 새 글꼴을 들이지 않는다(로고만 예외).",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Only Rule",
+        "body": "그림자는 페이지 위에 떠서 스크롤을 따라오는 것(탭 바, 펼침 메뉴)에만 쓴다. 카드와 표는 선과 바탕 색으로만 구분한다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 경주의 결론(★ 가치마, 당일 1·2·3위)을 전광판과 결론 상자에 먼저 둔다. 근거는 펼쳐 보는 카드에 둔다.",
+      "**Do** 금색 글자는 `value-gold-ink`(#8a5d00)로, 금색 바탕 위 글자는 #1b1400으로 쓴다.",
+      "**Do** 모델 값과 배당 값을 나란히 놓을 때는 파랑과 시장 회색 막대를 같은 길이 기준으로 그린다.",
+      "**Do** ▲▼, 결과 라벨처럼 색에 기호나 글자를 붙인다.",
+      "**Do** 새 색은 `:root`의 색 변수로 만들고, 다크 모드 값을 같은 자리에 함께 적는다.",
+      "**Do** 접기 버튼과 전환 버튼은 휴대폰에서 36~44px 높이를 지킨다."
+    ],
+    "donts": [
+      "**Don't** 가치 금색(#e3a21a)을 흰 바탕 위 글자색으로 쓰지 않는다(2.22:1).",
+      "**Don't** 마번 번호판 색을 팔레트에 맞춰 바꾸지 않는다.",
+      "**Don't** 카드와 표에 그림자를 넣지 않는다. 그림자는 떠 있는 탭 바와 펼침 메뉴에만 쓴다.",
+      "**Don't** 상자 한쪽에만 굵은 띠를 둘러 강조하지 않는다. 테두리 전체나 바탕 색으로 강조한다.",
+      "**Don't** Pretendard 말고 다른 본문 글꼴을 들이지 않는다.",
+      "**Don't** 금액·수익을 크게 띄우는 강조(큰 원 단위 숫자, 초록 수익 배지)를 만들지 않는다. 적중률·회수율이 주인공이다."
+    ]
+  }
+}

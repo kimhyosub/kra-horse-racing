@@ -200,7 +200,7 @@ public class ChannelPublisher {
              .append(pct(x.p)).append(" · ").append(odds(x.odds)).append("배").append(x.value ? " ★" : "").append('\n');
         }
         b.append('\n');
-        if (v.values.isEmpty()) b.append("★ 가치마 없음 — 배당에 비해 확률이 높은 말이 없습니다\n");
+        if (v.values.isEmpty()) b.append("★ 없음 — 배당에 비해 확률이 높은 말이 없습니다\n");
         else for (EntryView x : v.values)
             b.append("★ <b>").append(x.no).append("번 ").append(esc(x.name)).append("</b>  단승 ").append(odds(x.odds))
              .append("배 · 기대값 ").append(String.format("%.2f", x.ev)).append('\n');
@@ -252,7 +252,7 @@ public class ChannelPublisher {
             }
         }
         b.append("분석 ").append(n).append("경주 · 당일 1위 우승 ").append(top1).append("번\n");
-        if (bets == 0) b.append("★ 가치마 없음\n");
+        if (bets == 0) b.append("★ 없음\n");
         else b.append("★ ").append(bets).append("건 중 ").append(wins).append("건 적중 · 1,000원씩 ")
               .append(signedWon((ret - bets) * 1000)).append('\n');
         if (total != null && total.n > 0)

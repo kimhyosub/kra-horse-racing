@@ -47,7 +47,7 @@ public final class RaceSummary {
         }
 
         if (v.picks != null && !v.picks.isEmpty()) {
-            b.append("\n<b>승식별 추천</b> · 이 경주는 ").append(esc(v.picks.adviceType)).append('\n');
+            b.append("\n<b>승식별 추천</b> · 모델 기준 ").append(esc(v.picks.adviceType)).append('\n');
             for (com.sub.gachima.service.BetPicks.Pick k : v.picks.picks) {
                 b.append(k.recommended ? "👉 " : "· ").append(k.type).append(' ').append(k.getCombo()).append("  ").append(k.getPct());
                 if (k.odds == null) b.append(" (").append(k.getValueOdds()).append("배↑면 가치)");

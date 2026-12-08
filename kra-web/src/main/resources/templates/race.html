@@ -171,9 +171,9 @@
         </div>
       </div>
       <div class="vd-row" th:if="${#lists.isEmpty(v.values)}">
-        <span class="vd-tag none">가치마 없음</span>
+        <span class="vd-tag none">★ 없음</span>
         <span class="vd-text" th:if="${v.bestEv != null}"
-              th:text="|기대값 1.10을 넘는 말이 없습니다. 가장 가까운 말: ${v.bestEv.no}번 ${v.bestEv.name} ${#numbers.formatDecimal(v.bestEv.ev,1,2)} (${v.bestEv.odds}배)|"></span>
+              th:text="|배당 20배 이하에서 기대값 1.10을 넘는 말이 없습니다. 가장 가까운 말: ${v.bestEv.no}번 ${v.bestEv.name} ${#numbers.formatDecimal(v.bestEv.ev,1,2)} (${v.bestEv.odds}배)|"></span>
       </div>
       <div class="vd-row">
         <span class="vd-tag top">당일 1·2·3위</span>
@@ -190,7 +190,7 @@
     <div class="paper">
       <span>모의 기록</span>
       <span th:if="${#lists.isEmpty(v.paperBets) and !v.scored}"> · 아직 없음 <small>(당일 배당이 들어오면 ★ 말을 1,000원씩 건 것으로 자동 기록)</small></span>
-      <span th:if="${#lists.isEmpty(v.paperBets) and v.scored}"> · 없음 <small>(이 경주는 ★ 가치마가 없어 걸지 않음)</small></span>
+      <span th:if="${#lists.isEmpty(v.paperBets) and v.scored}"> · 없음 <small>(이 경주는 ★ 가 없어 기록하지 않음)</small></span>
       <span th:each="b : ${v.paperBets}">
         · <b th:text="|★ ${b.chulNo}번 ${b.hrName} ${b.betOdds}배|"></b>
         <span th:if="${b.placedAt != null}" th:with="by=${#authorization.expression('isAuthenticated()')} ? ${b.placedByLabel} : ''"
@@ -272,6 +272,7 @@
             <p class="ev-line" th:classappend="${h.value} ? 'hit'">기대값 <b th:text="${#numbers.formatDecimal(h.ev,1,2)}"></b> = <span th:text="${h.evFormula}"></span>
               <small th:if="${h.value}"> → 1.10 이상, ★ 가치마</small>
               <small th:if="${!h.value and h.ev >= 1.1}"> → 20배 넘어 제외</small></p>
+            <p class="pc-why-h" th:if="${!#lists.isEmpty(h.dayReasons)}"><span class="r-up">▲ 배당보다 높게 본 점</span> · <span class="r-dn">▼ 낮게 본 점</span></p>
             <ul class="pc-why" th:if="${!#lists.isEmpty(h.dayReasons)}">
               <li th:each="r : ${h.dayReasons}" th:class="${r.up} ? 'r-up' : 'r-dn'"><i th:text="${r.arrow}">▲</i><b th:text="${r.title}"></b><span th:text="${r.detail}"></span></li>
             </ul>
@@ -283,7 +284,7 @@
 
     <!-- 승식별 추천 (말 목록 다음) -->
     <section class="picks" th:if="${v.picks != null and !v.picks.empty}">
-      <header><h2>승식별 추천</h2><span class="pk-rec" th:text="|이 경주는 ${v.picks.adviceType}|">복승</span></header>
+      <header><h2>승식별 추천</h2><span class="pk-rec" th:text="|모델 기준 ${v.picks.adviceType}|">복승</span></header>
       <p class="pk-advice" th:text="${v.picks.advice}"></p>
       <table class="pk">
         <thead><tr><th>승식</th><th>추천</th><th class="num">맞을 확률</th><th class="num">가치 배당</th></tr></thead>
@@ -302,11 +303,11 @@
         </tbody>
       </table>
       <div class="pk-tops" th:if="${!v.picks.tops.empty}">
-        <b class="pk-tops-h">여러 조합 나눠 살 때 · 상위 5조합</b>
+        <b class="pk-tops-h">확률 높은 상위 5조합</b>
         <details class="pk-top" th:each="t : ${v.picks.tops}" th:open="${t.recommended}">
           <summary>
             <b th:text="${t.type}">복승</b><small th:text="${t.rule}"></small>
-            <span class="pk-tot" th:text="|${t.count}조합 다 사면 ${t.totalPct}|">5조합 다 사면 52%</span>
+            <span class="pk-tot" th:text="|${t.count}조합 합친 확률 ${t.totalPct}|">5조합 합친 확률 52%</span>
           </summary>
           <table class="pk pk-tt">
             <thead><tr><th>#</th><th>조합</th><th class="num">맞을 확률</th><th class="num">누적</th><th class="num">가치 배당</th></tr></thead>
@@ -322,7 +323,7 @@
           </table>
           <small th:if="${t.histPct != null}" th:text="|지난 4,654경주(8두 이상)에서 같은 방식의 상위 5조합 안에 실제 결과가 든 비율 ${t.histPct}.|"></small>
         </details>
-        <small class="pk-tops-n">조합을 늘리면 맞을 확률은 오르지만 산 금액도 늘어납니다. 각 조합의 실제 배당이 가치 배당 이상일 때만 기대값이 1.1을 넘습니다.</small>
+        <small class="pk-tops-n">조합을 늘리면 맞을 확률은 오르지만 조합마다 배당은 낮아집니다. 각 조합의 실제 배당이 가치 배당 이상일 때만 기대값이 1.1을 넘습니다.</small>
       </div>
       <small>맞을 확률은 모델의 우승 확률로 계산한 추정치입니다. 강한 말이 2·3착까지 차지할 확률은 지난 경주 결과에 맞춰 덜어 냈습니다(할인 Harville). 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
         실제 배당이 <b>가치 배당 이상</b>일 때만 기대값 1.1을 넘습니다. 모의 기록(성적)은 단승 ★만 셉니다.</small>

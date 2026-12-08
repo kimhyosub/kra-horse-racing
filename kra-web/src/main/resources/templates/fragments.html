@@ -9,7 +9,7 @@
       th:style="|background:${c[i]};color:${t[i]}|" th:text="${no}">1</span>
 
 <span th:fragment="fin(ord)" class="fin" th:classappend="${ord != null and ord == 1} ? 'w' : (${ord != null and ord <= 3} ? 'p' : '')"
-      th:text="${ord == null} ? '-' : (${ord >= 99} ? '착외' : |${ord}착|)">-</span>
+      th:text="${ord == null} ? '-' : (${ord >= 99} ? '착외' : (${ord > 20} ? '순위 없음' : |${ord}착|))">-</span>
 <!-- 성적 표 한 줄씩 -->
 <th:block th:fragment="tallyRows(rows, byDay)">
 <tbody>
@@ -218,10 +218,10 @@
     <div class="tote">
       <div><h2>전날 예상 5두</h2>
         <div class="seq"><th:block th:each="h : ${v.preTop5}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block></div></div>
-      <div class="val"><h2>당일 분석 · 가치마</h2>
+      <div class="val"><h2>당일 분석 · ★</h2>
         <div class="seq" th:if="${v.scored}">
           <th:block th:each="h : ${v.dayTop3}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block>
-          <span th:if="${#lists.isEmpty(v.values)}">가치마 없음</span>
+          <span th:if="${#lists.isEmpty(v.values)}">★ 없음</span>
           <span th:each="h : ${v.values}" style="color:var(--value)" th:text="|★ ${h.no}번 ${h.odds}배|"></span>
         </div>
         <div class="seq" th:unless="${v.scored}"><span>당일 배당 입력 전</span></div></div>

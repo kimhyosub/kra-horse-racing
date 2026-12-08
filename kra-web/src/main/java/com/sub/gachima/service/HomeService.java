@@ -76,7 +76,8 @@ public class HomeService {
         public long starProfit;
         public String getHitRate() { return races == 0 ? "-" : Math.round(100.0 * hit / races) + "%"; }
         public String getTop3Rate() { return races == 0 ? "-" : Math.round(100.0 * top3 / races) + "%"; }
-        public String getStarProfitText() { return (starProfit >= 0 ? "+" : "-") + String.format("%,d원", Math.abs(starProfit)); }
+        /** ★ 회수율 (돌려받은 배당 합 / 기록 건수) */
+        public String getStarRoi() { return starN == 0 ? "-" : Math.round(100.0 * (starN * 1000 + starProfit) / (starN * 1000.0)) + "%"; }
         public String getComment() {
             if (races == 0) return "";
             double r = 1.0 * hit / races;
@@ -94,6 +95,13 @@ public class HomeService {
         /** 오늘 경마장마다 다음에 출발할 경주 (출발 시각 순) */
         public final List<Row> nexts = new ArrayList<>();
         public boolean isEmpty() { return meets.isEmpty(); }
+        /** 당일 분석에서 ★ 가 붙은 경주 (출발 시각 순) */
+        public List<Row> getStarRows() {
+            List<Row> out = new ArrayList<>();
+            for (MeetBlock m : meets) for (Row r : m.rows) if (r.day && !r.stars.isEmpty()) out.add(r);
+            out.sort(java.util.Comparator.comparing((Row r) -> r.stTime == null ? "" : r.stTime));
+            return out;
+        }
         public String getMeetNames() {
             StringBuilder b = new StringBuilder();
             for (MeetBlock m : meets) { if (b.length() > 0) b.append(" · "); b.append(m.name).append(' ').append(m.rows.size()).append("경주"); }
@@ -126,7 +134,7 @@ public class HomeService {
         public List<String> getSummary() {
             List<String> out = new ArrayList<>();
             if (races == 0) return out;
-            out.add(races + "경주 가운데 가치마 1위 확률이 30%를 넘는 경주는 " + clear + "개" + (clear * 2 < races ? "로, 혼전이 많은 날입니다." : "입니다."));
+            out.add(races + "경주 가운데 모델 1위 확률이 30%를 넘는 경주는 " + clear + "개" + (clear * 2 < races ? "로, 혼전이 많은 날입니다." : "입니다."));
             if (best != null)
                 out.add("가장 뚜렷한 경주는 " + best.meetName + " " + best.rcNo + "R — " + best.first.no + "번 " + best.first.name + " " + best.getP1Text() + ".");
             if (dayRaces == 0) out.add(upcoming ? "★ 가치마는 경주 당일 배당이 들어오면 경주마다 표시됩니다. 지금은 전날 예상입니다."

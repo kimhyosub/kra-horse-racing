@@ -195,8 +195,8 @@ public class DailyReviewService {
         }
 
         b.append("# 가치마는\n\n");
-        b.append("가치마 1위 말 ").append(all.hit).append("승 (모델 예상 ").append(String.format("%.1f", all.exp)).append("승)");
-        if (anyOfficial) b.append(" · ★ ").append(all.bets).append("건 중 ").append(all.betWins).append("건 적중, ").append(signedWon((all.betRet - all.bets) * 1000));
+        b.append("모델 1위 말 ").append(all.hit).append("승 (모델 예상 ").append(String.format("%.1f", all.exp)).append("승)");
+        if (anyOfficial) b.append(" · ★ ").append(all.bets).append("건 중 ").append(all.betWins).append("건 적중, 회수율 ").append(pct(all.betRet / all.bets));
         else b.append(" · 출발 전 입력이 없어 공식 ★ 기록 없음");
         b.append(". 자세한 숫자는 [검증 리포트](/stats?date=").append(date).append(")에서 볼 수 있습니다.\n\n");
         b.append("> 경주가 끝난 뒤 한국마사회 공식 기록으로 자동으로 쓴 글입니다. 마권 구매는 본인 판단으로, 감당할 수 있는 범위에서만 하세요.\n");
@@ -245,6 +245,5 @@ public class DailyReviewService {
     static String raceLink(RaceView v) { return "[경주 보기](/r/" + v.date + "/" + v.meet + "/" + v.rcNo + (v.isScored() ? "?mode=day" : "") + ")"; }
     static String pct(double x) { return String.format("%.0f%%", x * 100); }
     static String odds(double o) { return String.format("%.1f", o); }
-    static String signedWon(double w) { long r = Math.round(w); return (r >= 0 ? "+" : "-") + String.format("%,d원", Math.abs(r)); }
     private String today() { return LocalDate.now(clock.withZone(KST)).format(DateTimeFormatter.BASIC_ISO_DATE); }
 }

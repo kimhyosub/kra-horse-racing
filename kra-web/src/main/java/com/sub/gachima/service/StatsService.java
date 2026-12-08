@@ -424,7 +424,7 @@ public class StatsService {
         public String getVerdict() {
             if (n < 30) return "아직 " + n + "경주라 차이를 판단하기 이릅니다.";
             int d = ours - market;
-            return d > 0 ? "가치마 1위가 " + d + "경주 더 이겼습니다." : d < 0 ? "배당 1위가 " + (-d) + "경주 더 이겼습니다." : "두 방식의 우승 수가 같습니다.";
+            return d > 0 ? "모델 1위가 " + d + "경주 더 이겼습니다." : d < 0 ? "배당 1위가 " + (-d) + "경주 더 이겼습니다." : "두 방식의 우승 수가 같습니다.";
         }
     }
 

@@ -45,7 +45,7 @@ class RaceRecapTest {
         assertNotNull(r);
         assertTrue(r.headline.startsWith("앞에서 간 말이 끝까지 버틴 경주"), r.headline);
         assertTrue(r.lines.get(0).contains("우승 3번 선행왕 — 초반 1위 → 4코너 1위 → 1착"), r.lines.get(0));
-        assertTrue(r.lines.get(1).contains("가치마 1위 5번 가치마픽 (6착): 초반 2위로 앞에서 갔지만"), r.lines.get(1));
+        assertTrue(r.lines.get(1).contains("당일 1위 5번 가치마픽 (6착): 초반 2위로 앞에서 갔지만"), r.lines.get(1));
         assertTrue(r.lines.get(1).contains("1착과 0.9초"), r.lines.get(1));
         assertTrue(r.lines.get(2).startsWith("다음에 볼 말: 8번 막판왕 (4착)"), r.lines.get(2));
         assertEquals(8, r.rows.size());

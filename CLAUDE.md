@@ -53,6 +53,7 @@
 - **주간 총평** (월요일): ops-req `weekly` 로 금·토·일 일간 총평 재료를 받는다 → `guides/weekly-YYYY-MM-DD.md` +
   `static/guide-img/week-MMDD.png`(week_img.py) + 카드뉴스 6장(cards.py, `marketing/week-MMDD.json`) +
   `instagram-caption.txt`·`naver-blog.txt`. 사용자는 인스타·블로그 게시만.
+  제목·요약·표·카드에 원 단위 손익을 쓰지 않는다 → ★ 는 적중 건수와 회수율로.
 - 경주일: 사용자가 배당 스크린샷을 텔레그램 봇이나 경주 화면으로 올린다(출발 5~10분 전 한 장).
 
 ## 진행 중·예정

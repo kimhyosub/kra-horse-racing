@@ -146,19 +146,19 @@ public final class BetPicks {
         String a = no[0] + "번", ab = no[0] + "-" + no[1];
         if (star) {
             b.adviceType = "단승";
-            b.advice = "★ 가치마 단승이 공식 추천입니다 (모의 기록에 들어가는 것). 다른 승식은 아래 가치 배당보다 높을 때만 참고하세요.";
+            b.advice = "★ 가 붙은 말이 있어 단승으로 모의 장부에 기록합니다. 다른 승식은 실제 배당이 아래 가치 배당보다 높을 때만 의미가 있습니다.";
         } else if (pa < 0.16) {
             b.adviceType = "연승";
-            b.advice = "1위 확률이 " + pct(pa) + "뿐인 혼전이라 관망을 권합니다. 굳이 산다면 맞을 확률이 가장 높은 연승 정도.";
+            b.advice = "1위 확률이 " + pct(pa) + "뿐인 혼전입니다. 모델로도 잘 갈리지 않는 경주라, 맞을 확률이 가장 높은 승식은 연승입니다.";
         } else if (pa >= 0.35) {
             b.adviceType = "쌍승";
-            b.advice = a + "이 " + pct(pa) + "로 축이 뚜렷해, " + a + "을 1착에 둔 쌍승이 어울립니다. 단승은 배당이 낮아 가치가 없습니다.";
+            b.advice = a + "이 " + pct(pa) + "로 앞서, 모델 기준으로는 " + a + "을 1착에 둔 쌍승이 가장 잘 맞습니다. 단승은 배당이 낮아 기대값이 1에 못 미칩니다.";
         } else if (pa + pb >= 0.45 && pb >= 0.18) {
             b.adviceType = "복승";
-            b.advice = ab + "가 합쳐 " + pct(pa + pb) + "로 앞서 둘이 1·2착을 나눠 갖는 복승이 어울립니다.";
+            b.advice = ab + "가 합쳐 " + pct(pa + pb) + "로 앞서, 모델 기준으로는 둘이 1·2착을 나눠 갖는 복승이 가장 잘 맞습니다.";
         } else {
             b.adviceType = "복연승";
-            b.advice = "확실한 축이 없어, 두 마리가 모두 3착 안에만 들면 되는 복연승이 무난합니다.";
+            b.advice = "뚜렷이 앞선 말이 없어, 모델 기준으로는 두 마리가 모두 3착 안에만 들면 되는 복연승이 가장 잘 맞습니다.";
         }
         for (Pick x : b.picks) x.recommended = x.type.equals(b.adviceType);
         for (Top t : b.tops) t.recommended = t.type.equals(b.adviceType);

@@ -498,7 +498,8 @@ public class RaceService {
         public List<EntryView> getPreTop5() { return preOrder.subList(0, Math.min(5, preOrder.size())); }
         public List<EntryView> getDayTop3() { return dayOrder.subList(0, Math.min(3, dayOrder.size())); }
         /** 가치마가 없을 때 기대값이 가장 높은 말 */
-        public EntryView getBestEv() { return valueOrder == null || valueOrder.isEmpty() ? null : valueOrder.get(0); }
+        /** ★ 규칙(배당 20배 이하) 안에서 기대값이 가장 높은 말 */
+        public EntryView getBestEv() { return valueOrder == null ? null : valueOrder.stream().filter(e -> e.odds > 0 && e.odds <= DayModel.RULE_MAX_ODDS).findFirst().orElse(null); }
         public boolean isScored() { return !dayOrder.isEmpty(); }
         public String getInputByLabel() { return inputBy == null ? "" : " · " + inputBy; }
         public boolean isFinalInput() { return SRC_FINAL.equals(inputSource); }
@@ -584,7 +585,7 @@ public class RaceService {
         public String getPreTop3Text() { return Math.round(preTop3 * 100) + "%"; }
         public String getTop3Text() { return Math.round(top3 * 100) + "%"; }
         public List<GroupBar> groups = new ArrayList<>();
-        public String getOrdLabel() { return ord == null ? "" : ord >= Entry.ORD_OUT ? "착외" : ord + "착"; }
+        public String getOrdLabel() { return ord == null ? "" : ord >= Entry.ORD_OUT ? "착외" : ord > 20 ? "순위 없음" : ord + "착"; }
         public double getGapLeft() { return Math.min(xm, xp); }
         public double getGapWidth() { return Math.abs(xp - xm); }
         public boolean isUp() { return xp > xm; }
@@ -598,7 +599,7 @@ public class RaceService {
         }
         public String getMoveLabel() {
             if (move == null) return "";
-            return "전날 " + preRank + "위" + (move > 0 ? " ▲" + move : move < 0 ? " ▼" + (-move) : " –");
+            return move == 0 ? "전날도 " + preRank + "위" : "전날 " + preRank + "위 → " + dayRank + "위";
         }
         public String getEvFormula() {
             return String.format("%.1f%% × %s배", p * 100, fmtOdds(odds));

@@ -49,7 +49,7 @@ public final class RaceRecap {
 
         boolean day = v.isScored();
         EntryView pick = day ? v.dayOrder.get(0) : (v.preOrder.isEmpty() ? null : v.preOrder.get(0));
-        String pickLabel = day ? "가치마 1위" : "전날 1위";
+        String pickLabel = day ? "당일 1위" : "전날 1위";
         Set<Integer> stars = new HashSet<>();
         if (v.values != null) for (EntryView e : v.values) stars.add(e.no);
 

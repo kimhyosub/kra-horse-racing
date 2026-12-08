@@ -32,22 +32,21 @@
       <div><small>VALUE PICKS</small><h2>★ 가치마 성적</h2></div>
       <a class="rp-link" th:href="@{/guide/paper-ledger}">읽는 법</a>
     </header>
-    <div class="rp-kpis three" th:with="t=${s.total}, l=${ledger.total}">
+    <div class="rp-kpis two" th:with="t=${s.total}, l=${ledger.total}">
       <div class="rp-kpi tot"><small>모의 장부 회수율 · 출발 전 기록</small>
         <b th:if="${l != null}" th:classappend="${l.up} ? 'pos' : 'neg'" th:text="${l.roi}">-</b><b th:if="${l == null}">-</b>
-        <span th:if="${l != null}" th:text="|${l.n}건 · 적중 ${l.wins} (${l.hitRate}) · 손익 ${l.profit}단위|"></span><span th:if="${l == null}">아직 기록 없음</span></div>
+        <span th:if="${l != null}" th:text="|${l.n}/300건 · 적중 ${l.wins} (${l.hitRate})|"></span><span th:if="${l == null}">아직 기록 없음</span></div>
       <div class="rp-kpi"><small>★ 확정 배당 사후 검증</small>
         <b th:if="${t != null}" th:classappend="${t.finUp} ? 'pos' : 'neg'" th:text="${t.finRoi}">-</b><b th:if="${t == null}">-</b>
         <span th:if="${t != null}" th:text="|${t.finN}건 · 적중 ${t.finWin}|"></span></div>
-      <div class="rp-kpi"><small>과거 2년 검증 · 확정 배당</small><b>119%</b><span>1,219건 · 95% 범위 102~138%</span></div>
     </div>
-    <p class="rp-note">모의 장부는 출발 전 마지막 배당의 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공식 기록입니다. 100% 이상이면 이익이고, 300건 전에는 결론을 내리지 않습니다.</p>
+    <p class="rp-note">모의 장부는 출발 전 마지막 배당의 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공식 기록입니다. 100%는 기록한 단위만큼 그대로 돌아왔다는 뜻이고, 건수가 적을 때는 몇 건의 큰 배당에 크게 흔들려 300건 전에는 결론을 내리지 않습니다. 같은 규칙을 과거 2년 1,219건에 적용하면 회수율 119%(95% 범위 102~138%)였지만, 지나간 결과로 맞춘 값이라 앞으로도 그렇다는 뜻은 아닙니다.</p>
   </section>
 
   <!-- 시장과 비교 · 확률 보정 -->
   <section class="rp-card" th:if="${rp.versus.n > 0}">
     <header class="rp-head">
-      <div><small>VS MARKET</small><h2>가치마 1위 vs 배당 1위</h2></div>
+      <div><small>VS MARKET</small><h2>모델 1위 vs 배당 1위</h2></div>
       <span>지금까지 전체 · 영천 제외</span>
     </header>
     <div class="vs-bars" th:with="v=${rp.versus}">
@@ -60,8 +59,8 @@
     </div>
     <p class="rp-note" th:with="v=${rp.versus}">
       <b th:text="${v.verdict}"></b>
-      <span th:text="|두 1위가 같은 말인 경주가 ${v.sameRate}이고, 다른 ${v.diff}경주에서는 가치마 1위만 이긴 경주 ${v.oursOnly}번 · 배당 1위만 이긴 경주 ${v.marketOnly}번입니다.|"></span>
-      <span th:text="|과거 2년(3,969경주) 우승률은 가치마 1위 ${v.backOurs} · 배당 1위 ${v.backMarket}로 거의 같았고, 계속 샀을 때 단승 회수율은 ${v.backOursRoi} · ${v.backMarketRoi}였습니다.|"></span>
+      <span th:text="|두 1위가 같은 말인 경주가 ${v.sameRate}이고, 다른 ${v.diff}경주에서는 모델 1위만 이긴 경주 ${v.oursOnly}번 · 배당 1위만 이긴 경주 ${v.marketOnly}번입니다.|"></span>
+      <span th:text="|과거 2년(3,969경주) 우승률은 모델 1위 ${v.backOurs} · 배당 1위 ${v.backMarket}로 거의 같았고, 계속 샀을 때 단승 회수율은 ${v.backOursRoi} · ${v.backMarketRoi}였습니다.|"></span>
       1위를 맞히는 것만으로는 배당 1위를 크게 넘기 어렵다는 뜻이라, 가치마는 우승 확률보다 <a th:href="@{/guide/expected-value}">기대값(★)</a>을 기준으로 삼습니다.
     </p>
 

@@ -35,6 +35,20 @@
     </div>
   </section>
 
+  <section class="hm-stars" th:with="sr=${h.starRows}" th:unless="${#lists.isEmpty(sr)}">
+    <header><h2>오늘의 ★</h2><a th:href="@{/guide/expected-value}">★ 란?</a></header>
+    <p class="hm-stars-d">모델이 본 우승 확률이 배당이 보는 확률보다 높고, 배당 20배 이하인 말입니다. 맞는다는 뜻이 아니라 배당에 비해 확률이 높다는 뜻입니다.</p>
+    <th:block th:each="r : ${sr}">
+    <a class="hm-st" th:each="s : ${r.stars}" th:href="${r.href}" th:classappend="${r.finished} ? 'done'">
+      <span class="hm-st-r"><b th:text="|${r.meetName} ${r.rcNo}R|">서울 7R</b><small th:text="${r.stTime}">14:35</small></span>
+      <span class="hm-st-h"><b th:text="|★ ${s.no}번 ${s.name}|">★ 3번 말이름</b>
+        <small><span class="pm" th:text="|모델 ${#numbers.formatDecimal(s.p*100,1,0)}%|">모델 18%</span> · <span th:text="|배당 ${#numbers.formatDecimal(s.pm*100,1,0)}%|">배당 12%</span> · <span th:text="|${s.odds}배|">7.4배</span></small></span>
+      <span class="hm-st-x" th:if="${r.finished}" th:text="${r.winNo == s.no} ? '1착' : |1착 ${r.winNo}번|">1착</span>
+      <span class="hm-nx-go" th:unless="${r.finished}">›</span>
+    </a>
+    </th:block>
+  </section>
+
   <section class="hm-next" th:unless="${#lists.isEmpty(h.nexts)}">
     <b>곧 출발</b>
     <a th:each="r : ${h.nexts}" th:href="${r.href}">
@@ -76,9 +90,9 @@
   <section class="hm-past" th:if="${h.past != null}" th:with="p=${h.past}">
     <header><b>지난 경주일엔 얼마나 맞았나</b><span th:text="|${p.label} · ${p.races}경주|"></span></header>
     <div class="hm-kpis">
-      <div><b th:text="|${p.hit}/${p.races}|">9/34</b><span th:text="|가치마 1위 우승 ${p.hitRate}|"></span></div>
+      <div><b th:text="|${p.hit}/${p.races}|">9/34</b><span th:text="|모델 1위 우승 ${p.hitRate}|"></span></div>
       <div><b th:text="|${p.top3}/${p.races}|">23/34</b><span th:text="|1위가 3착 안 ${p.top3Rate}|"></span></div>
-      <div th:if="${p.starN > 0}"><b th:text="|${p.starHit}/${p.starN}|">1/6</b><span th:text="|★ 모의 장부 ${p.starProfitText}|"></span></div>
+      <div th:if="${p.starN > 0}"><b th:text="|${p.starHit}/${p.starN}|">1/6</b><span th:text="|★ 적중 · 회수율 ${p.starRoi}|"></span></div>
     </div>
     <p th:text="${p.comment}"></p>
     <a class="hm-more" th:href="@{/stats(date=${p.date})}">그날 검증 리포트 ›</a>
