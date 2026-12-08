@@ -224,7 +224,7 @@
         <span th:text="${v.track}"></span><span th:text="|${#lists.size(v.entries)}두|"></span>
         <span th:if="${!#lists.isEmpty(v.result)}">결과 확정</span></div>
     </div>
-    <div class="tote">
+    <div class="tote" th:classappend="${#lists.isEmpty(v.result)} ? 'nores'">
       <div><h2>전날 예상 5두</h2>
         <div class="seq"><th:block th:each="h : ${v.preTop5}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block></div></div>
       <div class="val"><h2>당일 분석 1~3위</h2>
@@ -236,7 +236,7 @@
           <b th:each="h : ${v.values}" th:text="|★ ${h.no}번 ${h.odds}배|"></b>
         </div>
         <div class="seq" th:unless="${v.scored}"><span>당일 배당 입력 전</span></div></div>
-      <div th:unless="${#lists.isEmpty(v.result)}"><h2>확정 착순</h2>
+      <div class="res" th:unless="${#lists.isEmpty(v.result)}"><h2>확정 착순</h2>
         <div class="seq"><th:block th:each="n : ${v.result}"><th:block th:insert="~{fragments :: cloth(${n})}"></th:block></th:block>
           <span th:if="${#lists.isEmpty(v.result)}">경주 전</span></div></div>
     </div>

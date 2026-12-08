@@ -86,7 +86,10 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("삼쌍승")))
                 .andExpect(content().string(containsString("배당이 보는 확률")))
                 .andExpect(content().string(containsString("당일 1·2·3위")))
-                .andExpect(content().string(containsString("→ 1.10 이상, ★ 가치마")));
+                .andExpect(content().string(containsString("→ 1.10 이상, ★ 가치마")))
+                .andExpect(content().string(containsString("<section class=\"vbox\"")))      // 판정 상자 먼저 (★ 있음 = 금색)
+                .andExpect(content().string(containsString("<span class=\"vodds\">15.4배</span>")))
+                .andExpect(content().string(containsString("이 경주 더 보기")));
 
         // 점수표
         mvc.perform(get("/r/20261115/1/7/score"))

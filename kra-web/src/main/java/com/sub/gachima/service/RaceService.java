@@ -607,6 +607,8 @@ public class RaceService {
         public String getEvFormula() {
             return String.format("%.1f%% × %s배", p * 100, fmtOdds(odds));
         }
+        /** 배당 표기: 3.0배, 15.4배 */
+        public String getOddsText() { return fmtOdds(odds); }
         static String fmtOdds(double o) { return o == Math.rint(o) ? String.format("%.1f", o) : String.valueOf(o); }
         public String getDaySub() {
             StringBuilder b = new StringBuilder();

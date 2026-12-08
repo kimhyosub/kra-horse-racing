@@ -24,7 +24,7 @@
 <div class="wrap" th:with="base=|/r/${v.date}/${v.meet}/${v.rcNo}|">
 
   <header th:replace="~{fragments :: topbar('전날 예상하고, 당일 배당으로 다시 읽는 경마 분석')}"></header>
-  <main class="main">
+  <main class="main rp" th:classappend="${mode == 'day'} ? 'rp-day'">
   <th:block th:replace="~{fragments :: racehead(${v}, ${mode}, false)}"></th:block>
 
   <div class="mode">
@@ -33,101 +33,11 @@
       <a th:href="@{${base}(mode='day')}" th:attr="aria-current=${mode == 'day'}">당일 분석</a>
     </div>
     <nav class="sublinks" aria-label="자세히 보기"><a th:href="@{|${base}/score|}">점수표 ›</a><a th:href="@{|${base}/compare|}">말 비교 ›</a></nav>
-    <div class="seg" role="group" aria-label="정렬" th:if="${mode == 'day' and v.scored}">
-      <a th:href="@{${base}(mode='day',sort='p')}" th:attr="aria-current=${sort == 'p'}">우승 확률순</a>
-      <a th:href="@{${base}(mode='day',sort='v')}" th:attr="aria-current=${sort == 'v'}">가치순</a>
-    </div>
   </div>
 
-  <!-- 경주 안내: 확률이 고르게 갈린 경주, 첫 출전 말 -->
-  <th:block th:with="isDay=${mode == 'day'}">
-  <div class="rnotes" th:if="${v.mixed(isDay) or v.debutCount >= 2 or v.paceKnown}">
-    <p class="rnote" th:if="${v.paceKnown}">
-      <b th:text="|전개 · ${v.paceTitle}|">전개</b><span th:text="${v.paceText}"></span>
-    </p>
-    <p class="rnote" th:if="${v.mixed(isDay)}">
-      <b>팽팽한 경주</b><span th:text="|${v.mixedText(isDay)} — 누가 이겨도 이상하지 않은 판|"></span>
-    </p>
-    <p class="rnote" th:if="${v.debutCount >= 2 and v.debutCount == #lists.size(v.entries)}">
-      <b>모두 첫 출전</b><span>달린 기록이 없어 나이·기수·조교사로만 본 경주 — 예상 폭이 넓음</span>
-    </p>
-    <p class="rnote" th:if="${v.debutCount >= 2 and v.debutCount != #lists.size(v.entries)}">
-      <b th:text="|첫 출전 ${v.debutCount}두|">첫 출전</b><span>기록 없이 나이·기수·조교사로만 본 말 — 예상 폭이 넓음</span>
-    </p>
-  </div>
-  </th:block>
-
-  <!-- 기록 지문: 예상을 나중에 고치지 않았다는 증거 -->
-  <details class="fp" th:if="${v.preHash != null or v.starHash != null}">
-    <summary>
-      <b>경주 전 고정</b>
-      <span th:if="${v.preHash != null}" th:text="|전날 예상 ${v.preHashAtLabel}|"></span><th:block th:if="${v.preHash != null and v.starHash != null}"> · </th:block><span th:if="${v.starHash != null}">★ 기록 출발 전</span>
-      <span class="fp-more">확인 방법</span>
-    </summary>
-    <div class="fp-body">
-      <p>가치마는 예상을 경주 전에 고정하고, 그 원문의 <b>SHA-256 지문</b>을 공개합니다. 결과가 나온 뒤 예상을 한 글자라도 바꾸면 지문이 달라지므로, 아래 원문을 아무 SHA-256 계산기에 넣어 같은 값이 나오는지 직접 확인할 수 있습니다.</p>
-      <th:block th:if="${v.preHash != null}">
-        <p class="fp-k">전날 예상 (경주일 <span th:text="${v.preHashAtLabel}"></span> 고정 · 순위:말 번호:우승 확률)</p>
-        <code class="fp-t" th:text="${v.preHashText}"></code>
-        <code class="fp-h" th:text="${v.preHash}"></code>
-        <p class="fp-warn" th:if="${!v.preHashSame}">고정한 뒤 다시 계산된 전날 예상이 위 원문과 다릅니다. 채점과 성적은 위의 고정된 예상 기준입니다.</p>
-      </th:block>
-      <th:block th:if="${v.starHash != null}">
-        <p class="fp-k">★ 모의 기록 (출발 전 · 말 번호:기록 배당:모델 확률) — 텔레그램 채널 분석 글에도 출발 전에 같은 지문이 올라갑니다</p>
-        <code class="fp-t" th:text="${v.starHashText}"></code>
-        <code class="fp-h" th:text="${v.starHash}"></code>
-      </th:block>
-    </div>
-  </details>
-
-  <!-- 경주 복기: 결과 뒤 공식 구간 기록 -->
-  <section class="review recap" th:if="${v.recap != null}" th:with="rc=${v.recap}">
-    <header><span class="rv-tag solid">결과</span><h2>경주 복기</h2></header>
-    <p class="rv-head" th:text="${rc.headline}"></p>
-    <ul><li th:each="l : ${rc.lines}" th:text="${l}"></li></ul>
-    <details class="rv-more">
-      <summary>달린 자리 전체 보기</summary>
-      <table class="rc-tbl">
-        <thead><tr><th>착</th><th class="l">말</th><th>초반</th><th th:if="${rc.hasC4}">4코너</th><th>막판 200m</th><th>1착과</th></tr></thead>
-        <tbody>
-          <tr th:each="x : ${rc.rows}" th:classappend="${x.pick} ? 'rc-pick' : (${x.star} ? 'rc-star' : '')">
-            <td th:text="${x.ordText}">1</td>
-            <td class="l"><span class="rc-horse"><th:block th:insert="~{fragments :: cloth(${x.no})}"></th:block><span class="nm" th:text="${x.name}">말</span><i class="rc-tag" th:if="${!#strings.isEmpty(x.tag)}" th:text="${x.tag}"></i></span></td>
-            <td th:text="${x.s1Text}">4</td>
-            <td th:if="${rc.hasC4}" th:text="${x.c4Text}">2</td>
-            <td th:classappend="${x.fast} ? 'fast'" th:text="${x.g1Text}">12.9</td>
-            <td th:text="${x.gapText}">–</td>
-          </tr>
-        </tbody>
-      </table>
-      <small>초반·4코너는 그 지점을 지날 때의 순위, 막판 200m는 결승 전 200m를 달린 시간(초, 작을수록 빠름, 가장 빠른 말 강조), 1착과는 결승 기록 차(초)입니다. 한국마사회 공식 경주 기록으로 자동으로 쓴 복기입니다.</small>
-    </details>
-  </section>
-
-  <!-- 맞은 조합 확정 배당 (경주 복기 아래) -->
-  <section class="review payouts" th:if="${!v.payouts.empty}">
-    <header><span class="rv-tag solid">결과</span><h2>맞은 조합 확정 배당</h2></header>
-    <table class="rc-tbl po-tbl">
-      <thead><tr><th class="l">승식</th><th class="l">조합</th><th>배당</th></tr></thead>
-      <tbody>
-        <tr th:each="x, st : ${v.payouts}" th:classappend="${st.index > 0 and v.payouts[st.index - 1].type == x.type} ? 'po-same'">
-          <td class="l"><b th:text="${x.type}">복승</b></td>
-          <td class="l po-combo" th:text="${x.combo}">3-8</td>
-          <td th:text="${x.oddsText}">12.3배</td>
-        </tr>
-      </tbody>
-    </table>
-    <small>한국마사회 확정 배당입니다. 연승·복연승은 들어온 말·조합마다 배당이 달라 각각 적었습니다.</small>
-  </section>
-
-  <!-- 전날 예상: 순위와 그 근거 -->
+  <!-- 전날 예상: 총평 → 순위와 그 근거 -->
   <th:block th:if="${mode == 'pre'}">
     <section th:replace="~{fragments :: review(${v.preReview}, '가치마 총평 · 전날 예상')}"></section>
-    <details class="howto">
-      <summary><b>전날 예상 읽는 법</b></summary>
-      <span>확률 = 배당 없이 지난 기록만으로 계산한 우승 확률 (출전마 합계 100%). 파란 테두리 다섯 마리가 전날 고른 1~5위입니다.</span>
-      <span><span class="r-up">▲</span> <span class="r-dn">▼</span> = 같은 경주 말들과 비교했을 때 순위를 가장 크게 올리거나 내린 이유. 6위 아래는 눌러서 볼 수 있습니다.</span>
-    </details>
     <h2 class="sr-only">말별 전날 예상</h2>
     <ol class="pcs">
       <li th:each="h : ${v.preOrder}">
@@ -153,52 +63,63 @@
     </ol>
   </th:block>
 
-  <!-- 당일 분석 -->
+  <!-- 당일 분석: 판정 상자 먼저 (★ 있음/없음과 그 이유) -->
   <th:block th:if="${mode == 'day'}">
-    <!-- 결론 먼저 -->
-    <section class="verdict" th:if="${v.scored}">
-      <h2 class="sr-only">당일 결론</h2>
-      <div class="vd-row" th:if="${!#lists.isEmpty(v.values)}">
-        <span class="vd-tag">★ 가치마</span>
-        <div class="vd-list">
-          <div th:each="h : ${v.values}" class="vd-item">
-            <th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block>
-            <b th:text="${h.name}"></b>
-            <span th:text="|${h.odds}배 · 모델 ${#numbers.formatDecimal(h.p*100,1,1)}% (배당 ${#numbers.formatDecimal(h.pm*100,1,1)}%) · 기대값 ${#numbers.formatDecimal(h.ev,1,2)}|"></span>
-          </div>
-        </div>
+    <section class="vbox" th:if="${v.scored}" th:classappend="${#lists.isEmpty(v.values)} ? 'none'" aria-labelledby="vbox-h">
+      <div class="vtop">
+        <span class="vk" th:if="${!#lists.isEmpty(v.values)}">★ 있음 <small>배당에 비해 확률이 높은 말</small></span>
+        <span class="vk" th:if="${#lists.isEmpty(v.values)}">★ 없음</span>
+        <span class="eta" th:attr="data-date=${v.date},data-st=${v.stTime}" th:text="|${v.stTime} 출발|">14:50 출발</span>
       </div>
-      <div class="vd-row" th:if="${#lists.isEmpty(v.values)}">
-        <span class="vd-tag none">★ 없음</span>
-        <span class="vd-text" th:if="${v.bestEv != null}"
-              th:text="|배당 20배 이하에서 기대값 1.10을 넘는 말이 없습니다. 가장 가까운 말: ${v.bestEv.no}번 ${v.bestEv.name} ${#numbers.formatDecimal(v.bestEv.ev,1,2)} (${v.bestEv.odds}배)|"></span>
-      </div>
-      <div class="vd-row">
-        <span class="vd-tag top">당일 1·2·3위</span>
-        <div class="vd-list inline">
-          <span th:each="h, st : ${v.dayTop3}" class="vd-item">
-            <th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block>
-            <b th:text="${h.name}"></b><span th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></span>
-          </span>
-        </div>
-      </div>
-    </section>
-    <nav th:replace="~{fragments :: racenext(${v}, ${mode})}"></nav>
+      <h2 class="sr-only" id="vbox-h">당일 판정</h2>
 
+      <!-- ★ 있음: ★ 말마다 배당·확률 막대·이유 -->
+      <div class="vh-one" th:each="h : ${v.values}">
+        <p class="vh"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block><b th:text="${h.name}">말</b><span class="vodds" th:text="|${h.oddsText}배|">3.5배</span></p>
+        <p class="vs">배당이 보는 것보다 우승 확률을 높게 봤습니다. 기대값 <b th:text="${#numbers.formatDecimal(h.ev,1,2)}">1.21</b> = <span th:text="${h.evFormula}"></span> → 1.10 이상, 20배 이하</p>
+        <div class="vcmp" role="img" th:attr="aria-label=|우승 확률: 모델 ${#numbers.formatDecimal(h.p*100,1,1)}%, 배당 ${#numbers.formatDecimal(h.pm*100,1,1)}%|">
+          <span>모델</span><span class="cbar p"><i th:style="|width:${h.xp}%|"></i></span><b class="p" th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
+          <span>배당</span><span class="cbar m"><i th:style="|width:${h.xm}%|"></i></span><b th:text="${#numbers.formatDecimal(h.pm*100,1,1)} + '%'"></b>
+        </div>
+        <ul class="pc-why vwhy" th:if="${!#lists.isEmpty(h.dayReasons)}" aria-label="배당보다 높게/낮게 본 이유">
+          <li th:each="r : ${h.dayReasons}" th:class="${r.up} ? 'r-up' : 'r-dn'"><i th:text="${r.arrow}">▲</i><b th:text="${r.title}"></b><span th:text="${r.detail}"></span></li>
+        </ul>
+      </div>
+      <p class="vnote" th:if="${!#lists.isEmpty(v.values)}">★는 이길 말이라는 뜻이 아니라, 배당에 비해 확률이 높다는 뜻입니다.</p>
+
+      <!-- ★ 없음: 당일 1위와 ★ 기준에 가장 가까운 말 -->
+      <div class="vh-one" th:if="${#lists.isEmpty(v.values)}" th:with="h=${v.dayOrder[0]}">
+        <p class="vh"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block><b th:text="${h.name}">말</b><span class="vodds p" th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'">33.9%</span></p>
+        <p class="vs" th:text="|당일 1위지만 배당(${h.oddsText}배)이 이미 많이 반영해, 기대값 ${#numbers.formatDecimal(h.ev,1,2)}로 ★ 기준(1.10)에 못 미칩니다.|"></p>
+        <div class="vcmp" role="img" th:attr="aria-label=|우승 확률: 모델 ${#numbers.formatDecimal(h.p*100,1,1)}%, 배당 ${#numbers.formatDecimal(h.pm*100,1,1)}%|">
+          <span>모델</span><span class="cbar p"><i th:style="|width:${h.xp}%|"></i></span><b class="p" th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
+          <span>배당</span><span class="cbar m"><i th:style="|width:${h.xm}%|"></i></span><b th:text="${#numbers.formatDecimal(h.pm*100,1,1)} + '%'"></b>
+        </div>
+        <p class="vnear"><b>배당 20배 이하에서 기대값 1.10을 넘는 말이 없습니다.</b>
+          <th:block th:if="${v.bestEv != null}" th:text="|가장 가까운 말: ${v.bestEv.no}번 ${v.bestEv.name} ${#numbers.formatDecimal(v.bestEv.ev,1,2)} (${v.bestEv.oddsText}배)|"></th:block></p>
+      </div>
+
+      <p class="vrank"><span>당일 1·2·3위</span>
+        <th:block th:each="h : ${v.dayTop3}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block>
+        <a href="#dls-h">말별 근거 ↓</a></p>
+    </section>
+
+    <!-- 아직 당일 배당 전 -->
+    <section class="vbox none" th:unless="${v.scored}">
+      <div class="vtop"><span class="vk">당일 배당 전</span>
+        <span class="eta" th:attr="data-date=${v.date},data-st=${v.stTime}" th:text="|${v.stTime} 출발|">14:50 출발</span></div>
+      <p class="vs">아직 당일 배당이 반영되지 않았습니다. 경주 전에 배당이 들어오면 ★ 판정과 당일 분석이 계산됩니다.</p>
+      <p class="vs"><a th:href="@{${base}(mode='pre')}">전날 예상 보기 ›</a></p>
+    </section>
+
+    <p class="inputline" th:if="${!webInput and v.inputAt != null}">
+      <th:block th:if="${v.inputAt != null and v.finalInput}">경주 후 확정 최종 배당·마체중·주로로 계산했습니다.</th:block>
+      <th:block th:if="${v.inputAt != null and !v.finalInput}" th:with="by=${#authorization.expression('isAuthenticated()')} ? ${v.inputByLabel} : ''"
+                th:text="|주로 ${v.track} · 마지막 입력 ${#temporals.format(v.inputAt, 'MM.dd HH:mm')}${by}|"></th:block>
+    </p>
+
+    <!-- 관리자: 배당·마체중 입력 -->
     <p class="flash" th:if="${paperMsg}" th:text="${paperMsg}"></p>
-    <div class="paper">
-      <span>모의 기록</span>
-      <span th:if="${#lists.isEmpty(v.paperBets) and !v.scored}"> · 아직 없음 <small>(당일 배당이 들어오면 ★ 말을 단승 1단위로 자동 기록)</small></span>
-      <span th:if="${#lists.isEmpty(v.paperBets) and v.scored}"> · 없음 <small>(이 경주는 ★ 가 없어 기록하지 않음)</small></span>
-      <span th:each="b : ${v.paperBets}">
-        · <b th:text="|★ ${b.chulNo}번 ${b.hrName} ${b.betOdds}배|"></b>
-        <span th:if="${b.placedAt != null}" th:with="by=${#authorization.expression('isAuthenticated()')} ? ${b.placedByLabel} : ''"
-              th:text="|(${#temporals.format(b.placedAt, 'HH:mm')}${by})|"></span>
-        <span th:if="${b.settled}" th:classappend="${b.win} ? 'up'" th:text="|→ ${b.resultLabel}|"></span>
-      </span>
-      <span class="hint" th:if="${v.paperLocked}"> · 잠김 (출발 후 또는 결과 확정)</span>
-      <span class="hint" th:unless="${v.paperLocked}"> · 출발 전 마지막 입력이 공식 기록</span>
-    </div>
     <th:block th:if="${webInput}">
     <div class="warn" th:if="${shotError}" th:text="${shotError}"></div>
     <th:block th:if="${shot != null}">
@@ -233,57 +154,131 @@
       </th:block>
     </form>
     </th:block>
-    <p class="inputline" th:unless="${webInput}">
-      <th:block th:if="${v.inputAt != null and v.finalInput}">경주 후 확정 최종 배당·마체중·주로로 계산했습니다.</th:block>
-      <th:block th:if="${v.inputAt != null and !v.finalInput}" th:with="by=${#authorization.expression('isAuthenticated()')} ? ${v.inputByLabel} : ''"
-                th:text="|주로 ${v.track} · 마지막 입력 ${#temporals.format(v.inputAt, 'MM.dd HH:mm')}${by}|"></th:block>
-      <th:block th:if="${v.inputAt == null}">아직 당일 배당이 반영되지 않았습니다. 경주 전에 배당이 들어오면 당일 분석이 계산됩니다.</th:block>
-    </p>
 
-    <section th:replace="~{fragments :: review(${v.review}, '가치마 총평 · 당일 분석')}"></section>
+    <!-- 말 목록: 한 줄씩, 눌러서 막대·기대값·근거 -->
+    <section class="dls" th:if="${v.scored}" aria-labelledby="dls-h">
+      <header>
+        <h2 id="dls-h">말별 당일 분석</h2>
+        <div class="seg sm" role="group" aria-label="정렬">
+          <a th:href="@{${base}(mode='day',sort='p')}" th:attr="aria-current=${sort == 'p'}">우승 확률순</a>
+          <a th:href="@{${base}(mode='day',sort='v')}" th:attr="aria-current=${sort == 'v'}">가치순</a>
+        </div>
+      </header>
+      <div class="dl-cols" aria-hidden="true"><span></span><span>말 · 눌러서 근거</span><span>모델</span><span>배당</span></div>
+      <ol>
+        <li th:each="h : ${sort == 'v' ? v.valueOrder : v.dayOrder}">
+          <details class="dr" th:classappend="${h.value} ? 'value'">
+            <summary>
+              <th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block>
+              <span class="dr-n"><b><th:block th:if="${h.value}">★ </th:block><th:block th:text="${h.name}">말</th:block></b>
+                <small><th:block th:text="${h.jk}">기수</th:block><th:block th:if="${!#strings.isEmpty(h.moveLabel)}" th:text="| · ${h.moveLabel}|"></th:block><span class="pc-res" th:if="${h.ord != null}" th:classappend="${h.ord == 1} ? 'w' : (${h.ord <= 3} ? 'p' : '')" th:text="| · 결과 ${h.ordLabel}|"></span></small></span>
+              <span class="dr-p"><b th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'">0%</b><small th:text="|3착 안 ${h.top3Text}|" title="지난 경주 실제 3착 안 비율에 맞춰 보정한 확률">3착 안 0%</small></span>
+              <span class="dr-o" th:text="|${h.oddsText}배|">3.5배</span>
+            </summary>
+            <div class="dr-body">
+              <div class="cmp">
+                <span class="cl">가치마 모델</span><span class="cbar p"><i th:style="|width:${h.xp}%|"></i></span><b th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
+                <span class="cl">배당이 보는 확률</span><span class="cbar m"><i th:style="|width:${h.xm}%|"></i></span><b th:text="${#numbers.formatDecimal(h.pm*100,1,1)} + '%'"></b>
+              </div>
+              <p class="ev-line" th:classappend="${h.value} ? 'hit'">기대값 <b th:text="${#numbers.formatDecimal(h.ev,1,2)}"></b> = <span th:text="${h.evFormula}"></span>
+                <small th:if="${h.value}"> → 1.10 이상, ★ 가치마</small>
+                <small th:if="${!h.value and h.ev >= 1.1}"> → 20배 넘어 제외</small></p>
+              <ul class="pc-why" th:if="${!#lists.isEmpty(h.dayReasons)}">
+                <li th:each="r : ${h.dayReasons}" th:class="${r.up} ? 'r-up' : 'r-dn'"><i th:text="${r.arrow}">▲</i><b th:text="${r.title}"></b><span th:text="${r.detail}"></span></li>
+              </ul>
+              <p class="pc-rec" th:if="${#lists.isEmpty(h.dayReasons)}">배당과 거의 같게 봤습니다 (크게 더하거나 뺀 요인 없음).</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
 
-    <details class="howto" th:if="${v.scored}">
-      <summary><b>당일 분석 읽는 법</b></summary>
-      <span><span class="sw m"></span>배당이 보는 확률 = 지금 배당을 확률로 바꾼 값. <span class="sw p"></span>모델 확률 = 그 위에 지난 기록·마체중·주로를 더해 다시 계산한 값.</span>
-      <span>모델이 배당보다 높게 보면 가치가 있습니다. 기대값 = 모델 확률 × 배당, <b>1.10 이상이고 20배 이하면 ★ 가치마</b>.</span>
-      <span><span class="r-up">▲</span> <span class="r-dn">▼</span> = 모델이 배당보다 높게/낮게 본 이유. ▼는 나쁘다는 뜻이 아니라 배당이 그 점을 이미 너무 크게 반영했다고 본 것입니다. 4위 아래는 눌러서 볼 수 있습니다.</span>
+    <!-- 모의 기록 (★ 단승 1단위) -->
+    <div class="paper">
+      <span>모의 기록</span>
+      <span th:if="${#lists.isEmpty(v.paperBets) and !v.scored}"> · 아직 없음 <small>(당일 배당이 들어오면 ★ 말을 단승 1단위로 자동 기록)</small></span>
+      <span th:if="${#lists.isEmpty(v.paperBets) and v.scored}"> · 없음 <small>(이 경주는 ★ 가 없어 기록하지 않음)</small></span>
+      <span th:each="b : ${v.paperBets}">
+        · <b th:text="|★ ${b.chulNo}번 ${b.hrName} ${b.betOdds}배|"></b>
+        <span th:if="${b.placedAt != null}" th:with="by=${#authorization.expression('isAuthenticated()')} ? ${b.placedByLabel} : ''"
+              th:text="|(${#temporals.format(b.placedAt, 'HH:mm')}${by})|"></span>
+        <span th:if="${b.settled}" th:classappend="${b.win} ? 'up'" th:text="|→ ${b.resultLabel}|"></span>
+      </span>
+      <span class="hint" th:if="${v.paperLocked}"> · 잠김 (출발 후 또는 결과 확정)</span>
+      <span class="hint" th:unless="${v.paperLocked}"> · 출발 전 마지막 입력이 공식 기록</span>
+    </div>
+  </th:block>
+
+  <!-- 경주 복기·확정 배당 (결과가 나온 뒤) -->
+  <section class="review recap" th:if="${v.recap != null}" th:with="rc=${v.recap}">
+    <header><span class="rv-tag solid">결과</span><h2>경주 복기</h2></header>
+    <p class="rv-head" th:text="${rc.headline}"></p>
+    <ul><li th:each="l : ${rc.lines}" th:text="${l}"></li></ul>
+    <details class="rv-more">
+      <summary>달린 자리 전체 보기</summary>
+      <table class="rc-tbl">
+        <thead><tr><th>착</th><th class="l">말</th><th>초반</th><th th:if="${rc.hasC4}">4코너</th><th>막판 200m</th><th>1착과</th></tr></thead>
+        <tbody>
+          <tr th:each="x : ${rc.rows}" th:classappend="${x.pick} ? 'rc-pick' : (${x.star} ? 'rc-star' : '')">
+            <td th:text="${x.ordText}">1</td>
+            <td class="l"><span class="rc-horse"><th:block th:insert="~{fragments :: cloth(${x.no})}"></th:block><span class="nm" th:text="${x.name}">말</span><i class="rc-tag" th:if="${!#strings.isEmpty(x.tag)}" th:text="${x.tag}"></i></span></td>
+            <td th:text="${x.s1Text}">4</td>
+            <td th:if="${rc.hasC4}" th:text="${x.c4Text}">2</td>
+            <td th:classappend="${x.fast} ? 'fast'" th:text="${x.g1Text}">12.9</td>
+            <td th:text="${x.gapText}">–</td>
+          </tr>
+        </tbody>
+      </table>
+      <small>초반·4코너는 그 지점을 지날 때의 순위, 막판 200m는 결승 전 200m를 달린 시간(초, 작을수록 빠름, 가장 빠른 말 강조), 1착과는 결승 기록 차(초)입니다. 한국마사회 공식 경주 기록으로 자동으로 쓴 복기입니다.</small>
+    </details>
+  </section>
+
+  <section class="review payouts" th:if="${!v.payouts.empty}">
+    <header><span class="rv-tag solid">결과</span><h2>맞은 조합 확정 배당</h2></header>
+    <table class="rc-tbl po-tbl">
+      <thead><tr><th class="l">승식</th><th class="l">조합</th><th>배당</th></tr></thead>
+      <tbody>
+        <tr th:each="x, st : ${v.payouts}" th:classappend="${st.index > 0 and v.payouts[st.index - 1].type == x.type} ? 'po-same'">
+          <td class="l"><b th:text="${x.type}">복승</b></td>
+          <td class="l po-combo" th:text="${x.combo}">3-8</td>
+          <td th:text="${x.oddsText}">12.3배</td>
+        </tr>
+      </tbody>
+    </table>
+    <small>한국마사회 확정 배당입니다. 연승·복연승은 들어온 말·조합마다 배당이 달라 각각 적었습니다.</small>
+  </section>
+
+  <!-- 이 경주 더 보기: 전개·총평·승식·지문·읽는 법은 접어 둔다 -->
+  <section class="rmore" aria-labelledby="more-h" th:with="isDay=${mode == 'day'}">
+    <h2 id="more-h">이 경주 더 보기</h2>
+
+    <details class="m" th:if="${v.paceKnown or v.mixed(isDay) or v.debutCount >= 2}">
+      <summary>전개 · 경주 안내<small th:if="${v.paceKnown}" th:text="${v.paceTitle}">선행형 2두</small></summary>
+      <div class="m-in rnotes">
+        <p class="rnote" th:if="${v.paceKnown}">
+          <b th:text="|전개 · ${v.paceTitle}|">전개</b><span th:text="${v.paceText}"></span>
+        </p>
+        <p class="rnote" th:if="${v.mixed(isDay)}">
+          <b>팽팽한 경주</b><span th:text="|${v.mixedText(isDay)} — 누가 이겨도 이상하지 않은 판|"></span>
+        </p>
+        <p class="rnote" th:if="${v.debutCount >= 2 and v.debutCount == #lists.size(v.entries)}">
+          <b>모두 첫 출전</b><span>달린 기록이 없어 나이·기수·조교사로만 본 경주 — 예상 폭이 넓음</span>
+        </p>
+        <p class="rnote" th:if="${v.debutCount >= 2 and v.debutCount != #lists.size(v.entries)}">
+          <b th:text="|첫 출전 ${v.debutCount}두|">첫 출전</b><span>기록 없이 나이·기수·조교사로만 본 말 — 예상 폭이 넓음</span>
+        </p>
+      </div>
     </details>
 
-    <h2 class="sr-only" th:if="${v.scored}">말별 당일 분석</h2>
-    <ol class="pcs" th:if="${v.scored}">
-      <li th:each="h : ${sort == 'v' ? v.valueOrder : v.dayOrder}">
-        <details class="pc dc" th:classappend="${h.value} ? 'value' : (${h.dayRank <= 3} ? 'top' : '')" th:open="${h.value or h.dayRank <= 3}">
-          <summary>
-            <span class="pc-rank">[[${h.dayRank}]]<small>위</small></span>
-            <th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block>
-            <span class="pc-name"><b><th:block th:text="${h.name}"></th:block> <span class="star" th:if="${h.value}">★ 가치마</span></b>
-              <small th:text="${h.cardSub}"></small></span>
-            <span class="pc-p"><b th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
-              <small class="t3" title="지난 경주 실제 3착 안 비율에 맞춰 보정한 확률" th:text="|3착 안 ${h.top3Text}|">3착 안 0%</small>
-              <small class="mvl" th:text="${h.moveLabel}"></small>
-              <span class="pc-res" th:if="${h.ord != null}" th:classappend="${h.ord == 1} ? 'w' : (${h.ord <= 3} ? 'p' : '')" th:text="|결과 ${h.ordLabel}|"></span></span>
-          </summary>
-          <div class="pc-body">
-            <div class="cmp">
-              <span class="cl">배당이 보는 확률</span><span class="cbar m"><i th:style="|width:${h.xm}%|"></i></span><b th:text="${#numbers.formatDecimal(h.pm*100,1,1)} + '%'"></b>
-              <span class="cl">가치마 모델</span><span class="cbar p"><i th:style="|width:${h.xp}%|"></i></span><b th:text="${#numbers.formatDecimal(h.p*100,1,1)} + '%'"></b>
-            </div>
-            <p class="ev-line" th:classappend="${h.value} ? 'hit'">기대값 <b th:text="${#numbers.formatDecimal(h.ev,1,2)}"></b> = <span th:text="${h.evFormula}"></span>
-              <small th:if="${h.value}"> → 1.10 이상, ★ 가치마</small>
-              <small th:if="${!h.value and h.ev >= 1.1}"> → 20배 넘어 제외</small></p>
-            <p class="pc-why-h" th:if="${!#lists.isEmpty(h.dayReasons)}"><span class="r-up">▲ 배당보다 높게 본 점</span> · <span class="r-dn">▼ 낮게 본 점</span></p>
-            <ul class="pc-why" th:if="${!#lists.isEmpty(h.dayReasons)}">
-              <li th:each="r : ${h.dayReasons}" th:class="${r.up} ? 'r-up' : 'r-dn'"><i th:text="${r.arrow}">▲</i><b th:text="${r.title}"></b><span th:text="${r.detail}"></span></li>
-            </ul>
-            <p class="pc-rec" th:if="${#lists.isEmpty(h.dayReasons)}">배당과 거의 같게 봤습니다 (크게 더하거나 뺀 요인 없음).</p>
-          </div>
-        </details>
-      </li>
-    </ol>
+    <details class="m" th:if="${isDay and v.review != null and !v.review.empty}">
+      <summary>가치마 총평<small th:text="${v.review.level}">보통</small></summary>
+      <div class="m-in"><section th:replace="~{fragments :: review(${v.review}, '가치마 총평 · 당일 분석')}"></section></div>
+    </details>
 
-    <!-- 승식별 추천 (말 목록 다음) -->
-    <section class="picks" th:if="${v.picks != null and !v.picks.empty}">
-      <header><h2>승식별 추천</h2><span class="pk-rec" th:text="|모델 기준 ${v.picks.adviceType}|">복승</span></header>
+    <details class="m" th:if="${isDay and v.picks != null and !v.picks.empty}">
+      <summary>승식별 추천<small th:text="|모델 기준 ${v.picks.adviceType}|">모델 기준 단승</small></summary>
+      <div class="m-in">
+    <section class="picks">
       <p class="pk-advice" th:text="${v.picks.advice}"></p>
       <p class="pk-def"><b>가치 배당</b>은 기대값이 1.1이 되는 배당입니다. 실제 배당이 이보다 높아야(↑) 배당에 비해 확률이 높은 조합입니다.</p>
       <table class="pk">
@@ -347,12 +342,64 @@
       <small>맞을 확률은 모델의 우승 확률로 계산한 추정치입니다. 강한 말이 2·3착까지 차지할 확률은 지난 경주 결과에 맞춰 덜어 냈습니다. 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
         실제 배당이 <b>가치 배당 이상</b>일 때만 기대값 1.1을 넘습니다. 모의 기록(성적)은 단승 ★만 셉니다.</small>
     </section>
-  </th:block>
+      </div>
+    </details>
+
+    <!-- 기록 지문: 예상을 나중에 고치지 않았다는 증거 -->
+    <details class="m fp" th:if="${v.preHash != null or v.starHash != null}">
+      <summary>
+        경주 전 고정 지문
+        <small><th:block th:if="${v.preHash != null}" th:text="|전날 예상 ${v.preHashAtLabel}|"></th:block><th:block th:if="${v.preHash != null and v.starHash != null}"> · </th:block><th:block th:if="${v.starHash != null}">★ 기록 출발 전</th:block></small>
+      </summary>
+      <div class="m-in fp-body">
+        <p>가치마는 예상을 경주 전에 고정하고, 그 원문의 <b>SHA-256 지문</b>을 공개합니다. 결과가 나온 뒤 예상을 한 글자라도 바꾸면 지문이 달라지므로, 아래 원문을 아무 SHA-256 계산기에 넣어 같은 값이 나오는지 직접 확인할 수 있습니다.</p>
+        <th:block th:if="${v.preHash != null}">
+          <p class="fp-k">전날 예상 (경주일 <span th:text="${v.preHashAtLabel}"></span> 고정 · 순위:말 번호:우승 확률)</p>
+          <code class="fp-t" th:text="${v.preHashText}"></code>
+          <code class="fp-h" th:text="${v.preHash}"></code>
+          <p class="fp-warn" th:if="${!v.preHashSame}">고정한 뒤 다시 계산된 전날 예상이 위 원문과 다릅니다. 채점과 성적은 위의 고정된 예상 기준입니다.</p>
+        </th:block>
+        <th:block th:if="${v.starHash != null}">
+          <p class="fp-k">★ 모의 기록 (출발 전 · 말 번호:기록 배당:모델 확률) — 텔레그램 채널 분석 글에도 출발 전에 같은 지문이 올라갑니다</p>
+          <code class="fp-t" th:text="${v.starHashText}"></code>
+          <code class="fp-h" th:text="${v.starHash}"></code>
+        </th:block>
+      </div>
+    </details>
+
+    <details class="m howto" th:if="${!isDay}">
+      <summary>전날 예상 읽는 법</summary>
+      <div class="m-in">
+        <p>확률 = 배당 없이 지난 기록만으로 계산한 우승 확률 (출전마 합계 100%). 파란 테두리 다섯 마리가 전날 고른 1~5위입니다.</p>
+        <p><span class="r-up">▲</span> <span class="r-dn">▼</span> = 같은 경주 말들과 비교했을 때 순위를 가장 크게 올리거나 내린 이유. 6위 아래는 눌러서 볼 수 있습니다.</p>
+      </div>
+    </details>
+    <details class="m howto" th:if="${isDay}">
+      <summary>당일 분석 읽는 법</summary>
+      <div class="m-in">
+        <p><span class="sw m"></span>배당이 보는 확률 = 지금 배당을 확률로 바꾼 값. <span class="sw p"></span>모델 확률 = 그 위에 지난 기록·마체중·주로를 더해 다시 계산한 값.</p>
+        <p>모델이 배당보다 높게 보면 가치가 있습니다. 기대값 = 모델 확률 × 배당, <b>1.10 이상이고 20배 이하면 ★ 가치마</b>.</p>
+        <p><span class="r-up">▲</span> <span class="r-dn">▼</span> = 모델이 배당보다 높게/낮게 본 이유. ▼는 나쁘다는 뜻이 아니라 배당이 그 점을 이미 너무 크게 반영했다고 본 것입니다.</p>
+      </div>
+    </details>
+  </section>
 
   <nav th:replace="~{fragments :: racenext(${v}, ${mode})}"></nav>
   </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>
 </div>
+<script>
+/* 판정 상자 오른쪽: 경주일 당일이면 "출발 N분 전" (한국 시간 기준) */
+(function () {
+  var now = new Date(Date.now() + 9 * 3600e3), today = now.toISOString().slice(0, 10).replace(/-/g, '');
+  document.querySelectorAll('.eta[data-st]').forEach(function (el) {
+    var m = /(\d{1,2})\D?(\d{2})/.exec(el.getAttribute('data-st') || '');
+    if (!m || el.getAttribute('data-date') !== today) return;
+    var left = (+m[1] * 60 + +m[2]) - (now.getUTCHours() * 60 + now.getUTCMinutes());
+    if (left > 0 && left <= 180) { el.textContent = '출발 ' + (left >= 60 ? Math.floor(left / 60) + '시간 ' + (left % 60) + '분' : left + '분') + ' 전'; el.classList.add('soon'); }
+  });
+})();
+</script>
 </body>
 </html>
