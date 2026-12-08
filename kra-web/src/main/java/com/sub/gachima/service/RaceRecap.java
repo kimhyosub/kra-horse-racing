@@ -62,7 +62,7 @@ public final class RaceRecap {
             x.pick = pick != null && pick.no == e.no;
             x.star = stars.contains(e.no);
             x.fast = e.g1Rank != null && e.g1Rank == 1;
-            x.tag = x.pick ? (x.star ? "가치마★" : "가치마") : x.star ? "★" : "";
+            x.tag = x.pick ? (x.star ? "1위 ★" : "1위") : x.star ? "★" : "";
             if (e.c4 != null) r.hasC4 = true;
             r.rows.add(x);
             if (x.fast) fastest = e;
@@ -70,7 +70,7 @@ public final class RaceRecap {
         for (EntryView e : other) {
             Row x = new Row();
             x.ord = e.ord; x.no = e.no; x.name = e.name; x.out = true;
-            x.tag = pick != null && pick.no == e.no ? "가치마" : stars.contains(e.no) ? "★" : "";
+            x.tag = pick != null && pick.no == e.no ? "1위" : stars.contains(e.no) ? "★" : "";
             r.rows.add(x);
         }
 
@@ -97,7 +97,17 @@ public final class RaceRecap {
             else if (pick.ord == 1) r.lines.add(who + ga(pick.name) + " 그대로 우승했습니다.");
             else r.lines.add(who + " (" + ordText(pick) + "): " + why(pick, n, front));
         }
-        // 4) ★ (가치마 1위와 다른 말만)
+        // 3-1) 당일 분석이 있으면 전날 1위도 한 줄 (전날 예상 화면에서도 기준이 섞이지 않게)
+        if (day && !v.preOrder.isEmpty() && pick != null) {
+            EntryView pp = v.preOrder.get(0);
+            if (pp.no != pick.no && pp.ord != null) {
+                String who = "전날 1위 " + pp.no + "번 " + pp.name;
+                if (other.contains(pp)) r.lines.add(who + ": 착순 없이 끝났습니다.");
+                else if (pp.ord == 1) r.lines.add(who + ": 우승했습니다.");
+                else r.lines.add(who + ": " + ordText(pp) + ".");
+            }
+        }
+        // 4) ★ (1위와 다른 말만)
         if (v.values != null) for (EntryView s : v.values) {
             if (pick != null && s.no == pick.no) continue;
             if (s.ord == null || other.contains(s)) continue;

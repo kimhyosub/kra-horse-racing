@@ -23,14 +23,14 @@
 <body>
 <div class="wrap" th:with="base=|/r/${v.date}/${v.meet}/${v.rcNo}|">
   <header th:replace="~{fragments :: topbar('전날 예상하고, 당일 배당으로 다시 읽는 경마 분석')}"></header>
+  <main>
   <th:block th:replace="~{fragments :: racehead(${v}, 'pre', true)}"></th:block>
   <div class="mode">
     <div class="seg" role="group" aria-label="분석 단계">
       <a th:href="@{${base}(mode='pre')}">전날 예상</a>
       <a th:href="@{${base}(mode='day')}">당일 분석</a>
-      <a th:href="@{|${base}/score|}" aria-current="true">점수표</a>
-      <a th:href="@{|${base}/compare|}">말 비교</a>
     </div>
+    <nav class="sublinks" aria-label="자세히 보기"><a th:href="@{|${base}/score|}" aria-current="page">점수표</a><a th:href="@{|${base}/compare|}">말 비교 ›</a></nav>
   </div>
 
 
@@ -38,19 +38,21 @@
     <b>점수표 읽는 법</b>
     <span>요인 점수 0~100: <b>50이 이 경주 출전마 평균</b>. 높을수록 그 요인 때문에 전날 예상 우승 확률이 올라간 말입니다. 칸 아래 작은 글씨가 근거 숫자입니다.</span>
     <span>종합 = 전날 예상 확률을 이 경주 1위 = 100으로 바꾼 값. 머리글을 누르면 그 열로 정렬됩니다.</span>
+    <span>칸 바탕: <b class="lg-up">▲ 초록</b>은 평균보다 좋은 요인, <b class="lg-dn">▼ 빨강</b>은 나쁜 요인입니다.</span>
     <span>근거 숫자: 최근 성적은 최근 3전 착순, 막판 속도는 마지막 200m가 그 경주 중간보다 빠르면(-) 좋음, 거리는 ±100m 입상, 간격은 지난 경주 뒤 날짜, 기수·조교사는 1년 승률.</span>
   </div>
 
+  <button type="button" class="sc-more" aria-controls="sc" aria-expanded="false">요인 점수 칸 모두 보기</button>
   <div class="sc-wrap">
     <table class="sc" id="sc">
       <thead>
         <tr>
           <th class="sticky" data-k="0">말</th>
           <th data-k="1" class="num">종합</th>
-          <th th:each="c, st : ${t.cols}" th:attr="data-k=${st.index + 2}" th:text="${c}"></th>
+          <th class="fx" th:each="c, st : ${t.cols}" th:attr="data-k=${st.index + 2}" th:text="${c}"></th>
           <th data-k="10" class="num">전날%</th>
           <th data-k="11" class="num" th:if="${t.scored}">당일%</th>
-          <th data-k="12" class="num" th:if="${t.scored}">배당</th>
+          <th data-k="12" class="num fx" th:if="${t.scored}">배당</th>
           <th data-k="13" class="num" th:if="${t.scored}">기대값</th>
           <th data-k="14" class="num">결과</th>
         </tr>
@@ -59,14 +61,14 @@
         <tr th:each="r : ${t.rows}" th:classappend="${r.h.value} ? 'val'">
           <td class="sticky" th:attr="data-v=${r.h.preRank}">
             <span class="sc-h"><th:block th:insert="~{fragments :: cloth(${r.h.no})}"></th:block>
-              <span><b th:text="${r.h.name}"></b><small><th:block th:text="|전날 ${r.h.preRank}위|"></th:block><th:block th:if="${r.h.value}"> · ★ 가치마</th:block></small></span></span>
+              <span><b th:text="${r.h.name}"></b><small><th:block th:text="|전날 ${r.h.preRank}위|"></th:block><th:block th:if="${r.h.value}"> · ★</th:block></small></span></span>
           </td>
           <td class="num tot" th:attr="data-v=${r.total}"><b th:text="${r.total}"></b><span class="tbar"><i th:style="|width:${r.total}%|"></i></span></td>
-          <td th:each="c : ${r.cells}" th:class="|lv${c.level}|" th:attr="data-v=${c.score}">
+          <td th:each="c : ${r.cells}" th:class="|fx lv${c.level}|" th:attr="data-v=${c.score}">
             <b th:text="${c.score}"></b><small th:text="${c.raw}"></small></td>
           <td class="num" th:attr="data-v=${r.h.preP}" th:text="${#numbers.formatDecimal(r.h.preP*100,1,1)} + '%'"></td>
           <td class="num" th:if="${t.scored}" th:attr="data-v=${r.h.scored ? r.h.p : -1}" th:text="${r.h.scored} ? ${#numbers.formatDecimal(r.h.p*100,1,1)} + '%' : '-'"></td>
-          <td class="num" th:if="${t.scored}" th:attr="data-v=${r.h.scored ? r.h.odds : 999}" th:text="${r.h.scored} ? ${r.h.odds} : '-'"></td>
+          <td class="num fx" th:if="${t.scored}" th:attr="data-v=${r.h.scored ? r.h.odds : 999}" th:text="${r.h.scored} ? ${r.h.odds} : '-'"></td>
           <td class="num" th:if="${t.scored}" th:attr="data-v=${r.h.scored ? r.h.ev : -1}" th:classappend="${r.h.value} ? 'evhit'"
               th:text="${r.h.scored} ? ${#numbers.formatDecimal(r.h.ev,1,2)} : '-'"></td>
           <td class="num" th:attr="data-v=${r.h.ord != null ? r.h.ord : 99}">
@@ -76,10 +78,19 @@
     </table>
   </div>
   <p class="hint" th:unless="${t.scored}">당일 배당을 넣으면 당일%, 배당, 기대값 열이 생깁니다.</p>
+  </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>
 </div>
 <script>
+// 휴대폰: 요인 점수 칸은 접어 두고 버튼으로 펼침
+(function () {
+  var b = document.querySelector('.sc-more'), w = document.querySelector('.sc-wrap'); if (!b || !w) return;
+  b.addEventListener('click', function () {
+    var on = w.classList.toggle('all');
+    b.setAttribute('aria-expanded', on); b.textContent = on ? '요인 점수 칸 접기' : '요인 점수 칸 모두 보기';
+  });
+})();
 // 머리글을 누르면 정렬 (숫자 열은 큰 값부터, '말'은 전날 순위, 배당·결과는 작은 값부터)
 (function () {
   var t = document.getElementById('sc'); if (!t) return;

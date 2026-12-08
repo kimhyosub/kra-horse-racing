@@ -90,6 +90,8 @@ public class HomeService {
         public boolean upcoming, today;
         public final List<MeetBlock> meets = new ArrayList<>();
         public int races, clear, stars, dayRaces;
+        /** 지난 경주일을 보여 줄 때 다음 경주일(보통 금·토·일) */
+        public String nextDayLabel;
         public Row best;
         public Past past;
         /** 오늘 경마장마다 다음에 출발할 경주 (출발 시각 순) */
@@ -163,6 +165,11 @@ public class HomeService {
             if (next != null) pick = next;
         }
         h.date = pick; h.label = label(pick); h.upcoming = pick.compareTo(today) >= 0; h.today = pick.equals(today);
+        if (!h.upcoming) {   // 다음 경주일 안내: 보통 금·토·일 (공휴일 등으로 바뀔 수 있음)
+            LocalDate d = LocalDate.now(clock.withZone(KST)).plusDays(1);
+            while (d.getDayOfWeek().getValue() < 5) d = d.plusDays(1);
+            h.nextDayLabel = label(d.format(DateTimeFormatter.BASIC_ISO_DATE));
+        }
 
         Map<Integer, MeetBlock> blocks = new LinkedHashMap<>();
         for (RaceRef ref : races.racesOn(pick)) {

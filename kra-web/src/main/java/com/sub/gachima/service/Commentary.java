@@ -9,7 +9,7 @@ import java.util.*;
  *  - 경주 성격: 신마·경험 적은 말 비율, 혼전도(1위 확률)
  *  - 조합 확률: Harville 식 (i 1착, j 2착 = p_i · p_j/(1-p_i) …)
  *  - 다크호스(배당보다 모델이 크게 높게 봄), 과대평가 인기마, 마체중 급변, 장기 휴양
- *  - 결론: 관망 / ★ 중심 / 축 신뢰 / 보통
+ *  - 결론: 혼전 / ★ 있음 / 1위 뚜렷 / 보통
  * day=false 면 전날 예상 확률로 쓰고 배당 관련 문장은 뺀다.
  */
 public final class Commentary {
@@ -52,22 +52,22 @@ public final class Commentary {
 
         // 결론
         boolean open = pa < 0.16 || (rookie && pa < 0.25);
-        if (open && values.isEmpty()) { c.level = "관망 권장"; c.levelClass = "wait"; }
-        else if (!values.isEmpty()) { c.level = "★ 가치마 중심"; c.levelClass = "star"; }
-        else if (pa >= 0.35) { c.level = "축 신뢰"; c.levelClass = "solid"; }
+        if (open && values.isEmpty()) { c.level = "혼전"; c.levelClass = "wait"; }
+        else if (!values.isEmpty()) { c.level = "★ 있음"; c.levelClass = "star"; }
+        else if (pa >= 0.35) { c.level = "1위 뚜렷"; c.levelClass = "solid"; }
         else { c.level = "보통"; c.levelClass = "mid"; }
 
         StringBuilder h = new StringBuilder();
         if (rookie) h.append("데뷔전·경험 적은 말이 많아 기록으로 가늠하기 어려운 경주입니다. ");
-        if (pa >= 0.35) h.append(a.no).append("번 ").append(a.name).append(josa(a.name, "이", "가")).append(" 우승 확률 ").append(pct(pa)).append("로 뚜렷한 축입니다. ");
+        if (pa >= 0.35) h.append(a.no).append("번 ").append(a.name).append(josa(a.name, "이", "가")).append(" 우승 확률 ").append(pct(pa)).append("로 뚜렷이 앞서 있습니다. ");
         else if (pa < 0.16) h.append("1위 예상 ").append(a.no).append("번도 ").append(pct(pa)).append("에 그치는 혼전입니다. ");
         else h.append(a.no).append("번 ").append(a.name).append(josa(a.name, "이", "가")).append(' ').append(pct(pa)).append("로 앞서지만 압도적이진 않습니다. ");
         if (!values.isEmpty()) {
             EntryView v = values.get(0);
             h.append("배당 대비 가치는 ").append(v.no).append("번 ").append(v.name).append("(★ ").append(odds(v.odds)).append("배, 기대값 ")
              .append(String.format("%.2f", v.ev)).append(")에 있습니다.");
-        } else if ("관망 권장".equals(c.level)) {
-            h.append("가치마도 없어 이번 경주는 지켜보는 쪽이 낫겠습니다.");
+        } else if ("혼전".equals(c.level)) {
+            h.append("배당보다 확실히 높게 볼 말(★)도 없어, 모델로는 가리기 어려운 경주입니다.");
         } else if (day) {
             h.append("배당보다 확실히 높게 볼 말(★)은 없습니다.");
         }

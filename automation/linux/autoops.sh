@@ -78,7 +78,8 @@ if [ "$CUR" != "$NEW" ] && [ "$(cat "$ST/last-tried" 2>/dev/null)" != "$NEW" ]; 
     echo "== $(now) 웹 테스트 (별도 폴더)" >> "$L"
     rm -rf "$TDIR" && mkdir -p "$TDIR"
     git archive "$NEW" kra-web | tar -x -C "$TDIR"
-    if (cd "$TDIR/kra-web" && timeout 30m mvn -q -B test) >> "$L" 2>&1; then
+    # 테스트에는 텔레그램·AI 비밀값을 넘기지 않음 (테스트가 실제 봇·채널로 메시지를 보내지 않게)
+    if (cd "$TDIR/kra-web" && timeout 30m env -u TELEGRAM_BOT_TOKEN -u GACHIMA_TELEGRAM_CHATS -u GACHIMA_TELEGRAM_CHANNEL -u ANTHROPIC_API_KEY mvn -q -B test) >> "$L" 2>&1; then
       echo "== 테스트 통과" >> "$L"
     else
       OK=0

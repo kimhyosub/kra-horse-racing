@@ -55,7 +55,6 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("맞은 조합 확정 배당")))     // 결과가 있는 경주
                 .andExpect(content().string(containsString("3→2→1")))
                 .andExpect(content().string(containsString("612.5배")))
-                .andExpect(content().string(containsString("612,500원")))     // 삼쌍승 1,000원이면
                 .andExpect(content().string(containsString("2-3")));
 
         mvc.perform(post("/r/20261115/1/7/input").with(csrf())

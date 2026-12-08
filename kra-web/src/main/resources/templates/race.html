@@ -31,9 +31,8 @@
     <div class="seg" role="group" aria-label="분석 단계">
       <a th:href="@{${base}(mode='pre')}" th:attr="aria-current=${mode == 'pre'}">전날 예상</a>
       <a th:href="@{${base}(mode='day')}" th:attr="aria-current=${mode == 'day'}">당일 분석</a>
-      <a th:href="@{|${base}/score|}">점수표</a>
-      <a th:href="@{|${base}/compare|}">말 비교</a>
     </div>
+    <nav class="sublinks" aria-label="자세히 보기"><a th:href="@{|${base}/score|}">점수표 ›</a><a th:href="@{|${base}/compare|}">말 비교 ›</a></nav>
     <div class="seg" role="group" aria-label="정렬" th:if="${mode == 'day' and v.scored}">
       <a th:href="@{${base}(mode='day',sort='p')}" th:attr="aria-current=${sort == 'p'}">우승 확률순</a>
       <a th:href="@{${base}(mode='day',sort='v')}" th:attr="aria-current=${sort == 'v'}">가치순</a>
@@ -109,13 +108,12 @@
   <section class="review payouts" th:if="${!v.payouts.empty}">
     <header><span class="rv-tag solid">결과</span><h2>맞은 조합 확정 배당</h2></header>
     <table class="rc-tbl po-tbl">
-      <thead><tr><th class="l">승식</th><th class="l">조합</th><th>배당</th><th>1,000원이면</th></tr></thead>
+      <thead><tr><th class="l">승식</th><th class="l">조합</th><th>배당</th></tr></thead>
       <tbody>
         <tr th:each="x, st : ${v.payouts}" th:classappend="${st.index > 0 and v.payouts[st.index - 1].type == x.type} ? 'po-same'">
           <td class="l"><b th:text="${x.type}">복승</b></td>
           <td class="l po-combo" th:text="${x.combo}">3-8</td>
           <td th:text="${x.oddsText}">12.3배</td>
-          <td th:text="${x.wonText}">12,300원</td>
         </tr>
       </tbody>
     </table>
@@ -185,11 +183,12 @@
         </div>
       </div>
     </section>
+    <nav th:replace="~{fragments :: racenext(${v}, ${mode})}"></nav>
 
     <p class="flash" th:if="${paperMsg}" th:text="${paperMsg}"></p>
     <div class="paper">
       <span>모의 기록</span>
-      <span th:if="${#lists.isEmpty(v.paperBets) and !v.scored}"> · 아직 없음 <small>(당일 배당이 들어오면 ★ 말을 1,000원씩 건 것으로 자동 기록)</small></span>
+      <span th:if="${#lists.isEmpty(v.paperBets) and !v.scored}"> · 아직 없음 <small>(당일 배당이 들어오면 ★ 말을 단승 1단위로 자동 기록)</small></span>
       <span th:if="${#lists.isEmpty(v.paperBets) and v.scored}"> · 없음 <small>(이 경주는 ★ 가 없어 기록하지 않음)</small></span>
       <span th:each="b : ${v.paperBets}">
         · <b th:text="|★ ${b.chulNo}번 ${b.hrName} ${b.betOdds}배|"></b>
@@ -286,10 +285,11 @@
     <section class="picks" th:if="${v.picks != null and !v.picks.empty}">
       <header><h2>승식별 추천</h2><span class="pk-rec" th:text="|모델 기준 ${v.picks.adviceType}|">복승</span></header>
       <p class="pk-advice" th:text="${v.picks.advice}"></p>
+      <p class="pk-def"><b>가치 배당</b>은 기대값이 1.1이 되는 배당입니다. 실제 배당이 이보다 높아야(↑) 배당에 비해 확률이 높은 조합입니다.</p>
       <table class="pk">
-        <thead><tr><th>승식</th><th>추천</th><th class="num">맞을 확률</th><th class="num">가치 배당</th></tr></thead>
+        <thead><tr><th>승식</th><th>모델 조합</th><th class="num">맞을 확률</th><th class="num">가치 배당</th></tr></thead>
         <tbody>
-          <tr th:each="k : ${v.picks.picks}" th:classappend="${k.recommended} ? 'rec'">
+          <tr th:each="k : ${v.picks.picks}" th:if="${k.recommended}" class="rec">
             <td><b th:text="${k.type}">단승</b><small th:text="${k.rule}"></small></td>
             <td><span class="pk-combo" th:text="${k.combo}">3</span>
               <small th:if="${k.altCombo != null}" th:text="|차선 ${k.altCombo} (${k.altPct})|"></small></td>
@@ -302,8 +302,27 @@
           </tr>
         </tbody>
       </table>
-      <div class="pk-tops" th:if="${!v.picks.tops.empty}">
-        <b class="pk-tops-h">확률 높은 상위 5조합</b>
+      <details class="pk-more">
+        <summary>다른 승식 보기</summary>
+        <table class="pk">
+        <thead><tr><th>승식</th><th>모델 조합</th><th class="num">맞을 확률</th><th class="num">가치 배당</th></tr></thead>
+          <tbody>
+          <tr th:each="k : ${v.picks.picks}" th:unless="${k.recommended}">
+            <td><b th:text="${k.type}">단승</b><small th:text="${k.rule}"></small></td>
+            <td><span class="pk-combo" th:text="${k.combo}">3</span>
+              <small th:if="${k.altCombo != null}" th:text="|차선 ${k.altCombo} (${k.altPct})|"></small></td>
+            <td class="num" th:text="${k.pct}">20%</td>
+            <td class="num">
+              <th:block th:if="${k.odds != null}"><span th:text="|${k.odds}배|"></span>
+                <small th:text="|기대값 ${#numbers.formatDecimal(k.ev,1,2)}|" th:classappend="${k.ev >= 1.1} ? 'ok'"></small></th:block>
+              <th:block th:if="${k.odds == null}"><span th:text="|${k.valueOdds}배↑|"></span></th:block>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </details>
+      <details class="pk-tops" th:if="${!v.picks.tops.empty}">
+        <summary class="pk-tops-h">확률 높은 상위 5조합 보기</summary>
         <details class="pk-top" th:each="t : ${v.picks.tops}" th:open="${t.recommended}">
           <summary>
             <b th:text="${t.type}">복승</b><small th:text="${t.rule}"></small>
@@ -324,12 +343,13 @@
           <small th:if="${t.histPct != null}" th:text="|지난 4,654경주(8두 이상)에서 같은 방식의 상위 5조합 안에 실제 결과가 든 비율 ${t.histPct}.|"></small>
         </details>
         <small class="pk-tops-n">조합을 늘리면 맞을 확률은 오르지만 조합마다 배당은 낮아집니다. 각 조합의 실제 배당이 가치 배당 이상일 때만 기대값이 1.1을 넘습니다.</small>
-      </div>
-      <small>맞을 확률은 모델의 우승 확률로 계산한 추정치입니다. 강한 말이 2·3착까지 차지할 확률은 지난 경주 결과에 맞춰 덜어 냈습니다(할인 Harville). 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
+      </details>
+      <small>맞을 확률은 모델의 우승 확률로 계산한 추정치입니다. 강한 말이 2·3착까지 차지할 확률은 지난 경주 결과에 맞춰 덜어 냈습니다. 연승 3착 안은 이 계산이 강한 말을 부풀리는 만큼 지난 경주 실제 적중률에 맞춰 낮춘 값입니다. 단승 외에는 배당을 몰라 기대값을 못 내므로,
         실제 배당이 <b>가치 배당 이상</b>일 때만 기대값 1.1을 넘습니다. 모의 기록(성적)은 단승 ★만 셉니다.</small>
     </section>
   </th:block>
 
+  <nav th:replace="~{fragments :: racenext(${v}, ${mode})}"></nav>
   </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('race')}"></nav>

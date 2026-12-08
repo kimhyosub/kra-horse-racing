@@ -23,6 +23,7 @@
 <body>
 <div class="wrap wide">
   <header th:replace="~{fragments :: topbar('모델 가중치')}"></header>
+  <main>
 
   <div class="howto">
     <b>가중치 읽는 법</b>
@@ -40,6 +41,7 @@
     <section th:replace="~{fragments :: weights(${pre})}"></section>
     <section th:replace="~{fragments :: weights(${day})}"></section>
   </div>
+  </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('model')}"></nav>
 </div>

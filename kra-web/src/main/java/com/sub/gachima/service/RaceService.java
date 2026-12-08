@@ -585,6 +585,9 @@ public class RaceService {
         public String getPreTop3Text() { return Math.round(preTop3 * 100) + "%"; }
         public String getTop3Text() { return Math.round(top3 * 100) + "%"; }
         public List<GroupBar> groups = new ArrayList<>();
+        /** "[영남]말이름" 처럼 앞에 붙은 지역 표시를 뗀 이름과 지역 */
+        public String getBaseName() { int i = name == null || !name.startsWith("[") ? -1 : name.indexOf(']'); return i > 0 ? name.substring(i + 1).trim() : name; }
+        public String getRegion() { int i = name == null || !name.startsWith("[") ? -1 : name.indexOf(']'); return i > 0 ? name.substring(1, i) : null; }
         public String getOrdLabel() { return ord == null ? "" : ord >= Entry.ORD_OUT ? "착외" : ord > 20 ? "순위 없음" : ord + "착"; }
         public double getGapLeft() { return Math.min(xm, xp); }
         public double getGapWidth() { return Math.abs(xp - xm); }

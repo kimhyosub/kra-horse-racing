@@ -69,7 +69,11 @@ public final class HorseCompare {
         ColDef(Col col, Maker maker) { this.col = col; this.maker = maker; }
     }
 
+    /** 이 경주의 연도 (다른 해 날짜에는 연도를 붙임) */
+    static final ThreadLocal<String> YEAR = new ThreadLocal<>();
+
     public static HorseCompare of(RaceView v) {
+        YEAR.set(v.date != null && v.date.length() >= 4 ? v.date.substring(0, 4) : null);
         HorseCompare t = new HorseCompare();
         List<EntryView> hs = new ArrayList<>(v.entries);
         hs.sort(Comparator.comparingInt(a -> a.no));
@@ -380,10 +384,12 @@ public final class HorseCompare {
         return m > 0 ? String.format("%d:%04.1f", m, r) : String.format("%.1f", r);
     }
 
-    /** 2026-11-15 → 11/15 */
+    /** 2026-11-15 → 11/15, 경주와 다른 해면 25년 11/15 */
     static String md(String d) {
         if (d == null || d.length() < 10) return "";
-        return Integer.parseInt(d.substring(5, 7)) + "/" + Integer.parseInt(d.substring(8, 10));
+        String y = YEAR.get();
+        String pre = y != null && !d.startsWith(y) ? d.substring(2, 4) + "년 " : "";
+        return pre + Integer.parseInt(d.substring(5, 7)) + "/" + Integer.parseInt(d.substring(8, 10));
     }
 
     /** 마체중 흐름 작은 선 (SVG path, 60×18) */

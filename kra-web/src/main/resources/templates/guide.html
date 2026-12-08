@@ -23,6 +23,7 @@
 <body>
 <div class="wrap">
   <header th:replace="~{fragments :: topbar('가이드')}"></header>
+  <main>
   <div class="flash" th:if="${msg}" th:text="${msg}"></div>
   <article class="post">
     <p class="post-draft" th:unless="${p.published}">비공개 초안 (관리자에게만 보임)</p>
@@ -37,6 +38,7 @@
     <a th:each="o : ${others}" th:href="@{|/guide/${o.slug}|}" th:text="${o.title}"></a>
     <a class="pm-all" th:href="@{/guide}">가이드 전체 보기 →</a>
   </nav>
+  </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('guide')}"></nav>
 </div>

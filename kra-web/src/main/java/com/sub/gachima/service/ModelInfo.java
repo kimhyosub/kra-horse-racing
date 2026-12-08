@@ -45,6 +45,7 @@ public class ModelInfo {
         F.put("age", new String[]{"나이", "나이가 많을수록", "나이가 어릴수록", "등급·중량·나이"});
         F.put("rating", new String[]{"레이팅", "레이팅이 높을수록", "레이팅이 낮을수록", "등급·중량·나이"});
         F.put("ref_last_f", new String[]{"지난 경주 심판 기록", "지난 경주에 심판 기록이 있으면", "", "심판"});
+        F.put("log_starts", new String[]{"통산 출전 수", "출전이 많을수록", "출전이 적을수록", "등급·중량·나이"});
         F.put("ref_180", new String[]{"최근 6개월 심판 기록 수", "심판 기록이 많을수록", "심판 기록이 적을수록", "심판"});
     }
 
@@ -86,13 +87,14 @@ public class ModelInfo {
     public Model pre(MeetDay md) {
         Model m = new Model();
         m.title = "전날 예상 모델 (경마장 공통)";
-        if (md.getPreWeightsJson() == null) { m.note = "이 경주일 파일에는 전날 모델 가중치가 없습니다. export_web.py 로 다시 만들어 주세요."; return m; }
+        if (md.getPreWeightsJson() == null) { m.note = "이 경주일에는 전날 모델 가중치 기록이 없습니다."; return m; }
         try {
             JsonNode n = om.readTree(md.getPreWeightsJson());
             List<String> feats = om.convertValue(n.path("feats"), new TypeReference<List<String>>() {});
             Set<String> bin = new HashSet<>(om.convertValue(n.path("bin"), new TypeReference<List<String>>() {}));
             double[] w = om.convertValue(n.path("w"), double[].class);
-            m.note = n.path("note").asText("");
+            // 데이터 파일의 설명에서 내부 파일 이름은 빼고 보여 줌
+            m.note = n.path("note").asText("").replaceAll(" *이전 판은 [^ ]+[.]json[.]?", "").replace("로그우도", "예측 점수(로그우도)");
             fill(m, feats, bin, w, 0);
         } catch (IOException | IllegalArgumentException e) {
             m.note = "가중치를 읽지 못했습니다: " + e.getMessage();

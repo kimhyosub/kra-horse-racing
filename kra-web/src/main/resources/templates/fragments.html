@@ -127,7 +127,7 @@
 <!-- 바닥글: 공개 베타 고지 -->
 <footer th:fragment="foot" class="foot">
   <div class="foot-how">
-    <p><b>전날 예상</b> 배당 없이 과거 기록·전개·폼·거리·기수·조교사 등 21개 요인만으로 계산한 우승 확률. 2025년 7월 이후 3,201경주 검증에서 1위 적중 29.9%, 상위 5두 안에 우승마 80.1%.</p>
+    <p><b>전날 예상</b> 배당 없이 과거 기록·전개·폼·거리·기수·조교사·출전 수 등 22개 요인만으로 계산한 우승 확률. 2025년 7월 이후 3,344경주 검증에서 1위 적중 29.9%.</p>
     <p><b>당일 분석</b> 당일 배당을 출발점으로 마체중·주로 상태까지 더해 다시 계산. 기대값 = 모델 확률 × 배당, 1.10 이상이고 배당 20배 이하면 ★ 가치마.</p>
   </div>
   <div class="foot-legal">
@@ -176,6 +176,16 @@
     <small>모델 숫자로 자동으로 쓴 참고 의견입니다. 조합 확률은 각 말의 우승 확률로 계산한 추정치입니다.</small>
   </details>
 </section>
+<!-- 앞·다음 경주로 (경주 화면 결론 아래와 맨 끝) -->
+<nav th:fragment="racenext(v, mode)" class="rnext" aria-label="앞뒤 경주">
+  <th:block th:each="t, st : ${v.tabs}">
+    <a class="pv" th:if="${st.index + 1 < #lists.size(v.tabs) and v.tabs[st.index + 1].rcNo == v.rcNo}"
+       th:href="@{|/r/${v.date}/${v.meet}/${t.rcNo}|(mode=${mode})}" th:text="|‹ ${t.rcNo}R|">‹ 6R</a>
+    <a class="nx" th:if="${st.index > 0 and v.tabs[st.index - 1].rcNo == v.rcNo}"
+       th:href="@{|/r/${v.date}/${v.meet}/${t.rcNo}|(mode=${mode})}">다음 경주 <b th:text="|${t.rcNo}R|">8R</b><small th:text="${t.stTime}">14:35</small> ›</a>
+  </th:block>
+  <span class="nx end" th:if="${!#lists.isEmpty(v.tabs) and v.tabs[#lists.size(v.tabs) - 1].rcNo == v.rcNo}">이 경마장 마지막 경주</span>
+</nav>
 <!-- 경주 화면 머리 (전날 예상·당일 분석·점수표 공통): 로고, 날짜·경마장, 경주 번호 + 요약판 -->
 <th:block th:fragment="racehead(v, mode, score)" th:with="sub=${score == true ? 'score' : (score == false ? null : score)}">
   <div class="picker">
@@ -206,7 +216,7 @@
   <section class="board">
     <nav class="tabs" aria-label="경주 선택">
       <a th:each="t : ${v.tabs}" class="tab" th:href="${sub != null} ? @{|/r/${v.date}/${v.meet}/${t.rcNo}/${sub}|} : @{|/r/${v.date}/${v.meet}/${t.rcNo}|(mode=${mode})}"
-         th:attr="aria-current=${t.rcNo == v.rcNo ? 'page' : null}">[[${t.rcNo}]]R<i class="lit" th:if="${t.value}"></i></a>
+         th:attr="aria-current=${t.rcNo == v.rcNo ? 'page' : null}">[[${t.rcNo}]]R<i class="lit" th:if="${t.value}" aria-hidden="true"></i><span class="sr-only" th:if="${t.value}"> ★ 있음</span></a>
     </nav>
     <div class="race">
       <div class="no" th:text="|${v.rcNo}R|">7R</div>
@@ -218,11 +228,13 @@
     <div class="tote">
       <div><h2>전날 예상 5두</h2>
         <div class="seq"><th:block th:each="h : ${v.preTop5}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block></div></div>
-      <div class="val"><h2>당일 분석 · ★</h2>
+      <div class="val"><h2>당일 분석 1~3위</h2>
         <div class="seq" th:if="${v.scored}">
           <th:block th:each="h : ${v.dayTop3}"><th:block th:insert="~{fragments :: cloth(${h.no})}"></th:block></th:block>
+        </div>
+        <div class="seq sv" th:if="${v.scored}">
           <span th:if="${#lists.isEmpty(v.values)}">★ 없음</span>
-          <span th:each="h : ${v.values}" style="color:var(--value)" th:text="|★ ${h.no}번 ${h.odds}배|"></span>
+          <b th:each="h : ${v.values}" th:text="|★ ${h.no}번 ${h.odds}배|"></b>
         </div>
         <div class="seq" th:unless="${v.scored}"><span>당일 배당 입력 전</span></div></div>
       <div th:unless="${#lists.isEmpty(v.result)}"><h2>확정 착순</h2>

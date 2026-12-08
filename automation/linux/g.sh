@@ -23,7 +23,7 @@ case "$cmd" in
     if command -v rsync >/dev/null; then rsync -a --delete --exclude target "$REPO/kra-web/" "$TDIR/kra-web/"
     else rm -rf "$TDIR/kra-web" && cp -r "$REPO/kra-web" "$TDIR/kra-web" && rm -rf "$TDIR/kra-web/target"; fi
     echo "시작 $(date '+%H:%M:%S') · $(git -C "$REPO" log -1 --format='%h %s')" > "$TLOG"
-    nohup bash -c "cd '$TDIR/kra-web' && mvn -q -B test >> '$TLOG' 2>&1; echo EXIT=\$? >> '$TLOG'" >/dev/null 2>&1 &
+    nohup bash -c "cd '$TDIR/kra-web' && env -u TELEGRAM_BOT_TOKEN -u GACHIMA_TELEGRAM_CHATS -u GACHIMA_TELEGRAM_CHANNEL -u ANTHROPIC_API_KEY mvn -q -B test >> '$TLOG' 2>&1; echo EXIT=\$? >> '$TLOG'" >/dev/null 2>&1 &
     echo "테스트 시작 (보통 2~4분). 결과 보기: gachimatestlog"
     ;;
   testlog)
