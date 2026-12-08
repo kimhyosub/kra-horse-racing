@@ -118,7 +118,7 @@
                 th:text="|주로 ${v.track} · 마지막 입력 ${#temporals.format(v.inputAt, 'MM.dd HH:mm')}${by}|"></th:block>
     </p>
 
-    <!-- 관리자: 배당·마체중 입력 -->
+    <!--/* 관리자: 배당·마체중 입력 */-->
     <p class="flash" th:if="${paperMsg}" th:text="${paperMsg}"></p>
     <th:block th:if="${webInput}">
     <div class="warn" th:if="${shotError}" th:text="${shotError}"></div>
