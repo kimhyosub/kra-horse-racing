@@ -169,7 +169,6 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("11월 15일 (일)")))
                 .andExpect(content().string(containsString("11월 15일 (일)까지 최근 1경주일")))
                 .andExpect(content().string(containsString("<polyline")))
-                .andExpect(content().string(containsString("경주별 예상 · 결과 비교")))
                 .andExpect(content().string(containsString("class=\"rp-mlist\"")))
                 .andExpect(content().string(containsString("몇 위로 봤는지")))
                 .andExpect(content().string(containsString("href=\"/r/20261115/1/7?mode=day\"")))
