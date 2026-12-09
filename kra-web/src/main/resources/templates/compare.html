@@ -22,7 +22,7 @@
 <body>
 <div class="wrap wide" th:with="base=|/r/${v.date}/${v.meet}/${v.rcNo}|">
   <header th:replace="~{fragments :: topbar('전날 예상하고, 당일 배당으로 다시 읽는 경마 분석')}"></header>
-  <main class="rp-day cmp">
+  <main class="rp-day cmpx">
   <th:block th:replace="~{fragments :: racehead(${v}, 'pre', 'compare')}"></th:block>
   <div class="mode">
     <div class="seg" role="group" aria-label="분석 단계">
