@@ -122,7 +122,11 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("출전마 2두 중 1두 기록 있음")))
                 .andExpect(content().string(containsString("cp-spark")))        // 마체중 흐름
                 .andExpect(content().string(containsString("data-g=\"speed\"")))  // 보고 싶은 묶음 고르기
-                .andExpect(content().string(containsString("class=\"best\"")));
+                .andExpect(content().string(containsString("class=\"best\"")))
+                .andExpect(content().string(containsString("3전 · 10.18")))      // 날짜는 10.18 (a/b 꼴은 횟수와 헷갈려서)
+                .andExpect(content().string(containsString("data-core=\"1\"")))  // 처음엔 기본 칸만
+                .andExpect(content().string(containsString("class=\"cpx-sort\"")))  // 정렬은 버튼(키보드로도)
+                .andExpect(content().string(containsString("<em class=\"est\">추정</em>")));  // 모델 추정 칸 표시
         mvc.perform(get("/r/20261115/1/7")).andExpect(content().string(containsString("/r/20261115/1/7/compare")))
                 .andExpect(content().string(containsString("전개 · 선행형 2두")))                  // 전개 안내
                 .andExpect(content().string(containsString("선두 후보 1번 이클립스서니 45%")));

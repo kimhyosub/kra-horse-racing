@@ -19,7 +19,11 @@ public final class HorseCompare {
         public Double v;
         public List<String> chips;
         public boolean best;
-        public boolean isEmpty() { return v == null && "-".equals(text) && chips == null; }
+        /** 값의 바탕이 된 경주 수 (같은 거리 기록 등). 2 미만이면 '가장 좋은 값' 강조에서 뺀다 */
+        public Integer n;
+        /** '아직 없음'·'첫 출전'처럼 값 대신 쓴 말: 모든 말이 이렇다면 칸을 뺀다 */
+        public boolean placeholder;
+        public boolean isEmpty() { return v == null && chips == null && ("-".equals(text) || placeholder); }
         /** 정렬값: 없는 값은 늘 맨 뒤로 가도록 문자열 빈칸 */
         public String getSortKey() { return v == null ? "" : String.valueOf(v); }
     }
@@ -28,7 +32,9 @@ public final class HorseCompare {
         public final String label, hint; public final Best best;
         /** 칸 이름표 (묶음:번호) — 화면에서 칸 고르기·기억에 쓴다 */
         public String key, group;
-        Col(String label, String hint, Best best) { this.label = label; this.hint = hint; this.best = best; }
+        /** core: 처음 열었을 때 보이는 칸 · est: 공식 기록이 아닌 가치마 추정 · asc: 작은 값부터 정렬 · sortable: 정렬값이 있는 칸 */
+        public boolean core, est, asc, sortable;
+        Col(String label, String hint, Best best) { this.label = label; this.hint = hint; this.best = best; this.asc = best == Best.LOW; }
     }
 
     public static class Row {
@@ -67,6 +73,9 @@ public final class HorseCompare {
     private static final class ColDef {
         final Col col; final Maker maker;
         ColDef(Col col, Maker maker) { this.col = col; this.maker = maker; }
+        ColDef core() { col.core = true; return this; }
+        ColDef est() { col.est = true; return this; }
+        ColDef asc() { col.asc = true; return this; }
     }
 
     /** 이 경주의 연도 (다른 해 날짜에는 연도를 붙임) */
@@ -91,21 +100,27 @@ public final class HorseCompare {
                     c.sub = str(h.cmp.get("prd"));
                     return c;
                 }),
-                def("최근 5경주", "왼쪽이 최근", Best.NONE, h -> {
+                def("최근 5경주", "왼쪽이 최근 · 금색 1착", Best.NONE, h -> {
                     Cell c = new Cell();
                     Object r = h.facts.get("recent");
-                    if (!(r instanceof List) || ((List<?>) r).isEmpty()) { if (h.firstStart) c.text = "첫 출전"; return c; }
+                    if (!(r instanceof List) || ((List<?>) r).isEmpty()) { if (h.firstStart) { c.text = "첫 출전"; c.placeholder = true; } return c; }
                     c.chips = new ArrayList<>();
-                    for (Object o : (List<?>) r) c.chips.add(String.valueOf(o));
+                    double sum = 0; int cnt = 0;
+                    for (Object o : (List<?>) r) {
+                        String x = String.valueOf(o);
+                        c.chips.add(x);
+                        try { sum += Integer.parseInt(x.trim()); cnt++; } catch (NumberFormatException e) { /* 중지·실격 등은 평균에서 뺀다 */ }
+                    }
+                    if (cnt > 0) c.v = sum / cnt;      // 정렬은 평균 착순
                     c.text = "";
                     return c;
-                }),
+                }).core().asc(),
                 def("레이팅", "마사회 능력 점수", Best.HIGH, h -> {
                     Double r = dblOf(h.facts.get("rating"));
-                    if (r == null || r <= 0) { Cell c = new Cell(); c.text = "아직 없음"; return c; }   // 신마·출전 적은 말은 0(미부여)
+                    if (r == null || r <= 0) { Cell c = new Cell(); c.text = "아직 없음"; c.placeholder = true; return c; }   // 신마·출전 적은 말은 0(미부여)
                     return num(r, "%.0f", null, false);
-                }),
-                def("부담중량", "기수 포함 짊어지는 무게", Best.NONE, h -> num(dblOf(h.facts.get("budam")), "%.1f", "kg", false)),
+                }).core(),
+                def("부담중량", "기수 포함 짊어지는 무게", Best.NONE, h -> num(dblOf(h.facts.get("budam")), "%.1f", "kg", false)).core(),
                 def("기수", "이름 · 1년 승률", Best.HIGH, h -> person(h.jk, dblOf(h.facts.get("jkWin")), intOf(h.facts.get("jkStarts")))),
                 def("조교사", "이름 · 1년 승률", Best.HIGH, h -> person(h.tr, dblOf(h.facts.get("trWin")), intOf(h.facts.get("trStarts"))))));
 
@@ -143,15 +158,16 @@ public final class HorseCompare {
                     return c;
                 })));
 
-        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균. 오늘 거리 환산은 경마장·거리별 기준 기록 비율과 그날 주로 빠르기로 계산한 추정(평균 오차 약 1.3~1.4초). 그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록을 35% 섞음"), Arrays.asList(
+        t.add(hs, new Group("speed", "속도 · 오늘 " + v.dist + "m", "기록은 초. 막판 200m·초반 순위·1착과 차이는 최근 4경주 평균. '추정' 칸만 가치마가 계산한 값이고 나머지는 마사회 기록. 오늘 거리 환산은 경마장·거리별 기준 기록 비율과 그날 주로 빠르기로 계산한 추정(평균 오차 약 1.3~1.4초). 그 말이 1년 안에 오늘 거리를 뛴 적이 있으면 그 기록을 35% 섞음"), Arrays.asList(
                 def("같은 거리 최고", null, Best.LOW, h -> {
                     Map<String, Object> b = obj(h.cmp.get("best"));
                     Double tm = dblOf(b.get("t"));
                     if (tm == null) return new Cell();
                     Cell c = new Cell(); c.v = tm; c.text = time(tm);
-                    c.sub = intOf(b.get("n")) + "전 · " + md(str(b.get("d")));
+                    c.n = intOf(b.get("n"));
+                    c.sub = c.n + "전 · " + md(str(b.get("d")));
                     return c;
-                }),
+                }).core(),
                 def("같은 거리 최근", "최근 3번 평균", Best.LOW, h -> {
                     Map<String, Object> r = obj(h.cmp.get("recent"));
                     Double tm = dblOf(r.get("t"));
@@ -159,9 +175,10 @@ public final class HorseCompare {
                     Cell c = new Cell(); c.v = tm; c.text = time(tm);
                     Double best = dblOf(obj(h.cmp.get("best")).get("t"));
                     int n = intOf(r.get("n")) == null ? 0 : intOf(r.get("n"));
-                    c.sub = (n > 1 ? n + "번 평균" : "1번") + (best != null && tm - best >= 0.95 ? String.format(" · 최고보다 %.1f초 느림", tm - best) : "");
+                    c.n = n;
+                    c.sub = (n > 1 ? n + "전 평균" : "1전뿐") + (best != null && tm - best >= 0.95 ? String.format(" · 최고보다 %.1f초 느림", tm - best) : "");
                     return c;
-                }),
+                }).core(),
                 def("직전 기록", null, Best.NONE, h -> {
                     Map<String, Object> l = obj(h.cmp.get("last"));
                     Double tm = dblOf(l.get("t"));
@@ -179,32 +196,32 @@ public final class HorseCompare {
                         String fm = str(cv.get("fromMeet"));
                         Integer mix = intOf(cv.get("mix"));
                         c.sub = (fm == null ? "" : fm + " ") + intOf(cv.get("from")) + "m 기록 → " + v.dist + "m"
-                                + (mix != null && mix > 0 ? " · 같은 거리 " + mix + "번 섞음" : "");
+                                + (mix != null && mix > 0 ? " · 같은 거리 " + mix + "전 섞음" : "");
                     }
                     return c;
-                }),
-                def("막판 200m", "빠를수록 작음", Best.LOW, h -> num(dblOf(h.cmp.get("g1f")), "%.2f", "초", false)),
-                def("초반 순위", "출발 직후 몇 번째", Best.NONE, h -> num(dblOf(h.cmp.get("s1")), "%.1f", "위", false)),
+                }).est(),
+                def("막판 200m", "최근 4경주 평균 · 작을수록 빠름", Best.LOW, h -> num(dblOf(h.cmp.get("g1f")), "%.2f", "초", false)).core(),
+                def("초반 순위", "최근 4경주 평균 · 출발 직후", Best.NONE, h -> num(dblOf(h.cmp.get("s1")), "%.1f", "위", false)).asc(),
                 def("선두 확률", "초반 200m 1위로 나설 확률", Best.NONE, h -> {
                     Double p = dblOf(h.facts.get("lead"));
                     return p == null ? new Cell() : num(p * 100, "%.0f", "%", false);
-                }),
-                def("1착과 차이", null, Best.LOW, h -> num(dblOf(h.cmp.get("gap")), "%.1f", "초", false))));
+                }).est(),
+                def("1착과 차이", "최근 4경주 평균", Best.LOW, h -> num(dblOf(h.cmp.get("gap")), "%.1f", "초", false))));
 
         t.add(hs, new Group("record", "전적", "1-2-3착 횟수"), Arrays.asList(
                 def("통산", null, Best.HIGH, h -> rec(h.cmp, "T")),
                 def("최근 1년", null, Best.HIGH, h -> rec(h.cmp, "Y")),
-                def("같은 거리", "±100m 입상/출전", Best.NONE, h -> {
+                def("비슷한 거리", "±100m · 3착 안 / 출전", Best.NONE, h -> {
                     Integer n = intOf(h.facts.get("distStarts")), p = intOf(h.facts.get("distTop3"));
                     if (n == null) return new Cell();
                     Cell c = new Cell(); c.v = n == 0 ? 0 : (double) p / n;
-                    c.text = p + "/" + n;
+                    c.text = (p == null ? 0 : p) + "번 / " + n + "전";
                     return c;
                 })));
 
         t.add(hs, new Group("money", "상금 · 가격", "상금은 착순 상금 합계"), Arrays.asList(
-                def("통산 상금", null, Best.HIGH, h -> won(dblOf(obj(h.cmp.get("prize")).get("T")))),
-                def("1년 상금", null, Best.HIGH, h -> won(dblOf(obj(h.cmp.get("prize")).get("Y")))),
+                def("통산 상금", null, Best.HIGH, h -> prize(dblOf(obj(h.cmp.get("prize")).get("T")))),
+                def("1년 상금", null, Best.HIGH, h -> prize(dblOf(obj(h.cmp.get("prize")).get("Y")))),
                 def("최근 거래가", "경매·개별 거래", Best.NONE, h -> {
                     Cell c = won(dblOf(h.cmp.get("amt")));
                     String kind = str(h.cmp.get("amtKind"));
@@ -222,9 +239,9 @@ public final class HorseCompare {
 
         t.add(hs, new Group("state", "상태 · 이력", null), Arrays.asList(
                 def("쉰 날", "지난 경주 뒤", Best.NONE, h -> {
-                    if (h.firstStart) { Cell c = new Cell(); c.text = "첫 출전"; return c; }
+                    if (h.firstStart) { Cell c = new Cell(); c.text = "첫 출전"; c.placeholder = true; return c; }
                     return num(dblOf(h.facts.get("days")), "%.0f", "일", false);
-                }),
+                }).core(),
                 def("진료 기록", clinicHint(hs), Best.NONE, h -> {
                     Integer n = intOf(h.cmp.get("clinicN"));
                     if (n == null) return new Cell();
@@ -233,7 +250,9 @@ public final class HorseCompare {
                     for (Object o : items) {                         // 가장 최근 진료 (장제 기록은 건너뜀)
                         Map<String, Object> x = obj(o);
                         if (x.get("f") != null) continue;
-                        c.sub = md(str(x.get("d"))) + " " + (str(x.get("ill")) == null ? "" : str(x.get("ill")));
+                        ClinicTerms.Explain ex = ClinicTerms.explain(str(x.get("ill")));   // 표에는 쉬운 정도 표시, 병명은 아래 목록에
+                        String ill = str(x.get("ill"));
+                        c.sub = md(str(x.get("d"))) + " · " + (ex != null ? ex.getLevelLabel() : (ill == null ? "" : ill));
                         break;
                     }
                     return c;
@@ -305,6 +324,7 @@ public final class HorseCompare {
             for (EntryView h : hs) cells.add(d.maker.make(h));
             if (cells.stream().allMatch(Cell::isEmpty)) continue;   // 모든 말에 없으면 열을 뺀다
             markBest(cells, d.col.best);
+            d.col.sortable = cells.stream().anyMatch(c -> c.v != null);
             byCol.add(cells); keep.add(d.col);
         }
         if (keep.isEmpty()) return;
@@ -321,11 +341,11 @@ public final class HorseCompare {
         groups.add(g);
     }
 
-    /** 값이 있는 말이 3두 이상일 때만, 가장 좋은 값(동률 포함)을 강조 */
+    /** 값이 있는 말이 3두 이상일 때만, 가장 좋은 값(동률 포함)을 강조. 한 번 뛴 기록(n<2)은 우연일 수 있어 후보에서 뺀다 */
     static void markBest(List<Cell> cells, Best best) {
         if (best == Best.NONE) return;
         List<Cell> has = new ArrayList<>();
-        for (Cell c : cells) if (c.v != null) has.add(c);
+        for (Cell c : cells) if (c.v != null && (c.n == null || c.n >= 2)) has.add(c);
         if (has.size() < 3) return;
         double top = best == Best.HIGH ? has.stream().mapToDouble(c -> c.v).max().getAsDouble()
                 : has.stream().mapToDouble(c -> c.v).min().getAsDouble();
@@ -366,6 +386,12 @@ public final class HorseCompare {
         return c;
     }
 
+    /** 상금: 0원은 "0원"(자료 없음 "-"과 구분) */
+    static Cell prize(Double v) {
+        if (v != null && v <= 0) { Cell c = new Cell(); c.v = 0.0; c.text = "0원"; return c; }
+        return won(v);
+    }
+
     /** 원 → "1억 6,500만" / "3,500만" */
     static Cell won(Double v) {
         Cell c = new Cell();
@@ -384,12 +410,12 @@ public final class HorseCompare {
         return m > 0 ? String.format("%d:%04.1f", m, r) : String.format("%.1f", r);
     }
 
-    /** 2026-11-15 → 11/15, 경주와 다른 해면 25년 11/15 */
+    /** 2026-11-15 → 11.15, 경주와 다른 해면 25년 11.15 (a/b 꼴은 횟수와 헷갈려 쓰지 않는다) */
     static String md(String d) {
         if (d == null || d.length() < 10) return "";
         String y = YEAR.get();
         String pre = y != null && !d.startsWith(y) ? d.substring(2, 4) + "년 " : "";
-        return pre + Integer.parseInt(d.substring(5, 7)) + "/" + Integer.parseInt(d.substring(8, 10));
+        return pre + Integer.parseInt(d.substring(5, 7)) + "." + Integer.parseInt(d.substring(8, 10));
     }
 
     /** 마체중 흐름 작은 선 (SVG path, 60×18) */
