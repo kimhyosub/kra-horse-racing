@@ -214,7 +214,7 @@ table.days.stats.ledger tr.ref td{color:var(--muted)}
 .mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;margin-top:8px}
 .mw{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 .mw h2{margin:0 0 6px;font:800 19px var(--display);letter-spacing:-.02em}
-.mw-mkt{display:grid;gap:2px;background:var(--bg);border-left:4px solid var(--mkt);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+.mw-mkt{display:grid;gap:2px;background:var(--bg);border:1px solid var(--mkt);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
 .mw-mkt b{font:700 15px var(--num)}
 .mw-groups{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .mw-chip{font-size:12px;background:var(--bg);border-radius:999px;padding:3px 10px;color:var(--muted)}
@@ -381,7 +381,7 @@ table.pk-tt td{padding:5px 6px}
 .ab-dl dd{margin:4px 0 0;font-size:14px;line-height:1.65}
 .ab-dl dd a{display:inline-block;margin-left:2px;font-weight:700;text-decoration:none}
 .ab-ex{display:block;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--bg);font:600 13px var(--body);font-variant-numeric:tabular-nums}
-.about .ab-warn{border-left:4px solid var(--ink)}
+.about .ab-warn{border:1.5px solid var(--ink)}
 .ab-help{margin:10px 0 0;font-size:14px;line-height:1.6}
 .about .ab-help a.ab-call{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:800;text-decoration:none}
 .ab-sum{font-weight:600}
