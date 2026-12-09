@@ -88,12 +88,14 @@ public class SecurityConfig {
     public SecurityFilterChain chain(HttpSecurity http, UserDetailsService users) throws Exception {
         http.authorizeRequests(a -> {
                     a.antMatchers("/css/**", "/login", "/favicon.ico", "/favicon.svg", "/logo.svg", "/manifest.json", "/icons/**", "/error", "/robots.txt", "/sitemap.xml", "/rss.xml", "/ads.txt", "/og.png", "/guide-img/**", "/uploads/**").permitAll();
+                    a.antMatchers("/api/shot", "/api/shot/**").permitAll();     // 자동 캡처: 로그인 대신 토큰(ShotApiController)
                     a.antMatchers("/admin/**", "/admin").hasRole(ADMIN);
                     a.antMatchers(HttpMethod.POST, "/r/**").hasAnyRole(ADMIN, INPUT);
                     a.antMatchers(HttpMethod.GET, "/about", "/guide", "/guide/**").permitAll();
                     if (publicRead) a.antMatchers(HttpMethod.GET, "/", "/r/**", "/stats", "/model").permitAll();
                     a.anyRequest().authenticated();
                 })
+                .csrf(c -> c.ignoringAntMatchers("/api/shot", "/api/shot/**"))
                 .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", false).permitAll())
                 .logout(l -> l.logoutSuccessUrl("/login?logout"))
                 .rememberMe(r -> r.key(rememberKey()).tokenValiditySeconds(60 * 60 * 24 * 30).userDetailsService(users));

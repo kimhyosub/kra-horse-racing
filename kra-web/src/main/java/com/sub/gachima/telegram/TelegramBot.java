@@ -151,6 +151,13 @@ public class TelegramBot {
         if (result) { handleResultPhoto(chat, msgId, today, c, r, "tg:" + who); return; }
         if (r.odds.size() < 2) { tg.sendMessage(chat, "배당을 2두 이상 읽지 못했습니다 (" + c.race.meetName + " " + c.race.rcNo + "R). 단승 배당이 보이는 화면으로 다시 보내 주세요.", msgId); return; }
 
+        String msg = saveOdds(today, c, r, hint, "tg:" + who);
+        tg.sendMessage(chat, msg, msgId);
+        for (Long other : chats) if (other != chat) safeSend(other, msg);
+    }
+
+    /** 배당 화면을 읽은 값을 그 경주 당일 입력으로 저장하고, 알림 글(1·2·3위·★)을 돌려준다 — 텔레그램·자동 캡처 공통 */
+    String saveOdds(String today, Choice c, ScreenshotReader.Reading r, Hint hint, String by) {
         List<String> warn = new ArrayList<>();
         warn.add(c.how);
         String track = hint.track != null ? hint.track : r.track;
@@ -168,13 +175,57 @@ public class TelegramBot {
             odds.put(no, r.odds.containsKey(no) ? String.valueOf(r.odds.get(no)) : "");
             bwd.put(no, r.bwd.containsKey(no) ? String.valueOf(r.bwd.get(no)) : "");
         }
-        String by = "tg:" + who;
         races.saveInput(today, c.race.meet, c.race.rcNo, track, odds, bwd, by);
         RaceView v = races.view(today, c.race.meet, c.race.rcNo).orElseThrow(IllegalStateException::new);
-        String msg = RaceSummary.of(v, publicUrl, by, warn);
-        tg.sendMessage(chat, msg, msgId);
-        for (Long other : chats) if (other != chat) safeSend(other, msg);
+        return RaceSummary.of(v, publicUrl, by, warn);
     }
+
+    // ---------------- 자동 캡처 (PC + 폰, 출발 10분·3분 전) ----------------
+
+    /** 자동 캡처 처리 결과 */
+    public static class Shot {
+        public final boolean ok; public final String race, message;
+        Shot(boolean ok, String race, String message) { this.ok = ok; this.race = race; this.message = message; }
+    }
+
+    /**
+     * 자동 캡처로 올라온 배당 스크린샷. 찍는 쪽이 어느 경주인지 알고 찍으므로 그 경주로 저장하고
+     * (화면에서 읽은 경마장·경주가 다르면 저장하지 않음) 텔레그램 허용 대화에 결과를 알린다.
+     * 실패하면 "수동으로 올려 주세요" 알림을 보낸다.
+     */
+    public Shot autoShot(byte[] img, String mime, String date, int meet, int rc, String by) {
+        String label = date.substring(4, 6) + "/" + date.substring(6) + " " + meetName(meet) + " " + rc + "R";
+        try {
+            if (!reader.isEnabled()) return fail(label, "스크린샷 읽기가 꺼져 있습니다 (ANTHROPIC_API_KEY 필요)");
+            RaceRef race = null;
+            for (RaceRef x : races.racesOn(date)) if (x.meet == meet && x.rcNo == rc) race = x;
+            if (race == null) return fail(label, "이 경주 데이터가 없습니다");
+            label = date.substring(4, 6) + "/" + date.substring(6) + " " + race.meetName + " " + rc + "R";
+            ScreenshotReader.Reading r = reader.read(Collections.singletonList(new ScreenshotReader.Image(img, mime)),
+                    race.meetName, rc, race.names);
+            if (r.result) return fail(label, "결과 화면이 찍혔습니다");
+            if (r.raceNoSeen != null && r.raceNoSeen != rc) return fail(label, "화면의 경주 번호가 " + r.raceNoSeen + "R 입니다 (다른 경주 화면)");
+            Integer seenMeet = r.meetSeen == null ? null : meetOf(r.meetSeen);
+            if (seenMeet != null && seenMeet != meet) return fail(label, "화면의 경마장이 " + r.meetSeen + " 입니다 (다른 경마장 화면)");
+            if (r.odds.size() < 2) return fail(label, "배당을 2두 이상 읽지 못했습니다");
+            Hint hint = new Hint();
+            hint.meet = meet; hint.rc = rc; hint.date = LocalDate.parse(date, DateTimeFormatter.BASIC_ISO_DATE);
+            String msg = saveOdds(date, new Choice(race, "자동 캡처로 " + race.meetName + " " + rc + "R 를 찍었습니다."), r, hint, by);
+            for (Long chat : chats) safeSend(chat, msg);
+            return new Shot(true, label, "저장했습니다");
+        } catch (Exception e) {
+            log.warn("자동 캡처 처리 실패 {}", label, e);
+            return fail(label, "처리 중 오류: " + e.getMessage());
+        }
+    }
+
+    private Shot fail(String label, String why) {
+        String msg = "⚠️ 자동 캡처 " + label + ": " + why + ". 필요하면 배당 화면을 직접 보내 주세요.";
+        if (tg.isEnabled()) for (Long chat : chats) safeSend(chat, msg);
+        return new Shot(false, label, why);
+    }
+
+    private static String meetName(int meet) { return meet == 1 ? "서울" : meet == 2 ? "제주" : meet == 3 ? "부경" : meet == 4 ? "영천" : meet + "번 경마장"; }
 
     // ---------------- 결과 ----------------
 
