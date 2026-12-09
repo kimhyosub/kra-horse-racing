@@ -253,7 +253,7 @@ public class StatsService {
             if (starHit) return "★ 적중";
             if (isDay()) {
                 if (Boolean.TRUE.equals(day1)) return "1위 적중";
-                if (Boolean.TRUE.equals(dayIn123)) return "5두 안 1·2·3착";
+                if (Boolean.TRUE.equals(dayIn123)) return "5두 안 1~3착";
                 if (Boolean.TRUE.equals(dayIn12)) return "5두 안 1·2착";
             } else if (pre1) return "전날 1위 적중";
             return "";
@@ -461,11 +461,11 @@ public class StatsService {
             }
             if ("win".equals(metric)) {
                 c.add("당일 1위", "s-pre", r, x -> Agg.rate(x.day1, x.dayN));
-                c.add("인기 1위", "s-fav", r, x -> Agg.rate(x.dFav1, x.dFavN));
+                c.add("배당 1위", "s-fav", r, x -> Agg.rate(x.dFav1, x.dFavN));
                 c.add("전날 1위", "s-day", r, x -> Agg.rate(x.dPre1, x.dayN));
             } else {
-                c.add("5두 안 1·2착", "s-pre", r, x -> Agg.rate(x.din12, x.din12N));
-                c.add("5두 안 1·2·3착", "s-day", r, x -> Agg.rate(x.din123, x.din123N));
+                c.add("상위 5두 안에 1·2착", "s-pre", r, x -> Agg.rate(x.din12, x.din12N));
+                c.add("상위 5두 안에 1~3착", "s-day", r, x -> Agg.rate(x.din123, x.din123N));
             }
             return c;
         }
@@ -486,8 +486,8 @@ public class StatsService {
         static String countText(Agg a, String name) {
             if (name.startsWith("전날")) return a.dPre1 + "/" + a.dayN;
             if (name.startsWith("당일")) return a.day1 + "/" + a.dayN;
-            if (name.startsWith("인기")) return a.dFav1 + "/" + a.dFavN;
-            if (name.contains("1·2·3")) return a.din123 + "/" + a.din123N;
+            if (name.startsWith("배당")) return a.dFav1 + "/" + a.dFavN;
+            if (name.contains("1~3")) return a.din123 + "/" + a.din123N;
             return a.din12 + "/" + a.din12N;
         }
         /** x 축 날짜 글자를 몇 칸마다 찍을지 (겹치지 않게) */

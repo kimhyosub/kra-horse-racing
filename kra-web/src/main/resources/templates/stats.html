@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="utf-8">
-  <th:block th:replace="~{fragments :: seo('경마 예상 적중률·회수율 공개 성적 | 가치마', '서울(과천)·부산경남·제주 경마 예상의 전날·당일 1위 적중률과 인기 1위 비교 · 승식별 회수율 · 출발 전에 기록한 모의 장부를 결과 그대로 공개합니다.')}"></th:block>
+  <th:block th:replace="~{fragments :: seo('경마 예상 적중률·회수율 공개 성적 | 가치마', '서울(과천)·부산경남·제주 경마 예상의 전날·당일 1위 적중률과 배당 1위 비교 · 승식별 회수율 · 출발 전에 기록한 모의 장부를 결과 그대로 공개합니다.')}"></th:block>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 로고 글꼴: "가치마" 세 글자만 받아 오고, 화면 그리기를 막지 않게 -->
@@ -25,6 +25,14 @@
   <header th:replace="~{fragments :: topbar('검증 리포트 · 예상과 실제 결과를 그대로 공개합니다')}"></header>
   <main>
 
+  <header class="rp-top">
+    <h1>성적 · 검증 리포트</h1>
+    <p th:with="v=${rp.versus}, l=${ledger.total}">
+      <th:block th:if="${v != null and v.n > 0}">지금까지 <b th:text="|${v.n}경주|">0경주</b>에서 우승률은 모델 1위 <b th:text="${v.oursRate}">-</b> · 배당 1위 <b th:text="${v.marketRate}">-</b>.</th:block>
+      <th:block th:if="${l != null}">★ 모의 장부는 <b th:text="|${l.n}/300건|">0/300건</b>, 300건 전에는 결론을 내리지 않습니다.</th:block>
+      예상과 실제 결과를 고치지 않고 그대로 공개합니다.
+    </p>
+  </header>
   <p class="hint" th:if="${rp.empty and ledger.empty}">아직 결과가 들어온 경주가 없습니다.</p>
 
   <!-- ★ 가치마 성적 -->
@@ -35,10 +43,10 @@
     </header>
     <div class="rp-kpis two" th:with="t=${s.total}, l=${ledger.total}">
       <div class="rp-kpi tot"><small>모의 장부 회수율 · 출발 전 기록</small>
-        <b th:if="${l != null}" th:classappend="${l.up} ? 'pos' : 'neg'" th:text="${l.roi}">-</b><b th:if="${l == null}">-</b>
+        <b th:if="${l != null}" th:text="${l.roi}">-</b><b th:if="${l == null}">-</b>
         <span th:if="${l != null}" th:text="|${l.n}/300건 · 적중 ${l.wins} (${l.hitRate})|"></span><span th:if="${l == null}">아직 기록 없음</span></div>
-      <div class="rp-kpi"><small>★ 확정 배당 사후 검증</small>
-        <b th:if="${t != null}" th:classappend="${t.finUp} ? 'pos' : 'neg'" th:text="${t.finRoi}">-</b><b th:if="${t == null}">-</b>
+      <div class="rp-kpi"><small>★ 확정 배당으로 다시 계산</small>
+        <b th:if="${t != null}" th:text="${t.finRoi}">-</b><b th:if="${t == null}">-</b>
         <span th:if="${t != null}" th:text="|${t.finN}건 · 적중 ${t.finWin}|"></span></div>
     </div>
     <p class="rp-note">모의 장부는 출발 전 마지막 배당의 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공식 기록입니다. 사후 검증은 출발 전 입력이 없던 경주까지 확정 배당으로 다시 계산한 값이라 건수가 더 많습니다. 100%는 기록한 단위만큼 그대로 돌아왔다는 뜻이고, 건수가 적을 때는 몇 건의 큰 배당에 크게 흔들려 300건 전에는 결론을 내리지 않습니다. 같은 규칙을 과거 2년 1,219건에 적용하면 회수율 119%(95% 범위 102~138%)였지만, 지나간 결과로 맞춘 값이라 앞으로도 그렇다는 뜻은 아닙니다.</p>
@@ -84,9 +92,13 @@
   </section>
 
   <th:block th:unless="${rp.empty}">
-  <h2 class="rp-sec">경주일별 정확도</h2>
-  <!-- 날짜 고르기 -->
-  <form class="rp-pick" method="get" th:action="@{/stats}">
+  <!-- 고른 날 정확도: 당일 분석 기준 -->
+  <section class="rp-card" id="day">
+    <header class="rp-head">
+      <div><h2>이날 당일 분석은 얼마나 맞았나</h2></div>
+      <b th:text="|${rp.dateLabel} · 당일 분석 ${rp.day.dayN}경주|">11월 21일 (토)</b>
+    </header>
+  <form class="rp-pick" method="get" th:action="|@{/stats}#day|">
     <label for="rpdate">경주일</label>
     <select id="rpdate" name="date" class="daysel" onchange="this.form.submit()">
       <option th:each="d : ${rp.dates}" th:value="${d}" th:text="${rp.labelOf(d)}" th:selected="${d == rp.date}"></option>
@@ -94,58 +106,54 @@
     <input type="hidden" name="box" th:value="${rp.boxK}">
     <noscript><button class="btn" type="submit">보기</button></noscript>
   </form>
-
-  <!-- 고른 날 정확도: 당일 분석 기준 -->
-  <section class="rp-card">
-    <header class="rp-head">
-      <div><h2>이날 당일 분석은 얼마나 맞았나</h2></div>
-      <b th:text="|${rp.dateLabel} · 당일 분석 ${rp.day.dayN}경주|">11월 21일 (토)</b>
-    </header>
     <p class="rp-note" th:if="${rp.day.dayN == 0}">이날은 당일 배당이 들어온 경주가 없어 당일 분석 정확도를 낼 수 없습니다. 아래 작은 줄의 전날 예상을 참고하세요.</p>
     <div class="rp-kpis">
-      <div class="rp-kpi"><small>1위 적중</small><b th:text="${rp.day.day1Rate}">-</b><span th:text="|${rp.day.day1}/${rp.day.dayN}경주|"></span></div>
-      <div class="rp-kpi"><small>1·2위 동시 적중</small><b th:text="${rp.day.dayPairRate}">-</b><span th:text="|${rp.day.dq}/${rp.day.dqN}경주 · 순서 무관|"></span></div>
-      <div class="rp-kpi"><small>5두 안 1·2착</small><b th:text="${rp.day.dayIn12Rate}">-</b><span th:text="|${rp.day.din12}/${rp.day.din12N}경주|"></span></div>
-      <div class="rp-kpi"><small>5두 안 1·2·3착</small><b th:text="${rp.day.dayIn123Rate}">-</b><span th:text="|${rp.day.din123}/${rp.day.din123N}경주|"></span></div>
+      <div class="rp-kpi"><small>1위 적중</small><b th:text="${rp.day.day1Rate}">-</b><span th:text="|${rp.day.day1}/${rp.day.dayN}경주 · 배당 1위 ${rp.day.dayFav1Rate}|"></span></div>
+      <div class="rp-kpi"><small>1·2위가 1·2착</small><b th:text="${rp.day.dayPairRate}">-</b><span th:text="|${rp.day.dq}/${rp.day.dqN}경주 · 순서 무관|"></span></div>
+      <div class="rp-kpi"><small>상위 5두 안에 1·2착</small><b th:text="${rp.day.dayIn12Rate}">-</b><span th:text="|${rp.day.din12}/${rp.day.din12N}경주|"></span></div>
+      <div class="rp-kpi"><small>상위 5두 안에 1~3착</small><b th:text="${rp.day.dayIn123Rate}">-</b><span th:text="|${rp.day.din123}/${rp.day.din123N}경주|"></span></div>
     </div>
     <div class="rp-sub">
-      <span>같은 경주 인기 1위 우승 <b th:text="${rp.day.dayFav1Rate}"></b> <small th:text="|(${rp.day.dFav1}/${rp.day.dFavN})|"></small></span>
+      <span>같은 경주 배당 1위 우승 <b th:text="${rp.day.dayFav1Rate}"></b> <small th:text="|(${rp.day.dFav1}/${rp.day.dFavN})|"></small></span>
       <span>★ 있던 경주 중 ★ 우승 <b th:text="|${rp.day.starHit}/${rp.day.starRaces}|"></b></span>
       <span>전날 예상 1위 적중 <b th:text="${rp.day.pre1Rate}"></b> <small th:text="|(${rp.day.pre1}/${rp.day.n}경주 전체)|"></small></span>
     </div>
 
     <!-- 당일 상위 k두 박스: 금액 대신 적중·회수율 (하루 손익은 큰 배당 한 번에 크게 흔들려 오해를 부름) -->
     <th:block th:if="${rp.day.anyBox}">
-    <div class="rp-box">
+    <div class="rp-box" id="box">
       <header><b th:text="|이날 당일 상위 ${rp.boxK}두 박스 · 적중과 회수율|">이날 박스</b>
         <nav class="rp-seg" aria-label="박스 두수">
-          <a th:each="k : ${ {3,4,5} }" th:href="@{/stats(date=${rp.date},box=${k})}" th:text="|${k}두|" th:classappend="${k == rp.boxK} ? 'on'" th:attr="aria-current=${k == rp.boxK}">5두</a>
+          <a th:each="k : ${ {3,4,5} }" th:href="|@{/stats(date=${rp.date},box=${k})}#box|" th:text="|${k}두|" th:classappend="${k == rp.boxK} ? 'on'" th:attr="aria-current=${k == rp.boxK}">5두</a>
         </nav>
-        <span>복승·쌍승·복연의 모든 조합을 같은 금액으로 샀다고 치고 확정 배당으로 계산 · 하루 결과는 큰 배당 한 번에 크게 흔들립니다</span></header>
+        <span>복승·쌍승·복연승의 모든 조합을 같은 금액으로 샀다고 치고 확정 배당으로 계산 · 하루 결과는 큰 배당 한 번에 크게 흔들립니다</span></header>
       <div class="rp-kpis four">
         <div class="rp-kpi"><small th:text="|복승 ${rp.day.pairs}조합 · 회수율|">복승 박스</small><b th:text="${rp.day.QRoi}">-</b><span th:text="|${rp.day.boxN}경주 중 ${rp.day.boxHit}경주 적중|"></span></div>
         <div class="rp-kpi"><small th:text="|쌍승 ${rp.day.pairs * 2}조합 · 회수율|">쌍승 박스</small><b th:text="${rp.day.ERoi}">-</b><span th:text="|${rp.day.boxN}경주 중 ${rp.day.boxHit}경주 적중|"></span></div>
-        <div class="rp-kpi"><small th:text="|복연 ${rp.day.pairs}조합 · 회수율|">복연 박스</small><b th:text="${rp.day.BRoi}">-</b><span th:text="|${rp.day.bN}경주 중 ${rp.day.bHit}경주 적중|"></span></div>
-        <div class="rp-kpi tot"><small>합계 회수율</small><b th:text="${rp.day.boxRoi}">-</b><span th:text="|적중률 ${rp.day.boxHitRate} (복승·쌍승)|"></span></div>
+        <div class="rp-kpi"><small th:text="|복연승 ${rp.day.pairs}조합 · 회수율|">복연승 박스</small><b th:text="${rp.day.BRoi}">-</b><span th:text="|${rp.day.bN}경주 중 ${rp.day.bHit}경주 적중|"></span></div>
+        <div class="rp-kpi"><small>합계 회수율</small><b th:text="${rp.day.boxRoi}">-</b><span th:text="|적중률 ${rp.day.boxHitRate} (복승·쌍승)|"></span></div>
       </div>
       <p class="rp-note" th:text="|길게 보면: 과거 2년(3,969경주) 같은 ${rp.boxK}두 박스의 회수율은 ${rp.boxBack}였습니다. 박스는 많이 맞혀도 마사회 몫(승식별 약 20~27%) 때문에 장기적으로 손해입니다.|"></p>
     </div>
     </th:block>
     <p class="rp-note" th:if="${!rp.day.anyBox and rp.day.dayN > 0}">복승·쌍승 확정 배당은 밤 수집(21:40) 뒤에 들어와서, 그 전에는 박스 적중과 회수율을 계산할 수 없습니다.</p>
 
-    <!-- 최근 20경주일 누적 -->
-    <header class="rp-head rp-head2">
-      <div><h3 th:text="|최근 ${rp.rollingDays}경주일 누적|">최근 20경주일 누적</h3></div>
+  </section>
+
+  <!-- 최근 N경주일 누적 -->
+  <section class="rp-card">
+    <header class="rp-head">
+      <div><h2 th:text="|최근 ${rp.rollingDays}경주일 누적|">최근 20경주일 누적</h2></div>
       <span th:text="|${rp.rollingDays}일 · 당일 분석 ${rp.rolling.dayN}경주 기준 · 영천 제외|"></span>
     </header>
     <div class="rp-kpis small">
-      <div class="rp-kpi"><small>1위 적중</small><b th:text="${rp.rolling.day1Rate}">-</b><span th:text="|${rp.rolling.day1}/${rp.rolling.dayN}경주|"></span></div>
-      <div class="rp-kpi"><small>1·2위 동시 적중</small><b th:text="${rp.rolling.dayPairRate}">-</b><span th:text="|${rp.rolling.dq}/${rp.rolling.dqN}경주|"></span></div>
-      <div class="rp-kpi"><small>5두 안 1·2착</small><b th:text="${rp.rolling.dayIn12Rate}">-</b><span th:text="|${rp.rolling.din12}/${rp.rolling.din12N}경주|"></span></div>
-      <div class="rp-kpi"><small>5두 안 1·2·3착</small><b th:text="${rp.rolling.dayIn123Rate}">-</b><span th:text="|${rp.rolling.din123}/${rp.rolling.din123N}경주|"></span></div>
+      <div class="rp-kpi"><small>1위 적중</small><b th:text="${rp.rolling.day1Rate}">-</b><span th:text="|${rp.rolling.day1}/${rp.rolling.dayN}경주 · 배당 1위 ${rp.rolling.dayFav1Rate}|"></span></div>
+      <div class="rp-kpi"><small>1·2위가 1·2착</small><b th:text="${rp.rolling.dayPairRate}">-</b><span th:text="|${rp.rolling.dq}/${rp.rolling.dqN}경주|"></span></div>
+      <div class="rp-kpi"><small>상위 5두 안에 1·2착</small><b th:text="${rp.rolling.dayIn12Rate}">-</b><span th:text="|${rp.rolling.din12}/${rp.rolling.din12N}경주|"></span></div>
+      <div class="rp-kpi"><small>상위 5두 안에 1~3착</small><b th:text="${rp.rolling.dayIn123Rate}">-</b><span th:text="|${rp.rolling.din123}/${rp.rolling.din123N}경주|"></span></div>
     </div>
     <div class="rp-sub">
-      <span>같은 경주 인기 1위 우승 <b th:text="${rp.rolling.dayFav1Rate}"></b> <small th:text="|(${rp.rolling.dFav1}/${rp.rolling.dFavN})|"></small></span>
+      <span>같은 경주 배당 1위 우승 <b th:text="${rp.rolling.dayFav1Rate}"></b> <small th:text="|(${rp.rolling.dFav1}/${rp.rolling.dFavN})|"></small></span>
       <span>당일 5두 중 3착 안 평균 <b th:text="|${rp.rolling.dayTop3In5Avg}두|"></b></span>
       <span>전날 예상 1위 적중 <b th:text="${rp.rolling.pre1Rate}"></b> <small th:text="|(${rp.rolling.pre1}/${rp.rolling.n}경주 전체)|"></small></span>
     </div>
@@ -155,7 +163,9 @@
     </p>
 
 
-    <!-- 추이 -->
+    <!-- 추이: 그래프와 같은 숫자를 글로도 (휴대폰은 점에 마우스를 올릴 수 없음) -->
+    <details class="rp-fold">
+    <summary>경주일별 추이 그래프 · 숫자</summary>
     <div class="rp-charts">
       <figure class="rp-chart" th:each="m : ${ {'win','in5'} }" th:with="c=${rp.chart(m)}">
         <figcaption th:text="${m == 'win'} ? '당일 1위 우승률 추이' : '당일 예상 5두 안 포함률 추이'">추이</figcaption>
@@ -172,9 +182,14 @@
           </g>
         </svg>
         <div class="rp-legend"><span th:each="sr : ${c.series}" th:class="${sr.cls}"><i></i><th:block th:text="${sr.name}"></th:block></span></div>
+        <ul class="rp-tips">
+          <li th:each="sr : ${c.series}"><b th:text="${sr.name}">당일 1위</b>
+            <span th:each="d : ${sr.dots}" th:text="${#strings.substringAfter(d.tip, sr.name + ' ')} + ' · ' + ${#strings.substringBefore(d.tip, ' ')}">54.5% (6/11) · 12.6</span></li>
+        </ul>
       </figure>
     </div>
-    <p class="rp-note">당일 분석은 출발 전 마지막 배당으로 계산하고, 출발 전 입력이 없던 경주는 경주 후 확정 배당으로 계산합니다('확정 배당 기준' 표시). 인기 1위·전날 1위는 같은 경주끼리 비교한 값입니다. 점에 손가락이나 마우스를 올리면 그날의 숫자가 나옵니다.</p>
+    <p class="rp-note">당일 분석은 출발 전 마지막 배당으로 계산하고, 출발 전 입력이 없던 경주는 경주 후 확정 배당으로 계산합니다('확정 배당 기준' 표시). 배당 1위·전날 1위는 같은 경주끼리 비교한 값입니다.</p>
+    </details>
   </section>
 
   <!-- 경주별 -->
@@ -183,32 +198,7 @@
       <div><h2>경주별 예상 · 결과 비교</h2></div>
       <span>당일 분석 5두(없으면 전날 예상)와 실제 1·2·3착</span>
     </header>
-    <div class="rp-races">
-      <a class="rp-race" th:each="r : ${rp.races}" th:href="@{|/r/${r.date}/${r.meet}/${r.rcNo}|(mode='day')}" th:classappend="${!r.official} ? 'ref'">
-        <b class="rp-rc" th:text="|${r.meetName} ${r.rcNo}R|">서울 1R</b>
-        <span class="rp-seq">
-          <small>결과</small>
-          <th:block th:each="n : ${r.result}"><th:block th:insert="~{fragments :: cloth(${n})}"></th:block></th:block>
-          <small class="rp-gap" th:text="${r.day} ? '당일' : '전날'">당일</small>
-          <span th:each="n : ${r.shownTop5}" class="rp-pre" th:classappend="${r.result.contains(n)} ? 'on'"><th:block th:insert="~{fragments :: cloth(${n})}"></th:block></span>
-        </span>
-        <span class="rp-badges">
-          <th:block th:if="${r.day}">
-            <i class="bd win" th:if="${r.day1}">1위 적중</i>
-            <i class="bd" th:if="${r.dayPair == true}">1·2위 적중</i>
-            <i class="bd in" th:if="${r.dayIn123 == true}">5두 안 1·2·3착</i>
-            <i class="bd in" th:if="${r.dayIn12 == true and r.dayIn123 != true}">5두 안 1·2착</i>
-            <i class="bd star" th:if="${r.starHit}">★ 적중</i>
-          </th:block>
-          <i class="bd day" th:if="${r.pre1}">전날 1위 적중</i>
-          <i class="bd ref" th:unless="${r.day}">당일 분석 없음</i>
-          <i class="bd ref" th:if="${r.dayAfter}" title="출발 전 배당 입력이 없어 경주 후 확정 배당으로 계산">확정 배당 기준</i>
-          <i class="bd ref" th:unless="${r.official}">참고</i>
-          <small th:text="|5두 안 3착 ${r.shownTop3In5}두|"></small>
-        </span>
-      </a>
-    </div>
-    <!-- 휴대폰: 경마장별로 묶고 한 경주 한 덩어리 (결과 1·2·3착 + 그 말의 가치마 순위) -->
+    <!-- 경마장별로 묶고 한 경주 한 줄 (결과 1·2·3착 + 그 말의 가치마 순위) -->
     <div class="rp-mlist">
       <p class="rp-mhint">결과 번호 아래 숫자는 <b>가치마가 그 말을 몇 위로 봤는지</b>입니다. 누르면 경주 화면으로 갑니다.</p>
       <th:block th:each="g : ${rp.raceGroups}">
@@ -227,6 +217,8 @@
           <span class="rp-mv">
             <i class="bd" th:if="${!#strings.isEmpty(r.verdict)}" th:classappend="${r.verdictClass}" th:text="${r.verdict}">1위 적중</i>
             <small class="rp-mnone" th:if="${#strings.isEmpty(r.verdict)}" th:text="${r.day} ? '빗나감' : '전날 예상'">빗나감</small>
+            <small class="rp-mnone" th:if="${r.dayAfter}" title="출발 전 배당 입력이 없어 경주 후 확정 배당으로 계산">확정 배당 기준</small>
+            <small class="rp-mnone" th:unless="${r.official}">참고</small>
           </span>
         </a>
       </th:block>
@@ -243,13 +235,14 @@
     <div class="rp-pools" th:with="tot=${s.total}">
       <div class="rp-pool" th:each="p, st : ${tot.pools}">
         <div class="rp-pool-h"><b th:text="${p.name}">단승</b><small th:text="${p.rule}"></small></div>
-        <b class="rp-pool-v" th:classappend="${p.n == 0} ? '' : (${p.up} ? 'pos' : 'neg')" th:text="${p.roi}">-</b>
+        <b class="rp-pool-v" th:text="${p.roi}">-</b>
         <span th:text="|${p.n}경주 · 적중 ${p.hit} (${p.hitRate})|"></span>
         <span class="rp-pool-m"><th:block th:each="t : ${s.meets}" th:unless="${t.total}" th:with="q=${t.pools[st.index]}"><i th:text="|${t.name} ${q.roi}|"></i></th:block></span>
         <span class="rp-pool-b" th:text="|과거 2년 ${p.back}|"></span>
       </div>
     </div>
-    <p class="hint warn" th:if="${s.total != null and !s.total.hasPoolDiv}">아직 복승·쌍승·삼복승·삼쌍승 확정 배당이 들어온 경주가 없습니다. PC에서 <code>automation\kra-daily.bat -From 2026-11-06 -To 2026-11-22 -SkipCollect</code> 를 한 번 실행하면 지난 경주가 채워집니다.</p>
+    <p class="hint" th:if="${s.total != null and !s.total.hasPoolDiv}">아직 복승·쌍승·삼복승·삼쌍승 확정 배당이 들어온 경주가 없습니다.</p>
+    <p class="hint warn" sec:authorize="isAuthenticated()" th:if="${s.total != null and !s.total.hasPoolDiv}">관리자: PC에서 <code>automation\kra-daily.bat -From 2026-11-06 -To 2026-11-22 -SkipCollect</code> 를 한 번 실행하면 지난 경주가 채워집니다.</p>
     <p class="rp-note">각 경주에서 당일 1위·2위·3위를 승식마다 1단위씩 샀다고 치고 확정 배당으로 정산했습니다. 과거 2년(3,969경주)은 '적중률 / 회수율'이며, 모든 승식이 100%에 못 미쳤습니다.</p>
   </section>
 
@@ -263,12 +256,12 @@
       <dl>
         <dt>전날 1위 적중</dt><dd th:text="|${t.pre1Rate} (${t.pre1})|"></dd>
         <dt>당일 1위 적중</dt><dd th:text="|${t.day1Rate} (${t.day1})|"></dd>
-        <dt>인기 1위 우승</dt><dd th:text="${t.favRate}"></dd>
-        <dt>우승마 상위5</dt><dd th:text="${t.preTop5Rate}"></dd>
-        <dt>상위5 중 3착내</dt><dd th:text="|${t.top3In5Avg}두|"></dd>
-        <dt>★ 최종배당</dt><dd><th:block th:text="|${t.finN}건 · ${t.finWin}적중 · |"></th:block><em th:classappend="${t.finUp} ? 'pos' : ''" th:text="${t.finRoi}"></em></dd>
+        <dt>배당 1위 우승</dt><dd th:text="${t.favRate}"></dd>
+        <dt>우승마가 상위 5두 안</dt><dd th:text="${t.preTop5Rate}"></dd>
+        <dt>상위 5두 중 3착 안</dt><dd th:text="|${t.top3In5Avg}두|"></dd>
+        <dt>★ 최종배당</dt><dd><th:block th:text="|${t.finN}건 · ${t.finWin}적중 · |"></th:block><em th:text="${t.finRoi}"></em></dd>
         <dt>모의 장부</dt>
-        <dd th:if="${l != null}"><th:block th:text="|${l.n}건 · ${l.wins}적중 · |"></th:block><em th:classappend="${l.up} ? 'pos' : ''" th:text="${l.roi}"></em></dd>
+        <dd th:if="${l != null}"><th:block th:text="|${l.n}건 · ${l.wins}적중 · |"></th:block><em th:text="${l.roi}"></em></dd>
         <dd th:if="${l == null}">-</dd>
       </dl>
     </article>
@@ -278,7 +271,7 @@
   <h2 class="sec" th:unless="${s.empty}">경주일별</h2>
   <div class="sc-wrap" th:unless="${s.empty}">
     <table class="sc st">
-      <thead><tr><th class="sticky">날짜 · 경마장</th><th>경주</th><th>전날 1위 적중</th><th>당일 1위 적중</th><th>우승마 상위5</th><th>상위5 중 3착내</th><th>인기1위 우승</th><th>★ 최종배당</th><th>적중</th><th>회수율</th></tr></thead>
+      <thead><tr><th class="sticky">날짜 · 경마장</th><th>경주</th><th>전날 1위 적중</th><th>당일 1위 적중</th><th>우승마 상위 5두 안</th><th>상위 5두 중 3착 안</th><th>배당 1위 우승</th><th>★ 최종배당</th><th>적중</th><th>회수율</th></tr></thead>
       <tbody>
         <tr th:each="t : ${s.days}">
           <td class="sticky"><a th:href="@{|/r/${t.date}/${t.meet}/1|}" th:text="|${t.dateLabel} ${t.name}|"></a></td>
@@ -290,7 +283,7 @@
           <td class="num" th:text="${t.favRate}"></td>
           <td class="num" th:text="${t.finN}"></td>
           <td class="num" th:text="${t.finWin}"></td>
-          <td class="num" th:classappend="${t.finUp} ? 'pos' : ''" th:text="${t.finRoi}"></td>
+          <td class="num" th:text="${t.finRoi}"></td>
         </tr>
       </tbody>
     </table>
@@ -299,7 +292,7 @@
   </details>
 
   <details class="rp-more" th:unless="${ledger.empty}">
-    <summary th:text="|모의 장부 기록 보기 (${ledger.bets.size()}건)|">모의 장부 기록 보기</summary>
+    <summary th:text="|모의 장부 기록 보기 (${ledger.bets.size()}건 · 공식 ${#lists.size(ledger.bets.?[official])} · 참고 ${#lists.size(ledger.bets.?[!official])})|">모의 장부 기록 보기</summary>
   <!-- 모의 장부 -->
   <p class="hint" th:if="${ledger.empty}">아직 기록이 없습니다. 출발 전 당일 배당이 반영되면 ★ 가 자동으로 기록됩니다.</p>
   <div class="sc-wrap" th:unless="${ledger.empty}">
@@ -316,7 +309,7 @@
           <td class="num"><span th:text="${b.finalOdds != null} ? ${b.finalOdds} : '-'"></span>
             <small class="drift" th:if="${b.bigDrift}" th:text="${b.finalOdds > b.betOdds} ? '▲ 급변' : '▼ 급변'"></small></td>
           <td class="num"><span class="res" th:classappend="${b.win} ? 'w' : (${b.settled} ? '' : 'wait')" th:text="${b.status}"></span></td>
-          <td class="num" th:classappend="${b.win} ? 'pos' : ''" th:text="${b.win} ? ${b.payout} : (${b.counted} ? '0' : '-')"></td>
+          <td class="num" th:text="${b.win} ? ${b.payout} : (${b.counted} ? '0' : '-')"></td>
           <td class="num" th:text="${b.placedAt != null} ? ${#temporals.format(b.placedAt, 'MM.dd HH:mm')} : '-'"></td>
           <td class="num" sec:authorize="isAuthenticated()" th:text="${b.placedBy != null} ? ${b.placedBy} : '-'"></td>
         </tr>

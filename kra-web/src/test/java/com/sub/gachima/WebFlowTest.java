@@ -158,16 +158,15 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("class=\"rp-mlist\"")))
                 .andExpect(content().string(containsString("몇 위로 봤는지")))
                 .andExpect(content().string(containsString("href=\"/r/20261115/1/7?mode=day\"")))
-                .andExpect(content().string(containsString("5두 안 3착")))
-                .andExpect(content().string(containsString("같은 경주 인기 1위 우승")))
+                .andExpect(content().string(containsString("같은 경주 배당 1위 우승")))
                 .andExpect(content().string(containsString("확정 배당 기준")))
                 .andExpect(content().string(containsString("이날 당일 상위 5두 박스 · 적중과 회수율")))
                 .andExpect(content().string(containsString("길게 보면: 과거 2년(3,969경주) 같은 5두 박스의 회수율은 복승 74%")))
                 .andExpect(content().string(not(containsString("산 돈"))))            // 박스는 금액 대신 적중·회수율만
                 .andExpect(content().string(not(containsString("rp-boxp"))))
                 .andExpect(content().string(containsString("복승 10조합")))
-                .andExpect(content().string(containsString("복연 10조합")))
-                .andExpect(content().string(containsString("href=\"/stats?date=20261115&amp;box=3\"")))
+                .andExpect(content().string(containsString("복연승 10조합")))
+                .andExpect(content().string(containsString("href=\"/stats?date=20261115&amp;box=3#box\"")))
                 .andExpect(content().string(containsString("승식별 회수율 · 당일 1·2·3위 그대로")))
                 .andExpect(content().string(containsString("1위→2위→3위")))
                 .andExpect(content().string(containsString("10.7% / 80%")))        // 삼복승 과거 검증
@@ -177,7 +176,9 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("19세 미만은 마권을 구매할 수 없습니다")))
                 .andExpect(content().string(containsString("다루는 경마장: 서울(과천) · 부산경남 · 제주 경마 · 데이터 출처: 한국마사회 공개 자료")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))
-                .andExpect(content().string(containsString("공식 합계")));
+                .andExpect(content().string(containsString("공식 합계")))
+                .andExpect(content().string(containsString("<h1>성적 · 검증 리포트</h1>")))   // 맨 위 한 줄 요약
+                .andExpect(content().string(not(containsString("kra-daily.bat"))));        // 운영자 명령은 방문자에게 안 보임
         mvc.perform(get("/stats").param("date", "20261115").param("box", "3")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("이날 당일 상위 3두 박스 · 적중과 회수율")))
                 .andExpect(content().string(containsString("쌍승 6조합")))

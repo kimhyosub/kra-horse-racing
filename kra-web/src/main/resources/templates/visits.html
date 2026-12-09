@@ -38,19 +38,19 @@
 
   <h2 class="sec" th:text="|유입 경로 · 최근 ${r.topDays}일|"></h2>
   <p class="hint">바깥에서 들어온 첫 화면 기준입니다. "직접 방문"에는 주소 입력·즐겨찾기와, 인스타·텔레그램 앱 안 브라우저처럼 출처를 안 남기는 경우가 섞여 있습니다.</p>
-  <div class="vs-bars">
+  <div class="vt-bars">
     <div th:each="t : ${r.refs}"><span th:text="${t.k}"></span><i th:style="|width:${t.pct}%|"></i><b th:text="|${t.cnt} (${t.pct}%)|"></b></div>
     <p class="hint" th:if="${r.refs.isEmpty()}">아직 기록이 없습니다.</p>
   </div>
 
   <h2 class="sec" th:text="|많이 본 화면 · 최근 ${r.topDays}일|"></h2>
-  <div class="vs-bars">
+  <div class="vt-bars">
     <div th:each="t : ${r.pages}"><span th:text="${t.k}"></span><i th:style="|width:${t.pct}%|"></i><b th:text="|${t.cnt} (${t.pct}%)|"></b></div>
     <p class="hint" th:if="${r.pages.isEmpty()}">아직 기록이 없습니다.</p>
   </div>
 
   <h2 class="sec" th:text="|많이 본 경주 · 최근 ${r.topDays}일|"></h2>
-  <div class="vs-bars">
+  <div class="vt-bars">
     <div th:each="t : ${r.races}"><a th:href="@{${t.link}}" th:text="${t.k}"></a><i th:style="|width:${t.pct}%|"></i><b th:text="${t.cnt}"></b></div>
     <p class="hint" th:if="${r.races.isEmpty()}">아직 기록이 없습니다.</p>
   </div>
