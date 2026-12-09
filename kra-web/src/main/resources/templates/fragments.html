@@ -84,7 +84,7 @@
     <caption class="sr-only" th:text="|${m.title} 요인별 가중치 (큰 순서)|"></caption>
     <thead><tr><th scope="col">요인</th><th scope="col">무엇이 유리한가</th><th scope="col" class="num">가중치</th><th scope="col" class="bcol">크기</th></tr></thead>
     <tbody>
-      <tr th:each="r : ${m.top}" th:replace="~{fragments :: mwrow(${r})}"></tr>
+      <th:block th:each="r : ${m.top}"><tr th:replace="~{fragments :: mwrow(${r})}"></tr></th:block>
     </tbody>
   </table>
   <details class="mw-rest" th:if="${!#lists.isEmpty(m.rest)}">
@@ -92,7 +92,7 @@
     <table class="mw-t">
       <caption class="sr-only" th:text="|${m.title} 나머지 요인|"></caption>
       <tbody>
-        <tr th:each="r : ${m.rest}" th:replace="~{fragments :: mwrow(${r})}"></tr>
+        <th:block th:each="r : ${m.rest}"><tr th:replace="~{fragments :: mwrow(${r})}"></tr></th:block>
       </tbody>
     </table>
   </details>
