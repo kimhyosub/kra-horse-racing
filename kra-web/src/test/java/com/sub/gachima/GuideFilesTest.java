@@ -22,8 +22,8 @@ class GuideFilesTest {
 
     static final Path DIR = Paths.get("src/main/resources/guides");
     static final Path HASHES = Paths.get("src/test/resources/guide-hashes.txt");
-    static final Pattern VER = Pattern.compile("(?m)^version:\s*(\d+)\s*$");
-    static final Pattern WON = Pattern.compile("\d[\d,]*\s*원");
+    static final Pattern VER = Pattern.compile("(?m)^version:[ \\t]*([0-9]+)[ \\t\\r]*$");
+    static final Pattern WON = Pattern.compile("[0-9][0-9,]*[ \\t]*원");
 
     static String norm(String s) {
         return Arrays.stream(s.replace("\r\n", "\n").split("\n", -1))
@@ -41,7 +41,7 @@ class GuideFilesTest {
     void editedGuideMustBumpVersion() throws Exception {
         Map<String, String> known = new HashMap<>();
         for (String l : Files.readAllLines(HASHES, StandardCharsets.UTF_8)) {
-            String[] p = l.trim().split("\s+");
+            String[] p = l.trim().split("[ \\t]+");
             if (p.length == 3 && !l.startsWith("#")) known.put(p[0] + " " + p[1], p[2]);
         }
         List<String> bad = new ArrayList<>();
