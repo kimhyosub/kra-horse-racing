@@ -3,6 +3,7 @@
   python3 marketing/cards.py marketing/week-1129.json  → marketing/out/week-1129/01.png ...
 
 데이터 JSON 하나로 표지·1위 말·★·이주의 경주·눈에 띈 것·마무리 6장을 만든다.
+★ 장은 적중 건수와 회수율만 쓴다 (원 단위 손익·초록/빨강 없음). star.days[].pnl 은 회수율 계산에만 쓴다.
 """
 import json, os, sys, html
 from playwright.sync_api import sync_playwright
@@ -45,11 +46,14 @@ h2{font-size:64px;line-height:1.18;font-weight:850;letter-spacing:-1.6px;margin-
 .blab{font-size:26px;color:var(--muted);font-weight:700;text-align:center;line-height:1.3}
 .legend{display:flex;gap:28px;font-size:24px;color:var(--muted);margin-top:22px;font-weight:600}
 .legend i{display:inline-block;width:20px;height:20px;border-radius:6px;margin-right:8px;vertical-align:-3px}
-.pnl{display:flex;gap:24px;margin-top:10px}
-.pnl div{flex:1;background:var(--paper);border-radius:24px;padding:28px 26px;text-align:center}
-.pnl b{display:block;font-size:46px;font-weight:850;letter-spacing:-1px}
-.pnl small{font-size:24px;color:var(--muted);font-weight:600}
-.pos{color:var(--win)}.neg{color:var(--lose)}
+.hits{display:grid;gap:18px;margin-top:10px}
+.hits div{background:var(--paper);border-radius:24px;padding:26px 30px;display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:18px}
+.hits small{font-size:28px;color:var(--muted);font-weight:700}
+.hits .dots{display:flex;flex-wrap:wrap;gap:10px}
+.hits .dots i{width:34px;height:34px;border-radius:50%;border:4px solid #c9cfdb;display:block}
+.hits .dots i.hit{background:var(--value);border-color:var(--value)}
+.hits b{font-size:44px;font-weight:850;text-align:right}
+.hits b em{font-style:normal;font-size:26px;color:var(--muted);font-weight:700}
 .path{display:flex;align-items:center;gap:18px;margin-top:36px}
 .step{flex:1;background:var(--paper);border-radius:24px;padding:28px 10px;text-align:center}
 .step small{display:block;font-size:24px;color:var(--muted);font-weight:700}
@@ -81,31 +85,34 @@ slides.append(f'''<div class="card dark">{brand()}{page(1)}
 <div class="sub">{e(D["subtitle"])}</div>
 <div class="foot">{FOOT}</div></div>''')
 # 2 1위 말
-mx = max(max(d["act"], d["exp"], d["fav"]) for d in D["days"])
+hasfav = all("fav" in d for d in D["days"])
+mx = max(max(d["act"], d["exp"], d.get("fav", 0)) for d in D["days"])
 cols = ''
 for d in D["days"]:
     h = lambda v: max(8, int(250 * v / mx))
     cols += f'''<div class="bcol"><div class="bpair">
 <div class="b" style="height:{h(d["act"])}px;background:var(--model)"><span>{d["act"]}</span></div>
 <div class="b" style="height:{h(d["exp"])}px;background:#b9c8f2"><span>{d["exp"]:g}</span></div>
-<div class="b" style="height:{h(d["fav"])}px;background:#a3abbd"><span>{d["fav"]}</span></div></div>
+{f'<div class="b" style="height:{h(d["fav"])}px;background:#a3abbd"><span>{d["fav"]}</span></div>' if hasfav else ''}</div>
 <div class="blab">{e(d["label"]).replace(chr(10), "<br>")}</div></div>'''
 w = D["week"]
 slides.append(f'''<div class="card">{brand()}{page(2)}
-<div class="kicker">가치마 1위 말</div>
+<div class="kicker">당일 1위 말</div>
 <div class="big" style="margin-top:22px">{w["act"]}승<small>/ 예상 {w["exp"]:g}승</small></div>
 <div class="sub">{e(w["comment"])}</div>
 <div class="panel"><div class="bars">{cols}</div>
-<div class="legend"><span><i style="background:var(--model)"></i>가치마 1위 우승</span><span><i style="background:#b9c8f2"></i>모델 예상</span><span><i style="background:#a3abbd"></i>인기 1위 우승</span></div></div>
+<div class="legend"><span><i style="background:var(--model)"></i>당일 1위 우승</span><span><i style="background:#b9c8f2"></i>모델 예상</span>{'<span><i style="background:#a3abbd"></i>배당 1위 우승</span>' if hasfav else ''}</div></div>
 <div class="foot">모델이 매긴 1위 확률을 더한 값이 '예상 우승 수'입니다. 실제가 이 근처면 확률대로 맞은 것.</div></div>''')
 # 3 ★
 s = D["star"]
-cells = ''.join(f'<div><small>{e(d["label"])}</small><b class="{"pos" if d["pnl"] >= 0 else "neg"}">{d["pnl"]:+,}</b><small>★ {d["n"]}건 · 적중 {d["hit"]}</small></div>' for d in s["days"])
+roi = round(100 * (s["pnl"] + 1000 * s["n"]) / (1000 * s["n"])) if s["n"] else 0
+dots = lambda d: ''.join('<i class="hit"></i>' if k < d["hit"] else '<i></i>' for k in range(d["n"]))
+cells = ''.join(f'<div><small>{e(d["label"])}</small><span class="dots">{dots(d)}</span><b>{d["hit"]}<em>/{d["n"]}건</em></b></div>' for d in s["days"])
 slides.append(f'''<div class="card">{brand()}{page(3)}
-<div class="kicker">★ 가치마 · 공식 모의 장부</div>
+<div class="kicker">★ 가치마 · {e(s.get("basis", "공식 모의 장부"))}</div>
 <div class="big" style="margin-top:22px">{s["hit"]}<small>/ {s["n"]}건 적중</small></div>
-<h2 class="{"pos" if s["pnl"] >= 0 else "neg"}">{s["pnl"]:+,}원 <span style="font-size:36px;color:var(--muted);font-weight:700">(1,000원씩)</span></h2>
-<div class="pnl" style="margin-top:40px">{cells}</div>
+<div class="sub" style="font-size:32px;margin-top:6px">이번 주 회수율 {roi}% · 표본 {s["n"]}건이라 한 주 숫자는 크게 흔들립니다</div>
+<div class="hits" style="margin-top:36px">{cells}</div>
 <div class="sub" style="font-size:30px">{e(s["note"])}</div>
 <div class="foot">★ = 모델 확률 × 배당이 1.1 이상이고 배당 20배 이하인 말. 출발 전 마지막 배당으로 기록하고 확정 배당으로 정산합니다.</div></div>''')
 # 4 이주의 경주
