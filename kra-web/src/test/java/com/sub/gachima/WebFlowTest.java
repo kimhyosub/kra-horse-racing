@@ -167,7 +167,7 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("승식별 회수율")))
                 .andExpect(content().string(containsString("이날 당일 분석은 얼마나 맞았나")))
                 .andExpect(content().string(containsString("11월 15일 (일)")))
-                .andExpect(content().string(containsString("최근 1경주일 누적")))
+                .andExpect(content().string(containsString("11월 15일 (일)까지 최근 1경주일")))
                 .andExpect(content().string(containsString("<polyline")))
                 .andExpect(content().string(containsString("경주별 예상 · 결과 비교")))
                 .andExpect(content().string(containsString("class=\"rp-mlist\"")))
