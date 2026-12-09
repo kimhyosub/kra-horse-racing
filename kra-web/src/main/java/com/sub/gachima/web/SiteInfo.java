@@ -41,7 +41,7 @@ public class SiteInfo {
                     @Value("${gachima.ads.daum-verify:}") String daum,
                     @Value("${gachima.analytics.ga4:}") String ga4,
                     @Value("${gachima.analytics.naver-wa:}") String naverWa) {
-        this.site = new Site(trim(url).replaceAll("/+$", ""), trim(ads), trim(gsc), trim(contact));
+        this.site = new Site(trim(url).replaceAll("/+$", ""), trim(ads), trim(gsc), trim(contact).isEmpty() ? "contact@gachima.co.kr" : trim(contact));   // 서버 설정이 비어 있어도 공개 문의 주소는 보이게
         site.naverVerify = trim(naver);
         site.daumVerify = trim(daum);
         site.ga4 = trim(ga4);

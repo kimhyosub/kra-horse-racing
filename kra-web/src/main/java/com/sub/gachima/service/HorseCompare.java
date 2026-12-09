@@ -187,11 +187,17 @@ public final class HorseCompare {
                     c.sub = intOf(l.get("dist")) + "m · " + md(str(l.get("d")));
                     return c;
                 }),
-                def("오늘 거리 환산", "직전이 다른 거리·경마장이었던 말만", Best.NONE, h -> {
+                def("오늘 거리 환산", "직전 기록을 오늘 거리로 · 같은 거리였으면 그 기록 그대로", Best.NONE, h -> {
                     Map<String, Object> cv = obj(h.cmp.get("conv"));
                     Double tm = dblOf(cv.get("t"));
                     Cell c = new Cell();
-                    if (tm != null) {
+                    Map<String, Object> l = obj(h.cmp.get("last"));
+                    Double lt = dblOf(l.get("t"));
+                    if (tm == null && lt != null && Boolean.TRUE.equals(l.get("same"))) {
+                        // 직전이 오늘과 같은 경마장·같은 거리: 환산할 것 없이 그 초 그대로 (다른 말과 한 칸에서 비교)
+                        c.v = lt; c.text = time(lt);
+                        c.sub = "직전 " + v.dist + "m 기록 그대로 · " + md(str(l.get("d")));
+                    } else if (tm != null) {
                         c.v = tm; c.text = time(tm);
                         String fm = str(cv.get("fromMeet"));
                         Integer mix = intOf(cv.get("mix"));
@@ -199,7 +205,7 @@ public final class HorseCompare {
                                 + (mix != null && mix > 0 ? " · 같은 거리 " + mix + "전 섞음" : "");
                     }
                     return c;
-                }).est(),
+                }).est().asc(),
                 def("막판 200m", "최근 4경주 평균 · 작을수록 빠름", Best.LOW, h -> num(dblOf(h.cmp.get("g1f")), "%.2f", "초", false)).core(),
                 def("초반 순위", "최근 4경주 평균 · 출발 직후", Best.NONE, h -> num(dblOf(h.cmp.get("s1")), "%.1f", "위", false)).asc(),
                 def("선두 확률", "초반 200m 1위로 나설 확률", Best.NONE, h -> {
