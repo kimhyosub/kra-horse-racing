@@ -54,7 +54,7 @@ public class RaceController {
     @GetMapping("/")
     public String home(Model model) {
         com.sub.gachima.service.HomeService.Home h = homeService.home();
-        if (h.isEmpty()) return "redirect:/about";
+        if (h.isEmpty()) return "redirect:/about?from=home";
         model.addAttribute("h", h);
         return "home";
     }
@@ -83,10 +83,18 @@ public class RaceController {
     /** 가중치: 전날 모델·당일 모델(경마장별) 요인 가중치 */
     @GetMapping("/model")
     public String model(@RequestParam(required = false) String date, @RequestParam(required = false) Integer meet, Model model) {
-        com.sub.gachima.domain.MeetDay md = modelInfo.find(date, meet)
+        java.util.Optional<com.sub.gachima.domain.MeetDay> found = modelInfo.find(date, meet);
+        if (!found.isPresent() && date != null) {
+            // 그날 다른 경마장이 있으면 그곳으로, 없는 날이면 가장 최근 가중치로 (영어 오류 화면 대신)
+            java.util.List<com.sub.gachima.domain.MeetDay> on = modelInfo.meetsOn(date);
+            return on.isEmpty() ? "redirect:/model" : "redirect:/model?date=" + date + "&meet=" + on.get(0).getMeet();
+        }
+        com.sub.gachima.domain.MeetDay md = found
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "경주일이 없습니다"));
         model.addAttribute("md", md);
         model.addAttribute("meets", modelInfo.meetsOn(md.getRaceDate()));
+        model.addAttribute("dates", modelInfo.dates());
+        model.addAttribute("dateLabel", com.sub.gachima.service.StatsService.Report.label(md.getRaceDate()));
         model.addAttribute("pre", modelInfo.pre(md));
         model.addAttribute("day", modelInfo.day(md));
         return "model";

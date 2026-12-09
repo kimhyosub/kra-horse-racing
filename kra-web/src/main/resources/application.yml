@@ -67,7 +67,7 @@ gachima:
     # 네이버 애널리틱스 사이트 키 (wcs_add["wa"] 값). 넣으면 공개 화면에 wcslog 스크립트
     naver-wa: ${GACHIMA_NAVER_WA:}
     # 이용안내에 보일 연락처 (이메일 등)
-    contact: ${GACHIMA_CONTACT:}
+    contact: ${GACHIMA_CONTACT:contact@gachima.co.kr}
   ui:
     # 당일 분석 화면에서 배당·마체중 입력칸과 스크린샷 올리기를 보일지 (기본: 숨김, 텔레그램으로 입력)
     web-input: ${GACHIMA_WEB_INPUT:false}

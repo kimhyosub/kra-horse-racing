@@ -25,54 +25,90 @@
   <header th:replace="~{fragments :: topbar('소개 · 이용안내')}"></header>
   <main>
 
-  <section class="ab">
-    <h1>가치마는 이런 서비스입니다</h1>
-    <p><b>가치마(價値馬)</b>는 한국마사회 공공데이터로 경주마의 최근 성적·거리 적성·기수·조교사 같은 요인을 계산해
-      <b>전날 예상 순위</b>를 내고, 경주 당일 배당·마체중·주로 상태가 들어오면 <b>당일 분석</b>으로 다시 계산하는 무료 베타 서비스입니다.</p>
-    <p>다루는 경마장은 <b>서울경마공원</b>(과천 렛츠런파크 서울), <b>부산경남경마공원</b>(렛츠런파크 부산경남), <b>제주경마공원</b>(렛츠런파크 제주)입니다. 영천경마공원은 참고용으로만 보여 줍니다. 경주가 끝나면 공식 구간 기록으로 경주마다 복기도 자동으로 씁니다.</p>
-    <ul>
-      <li><b>★ 가치마</b>: 모델이 본 우승 확률 × 배당(기대값)이 1.1 이상이고 배당 20배 이하인 말. 배당에 비해 저평가된 말이라는 뜻이지, 우승할 가능성이 가장 높은 말이라는 뜻은 아닙니다.</li>
-      <li><b>모의 장부</b>: 출발 전 마지막 배당 기준 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공개 기록입니다. 좋은 결과만 골라 보여주지 않고 전부 남깁니다.</li>
-      <li><b>성적</b>: 전날·당일 1위 적중률과 인기 1위 우승률 비교, 승식별 회수율, 과거 2년 검증을 그대로 공개합니다.</li>
+  <!--/* 경주가 없는 날 "/" 에서 넘어오면 왜 여기인지 알려 준다 */-->
+  <p class="ab-note" th:if="${param.from != null and param.from[0] == 'home'}">지금은 보여 줄 경주가 없어 소개 화면으로 왔습니다. 경주는 보통 <b>금·토·일</b>에 열리고, 전날 밤에 예상이 올라옵니다.</p>
+
+  <section class="ab ab-lead">
+    <h1>전날 예상하고, 당일 배당으로 다시 읽는 경마 분석</h1>
+    <ul class="ab-facts" aria-label="가치마 요약">
+      <li>무료</li><li>한국마사회와 무관</li><li>마권 판매·대행·알선 없음</li><li>공공데이터 API</li>
     </ul>
+    <p><b>가치마(價値馬)</b>는 한국마사회 공공데이터로 경주마의 최근 성적·거리 적성·기수·조교사 같은 요인을 계산해 <b>전날 예상 순위</b>를 냅니다.
+      경주 당일 배당·마체중·주로 상태가 들어오면 <b>당일 분석</b>으로 다시 계산합니다.</p>
+    <p>서울(과천)·부산경남·제주 경마를 다루고, 영천은 참고용으로만 보여 줍니다. 경주가 끝나면 공식 구간 기록으로 경주마다 복기를 자동으로 씁니다.</p>
+    <div class="post-cta ab-cta">
+      <a class="btn" th:href="@{/}">오늘 · 다음 경주 보기</a>
+      <a class="btn ghost" th:href="@{/stats}">성적 보기</a>
+      <a class="btn ghost" th:href="@{/guide/how-to-read}">화면 읽는 법</a>
+    </div>
+    <p class="ab-tg"><a href="https://t.me/gachima_kr" target="_blank" rel="noopener">텔레그램 채널에서 경주일 소식 받기 ›</a></p>
   </section>
 
-  <section class="ab warn">
+  <nav class="ab-toc" aria-label="이 페이지 목차">
+    <a href="#words">용어</a><a href="#responsible">꼭 알아 두세요</a><a href="#data">데이터와 한계</a><a href="#privacy">개인정보</a><a href="#contact">문의</a>
+  </nav>
+
+  <section class="ab" id="words">
+    <h2>화면에 나오는 말</h2>
+    <dl class="ab-dl">
+      <dt>★ 가치마</dt>
+      <dd>모델이 본 우승 확률 × 배당(기대값)이 1.1 이상이고 배당 20배 이하인 말입니다. 배당에 비해 저평가됐다는 뜻이지, 우승할 가능성이 가장 높은 말이라는 뜻은 아닙니다.
+        <span class="ab-ex">예) 우승 확률 15% × 배당 8배 = 기대값 1.2 → ★</span>
+        <a th:href="@{/guide/expected-value}">기대값 자세히 ›</a></dd>
+      <dt>모의 장부</dt>
+      <dd>출발 전 마지막 배당 기준 ★ 를 한 경주에 같은 금액(1단위)씩 단승으로 샀다고 치고, 확정 배당으로 정산한 공개 기록입니다. 좋은 결과만 골라 보여 주지 않고 전부 남깁니다.
+        <a th:href="@{/guide/paper-ledger}">모의 장부 자세히 ›</a></dd>
+      <dt>성적</dt>
+      <dd>전날·당일 1위가 얼마나 이겼는지와 배당 1위 우승률 비교, 승식별 회수율(건 돈 대비 돌려받은 비율), 과거 2년 검증을 그대로 공개합니다.
+        <a th:href="@{/stats}">성적 보기 ›</a></dd>
+    </dl>
+  </section>
+
+  <section class="ab ab-warn" id="responsible">
     <h2>꼭 알아 두세요</h2>
     <ul>
       <li>가치마는 <b>참고용 분석</b>입니다. 적중이나 수익을 보장하지 않습니다. 과거 2년 검증에서도 1·2·3위를 그대로 사면 모든 승식이 손해(회수율 68~83%)였습니다.</li>
       <li>마권 구매의 판단과 결과에 대한 책임은 이용자 본인에게 있습니다. 감당할 수 있는 금액을 넘지 마세요.</li>
-      <li>마권 구매는 법정 연령 이상만 가능합니다. 미성년자는 이용하지 마세요.</li>
-      <li>가치마는 한국마사회와 관련 없는 개인 프로젝트입니다. 마권 구매 대행, 돈을 건 내기, 경주 영상 중계를 하지 않습니다.</li>
-      <li>도박 문제로 힘들다면 <b>한국도박문제예방치유원 ☎ <a href="tel:1336">1336</a></b> (24시간, 무료 상담).</li>
+      <li>경마는 한국마사회만 시행할 수 있고, <b>19세 미만은 마권을 살 수 없습니다.</b></li>
+      <li>가치마는 한국마사회와 관련 없는 개인 프로젝트입니다. 마권을 판매하거나 구매를 대행·알선하지 않고, 돈을 건 내기나 경주 영상 중계도 하지 않습니다.</li>
     </ul>
+    <p class="ab-help">도박 문제로 힘들다면 한국도박문제예방치유원 (24시간 무료 상담)
+      <a class="ab-call" href="tel:1336">☎ 1336 전화하기</a></p>
   </section>
 
-  <section class="ab">
+  <section class="ab" id="data">
     <h2>데이터와 한계</h2>
     <ul>
       <li>경주·성적·확정 배당은 공공데이터포털의 한국마사회 공개 API에서 받습니다. 데이터가 늦거나 틀릴 수 있으며, 공식 결과는 한국마사회 발표를 따르세요.</li>
       <li>당일 분석은 경주 전 배당이 반영된 경주만 계산됩니다. 배당은 마감 직전까지 바뀌므로 화면의 숫자와 실제 확정 배당이 다를 수 있습니다.</li>
+      <li>모델이 무엇을 얼마나 보는지는 <a th:href="@{/model}">모델 가중치</a>에 그대로 공개합니다.</li>
       <li>베타 기간에는 화면과 계산 방식이 예고 없이 바뀔 수 있습니다.</li>
     </ul>
   </section>
 
-  <section class="ab">
+  <section class="ab" id="privacy">
     <h2>개인정보</h2>
-    <p>가치마는 회원 가입이 없고, 방문자의 이름·연락처 같은 개인정보를 받지 않습니다. 운영자 로그인용 쿠키와 서비스 운영에 필요한 접속 기록(서버 로그)이 남습니다.</p>
-    <p>방문 통계는 가치마 서버가 하루 단위 합계(화면별 조회 수, 유입 경로, 모바일/PC 비율)로만 셉니다. IP 주소는 저장하지 않습니다.</p>
-    <p>사이트 앞단을 맡은 <b>Cloudflare</b>의 Web Analytics가 쿠키 없이 화면 조회 수, 들어온 경로, 화면 로딩 속도 같은 합계를 모읍니다.</p>
-    <p th:if="${site.tracking}">방문 분석을 위해 <th:block th:if="${site.ga}"><b>Google 애널리틱스</b></th:block><th:block th:if="${site.ga and site.naverOn}">와 </th:block><th:block th:if="${site.naverOn}"><b>네이버 애널리틱스</b></th:block>를 씁니다. 이 서비스들은 쿠키로 방문 횟수, 본 화면, 들어온 경로 같은 정보를 모으며, 이용자를 직접 알아볼 수 있는 정보는 가치마에 전달되지 않습니다.
-      브라우저 설정에서 쿠키를 차단하거나, <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" rel="noopener" target="_blank">Google 애널리틱스 차단 부가 기능</a>으로 수집을 막을 수 있습니다.</p>
-    <p th:if="${site.ads}">이 사이트는 <b>Google 애드센스</b> 광고를 게재합니다. Google을 비롯한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다.
-      Google의 광고 쿠키 사용 방식은 <a href="https://policies.google.com/technologies/ads?hl=ko" rel="noopener" target="_blank">Google 광고 정책</a>에서 볼 수 있고,
-      맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있습니다.</p>
-    <p th:unless="${site.ads}">앞으로 광고(Google 애드센스)를 붙이면 광고 업체가 쿠키를 쓸 수 있으며, 그때 이 안내를 고칩니다.</p>
+    <p class="ab-sum">회원 가입 없음 · 이름·연락처 같은 개인정보를 받지 않음<th:block th:if="${site.ga}"> · 방문 통계 쿠키(Google 애널리틱스)</th:block></p>
+    <details class="ab-more">
+      <summary>자세히 보기</summary>
+      <p>운영자 로그인용 쿠키와 서비스 운영에 필요한 접속 기록(서버 로그)이 남습니다.</p>
+      <p>방문 통계는 가치마 서버가 하루 단위 합계(화면별 조회 수, 유입 경로, 모바일/PC 비율)로만 셉니다. 이 통계에는 IP 주소는 저장하지 않습니다. 다만 보안·장애 대응을 위한 서버와 Cloudflare 의 기록에는 접속 IP가 남을 수 있습니다.</p>
+      <p>사이트 앞단을 맡은 <b>Cloudflare</b>의 Web Analytics가 쿠키 없이 화면 조회 수, 들어온 경로, 화면 로딩 속도 같은 합계를 모읍니다.</p>
+      <p th:if="${site.tracking}">방문 분석을 위해 <th:block th:if="${site.ga}"><b>Google 애널리틱스</b></th:block><th:block th:if="${site.ga and site.naverOn}">와 </th:block><th:block th:if="${site.naverOn}"><b>네이버 애널리틱스</b></th:block>를 씁니다. <th:block th:text="${site.ga and site.naverOn} ? '이 서비스들은' : '이 서비스는'">이 서비스는</th:block> 쿠키로 방문 횟수, 본 화면, 들어온 경로 같은 정보를 모으며, 이용자를 직접 알아볼 수 있는 정보는 가치마에 전달되지 않습니다.
+        브라우저 설정에서 쿠키를 차단하거나, <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" rel="noopener" target="_blank">Google 애널리틱스 차단 부가 기능</a>으로 수집을 막을 수 있습니다.</p>
+      <p>말 비교 화면에서 고른 칸 설정은 이 기기의 브라우저에만 저장되고 서버로 보내지 않습니다.</p>
+      <p th:if="${site.ads}">이 사이트는 <b>Google 애드센스</b> 광고를 게재합니다. Google을 비롯한 제3자 광고 업체는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다.
+        Google의 광고 쿠키 사용 방식은 <a href="https://policies.google.com/technologies/ads?hl=ko" rel="noopener" target="_blank">Google 광고 정책</a>에서 볼 수 있고,
+        맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있습니다.</p>
+      <p th:unless="${site.ads}">앞으로 광고(Google 애드센스)를 붙이면 광고 업체가 쿠키를 쓸 수 있으며, 그때 이 안내를 고칩니다.</p>
+      <p class="ab-date">최종 수정 2026년 12월 9일</p>
+    </details>
   </section>
 
-  <section class="ab" th:if="${!#strings.isEmpty(site.contact)}">
+  <section class="ab" id="contact">
     <h2>문의</h2>
     <p>오류 제보·제안·문의: <a th:href="|mailto:${site.contact}|" th:text="${site.contact}">메일</a></p>
+    <p>새 소식은 <a href="https://t.me/gachima_kr" target="_blank" rel="noopener">텔레그램 채널</a>, <a href="https://www.instagram.com/gachima_kr/" target="_blank" rel="noopener">인스타그램</a>, <a href="https://blog.naver.com/gachima" target="_blank" rel="noopener">네이버 블로그</a>에 올립니다.</p>
   </section>
 
   </main>

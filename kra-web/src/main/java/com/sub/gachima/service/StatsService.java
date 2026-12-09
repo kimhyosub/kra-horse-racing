@@ -245,6 +245,8 @@ public class StatsService {
         }
         public boolean isIn5(int no) { return preTop5.contains(no); }
         public boolean isStarAny() { return !stars.isEmpty(); }
+        /** ★ 를 기록했는데 못 맞힌 경주 — 맞힌 것만 보이지 않게 */
+        public boolean isStarMiss() { return !stars.isEmpty() && !starHit; }
         /** 그 말이 예상 5두에서 몇 위였나 (밖이면 0) — 휴대폰 경주별 비교 */
         public int rankOf(int no) { return getShownTop5().indexOf(no) + 1; }
         public String rankText(int no) { int r = rankOf(no); return r == 0 ? "5위 밖" : r + "위"; }
@@ -253,8 +255,8 @@ public class StatsService {
             if (starHit) return "★ 적중";
             if (isDay()) {
                 if (Boolean.TRUE.equals(day1)) return "1위 적중";
-                if (Boolean.TRUE.equals(dayIn123)) return "5두 안 1~3착";
-                if (Boolean.TRUE.equals(dayIn12)) return "5두 안 1·2착";
+                if (Boolean.TRUE.equals(dayIn123)) return "1·2·3착 모두 5두 안";
+                if (Boolean.TRUE.equals(dayIn12)) return "1·2착 모두 5두 안";
             } else if (pre1) return "전날 1위 적중";
             return "";
         }
@@ -369,6 +371,8 @@ public class StatsService {
             return boxK == 3 ? "복승 81% · 쌍승 80% · 복연 80%" : boxK == 4 ? "복승 77% · 쌍승 78% · 복연 79%" : "복승 74% · 쌍승 76% · 복연 78%";
         }
         public int rollingDays;
+        /** 누적 기간이 지금까지 전체와 같은가 (경주일이 ROLLING_DAYS 보다 적고 가장 최근 날을 볼 때) — 같은 숫자를 두 번 보여 주지 않게 */
+        public boolean isRollingAll() { return rollingDays >= dates.size(); }
         /** 전체 기간: 가치마 당일 1위 vs 배당 1위, 확률 보정표 */
         public final Versus versus = new Versus();
         public final List<CalibRow> calib = new ArrayList<>();

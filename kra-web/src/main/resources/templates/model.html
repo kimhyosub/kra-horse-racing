@@ -25,22 +25,41 @@
   <header th:replace="~{fragments :: topbar('모델 가중치')}"></header>
   <main>
 
-  <div class="howto">
-    <b>가중치 읽는 법</b>
-    <span>요인 값은 같은 경주 출전마끼리 평균 0, 표준편차 1로 맞춘 뒤 가중치를 곱합니다. 그래서 <b>가중치 숫자 크기끼리 바로 비교</b>할 수 있습니다.</span>
-    <span>+ 이면 값이 클수록, − 이면 값이 작을수록 우승 확률을 올립니다. "무엇이 유리한가" 칸에 말로 풀어 두었습니다. 예/아니오 요인(데뷔전, 기수 교체 등)은 해당할 때 그만큼 더해집니다.</span>
-    <span>막대 = 가중치 크기(부호 무관). 묶음 비율 = 그 묶음 가중치 크기 합이 전체에서 차지하는 비율로, 모델이 어디를 많이 보는지 대략 알 수 있습니다.</span>
-  </div>
+  <header class="mw-top">
+    <h1>모델 가중치</h1>
+    <p>가치마 모델이 어떤 요인을 얼마나 보는지 그대로 공개합니다. 막대가 길수록 많이 보는 요인이고, "무엇이 유리한가" 칸이 어느 쪽이 유리한지 말해 줍니다.</p>
+    <form class="rp-pick" method="get" th:action="@{/model}">
+      <label for="mwdate">경주일</label>
+      <select id="mwdate" name="date" class="daysel" onchange="this.form.submit()">
+        <option th:each="d : ${dates}" th:value="${d}" th:text="|${T(com.sub.gachima.service.StatsService.Report).label(d)} 기준|" th:selected="${d == md.raceDate}"></option>
+      </select>
+      <noscript><button class="btn" type="submit">보기</button></noscript>
+    </form>
+  </header>
 
-  <nav class="sc-tabs" aria-label="경마장">
-    <a th:each="x : ${meets}" th:href="@{/model(date=${x.raceDate},meet=${x.meet})}" th:text="|${x.meetName} 당일 모델|"
-       th:attr="aria-current=${x.meet == md.meet}"></a>
-  </nav>
+  <details class="howto">
+    <summary><b>숫자 자세히 읽는 법</b></summary>
+    <span>요인 값은 같은 경주 출전마끼리 평균 0, 표준편차 1로 맞춘 뒤 가중치를 곱합니다. 그래서 <b>가중치 숫자 크기끼리 바로 비교</b>할 수 있습니다.</span>
+    <span>+ 이면 값이 클수록, − 이면 값이 작을수록 우승 확률을 올립니다. 예/아니오 요인(데뷔전, 기수 교체 등)은 해당할 때 그만큼 더해집니다.</span>
+    <span>막대 = 가중치 크기(부호 무관), 카드마다 그 모델의 가장 큰 값을 꽉 찬 막대로 잡습니다. 묶음 비율 = 그 묶음 가중치 크기 합이 전체에서 차지하는 비율입니다. 요인 수가 많은 묶음은 비율이 커지기 쉽습니다.</span>
+    <span>가장 큰 값의 10%에 못 미치는 요인은 "영향 거의 없음"으로 적습니다.</span>
+  </details>
 
   <div class="mw-grid">
     <section th:replace="~{fragments :: weights(${pre})}"></section>
-    <section th:replace="~{fragments :: weights(${day})}"></section>
+    <div class="mw-day">
+      <nav class="rp-seg mw-meets" aria-label="당일 모델 경마장" th:if="${#lists.size(meets) > 1}">
+        <a th:each="x : ${meets}" th:href="@{/model(date=${x.raceDate},meet=${x.meet})}" th:text="${x.meetName}"
+           th:classappend="${x.meet == md.meet} ? 'on'" th:attr="aria-current=${x.meet == md.meet} ? 'page' : null"></a>
+      </nav>
+      <section th:replace="~{fragments :: weights(${day})}"></section>
+    </div>
   </div>
+
+  <nav class="post-cta mw-next" aria-label="이어서 보기">
+    <a class="btn ghost" th:href="@{|/r/${md.raceDate}/${md.meet}/1/score|}">경주에서 말별 점수표 보기</a>
+    <a class="btn ghost" th:href="@{/guide/how-to-read}">화면 읽는 법 가이드</a>
+  </nav>
   </main>
   <footer th:replace="~{fragments :: foot}"></footer>
   <nav th:replace="~{fragments :: tabbar('model')}"></nav>

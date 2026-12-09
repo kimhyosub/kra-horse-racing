@@ -69,25 +69,44 @@
 <!-- 가중치 표 (model.html) -->
 <section class="mw" th:fragment="weights(m)">
   <h2 th:text="${m.title}"></h2>
+  <p class="mw-key" th:if="${!#lists.isEmpty(m.rows)}">가장 크게 보는 요인: <b th:text="${m.top3}"></b></p>
   <p class="hint" th:if="${!#strings.isEmpty(m.note)}" th:text="${m.note}"></p>
+  <p class="hint" th:if="${!#strings.isEmpty(m.extra)}" th:text="${m.extra}"></p>
   <div class="mw-mkt" th:if="${m.market != null}">
     <b th:text="|배당 반영 ${m.marketText}|"></b>
-    <span>1이면 배당이 보는 확률을 그대로 출발점으로 씁니다. 1보다 작으면 인기마·비인기마 차이를 조금 줄여서 봅니다.</span>
+    <span>1이면 배당이 보는 확률을 그대로 출발점으로 씁니다. 1보다 크면 인기마·비인기마 차이를 조금 더 벌려서, 1보다 작으면 조금 줄여서 봅니다.</span>
   </div>
   <div class="mw-groups" th:if="${!#lists.isEmpty(m.groups)}">
-    <span th:each="g : ${m.groups}" class="mw-chip"><b th:text="${g.name}"></b> <span th:text="${g.pct}"></span></span>
+    <span th:each="g : ${m.groups}" class="mw-chip"><b th:text="${g.name}"></b> <span th:text="|${g.pct} · ${g.count}개|"></span></span>
   </div>
-  <table class="mw-t" th:if="${!#lists.isEmpty(m.rows)}">
-    <thead><tr><th>요인</th><th>무엇이 유리한가</th><th class="num">가중치</th><th class="bcol">크기</th></tr></thead>
+  <th:block th:if="${!#lists.isEmpty(m.rows)}">
+  <table class="mw-t">
+    <caption class="sr-only" th:text="|${m.title} 요인별 가중치 (큰 순서)|"></caption>
+    <thead><tr><th scope="col">요인</th><th scope="col">무엇이 유리한가</th><th scope="col" class="num">가중치</th><th scope="col" class="bcol">크기</th></tr></thead>
     <tbody>
-      <tr th:each="r : ${m.rows}">
-        <td><b th:text="${r.name}"></b><small th:text="${r.group} + (${r.bin} ? ' · 예/아니오' : '')"></small></td>
-        <td class="eff" th:text="${r.effect}"></td>
-        <td class="num" th:text="${r.w}"></td>
-        <td class="bcol"><span class="wbar"><i th:style="|width:${r.bar}%|"></i></span></td>
-      </tr>
+      <tr th:each="r : ${m.top}" th:replace="~{fragments :: mwrow(${r})}"></tr>
     </tbody>
   </table>
+  <details class="mw-rest" th:if="${!#lists.isEmpty(m.rest)}">
+    <summary th:text="|나머지 ${#lists.size(m.rest)}개 요인 보기|">나머지 요인</summary>
+    <table class="mw-t">
+      <caption class="sr-only" th:text="|${m.title} 나머지 요인|"></caption>
+      <tbody>
+        <tr th:each="r : ${m.rest}" th:replace="~{fragments :: mwrow(${r})}"></tr>
+      </tbody>
+    </table>
+  </details>
+  <p class="mw-scale" th:text="|막대 기준: 이 모델에서 가장 큰 값 ${m.maxText}|"></p>
+  </th:block>
+  <p class="mw-raw" th:if="${!#strings.isEmpty(m.raw)}"><small th:text="|모델 기록: ${m.raw}|"></small></p>
+  <th:block th:if="${false}">
+    <tr th:fragment="mwrow(r)" th:classappend="${r.small} ? 'small'">
+      <th scope="row"><b th:text="${r.name}"></b><small th:text="${r.group} + (${r.bin} ? ' · 예/아니오' : '')"></small></th>
+      <td class="eff" th:text="${r.effect}"></td>
+      <td class="num" th:text="${r.w}"></td>
+      <td class="bcol"><span class="wbar" aria-hidden="true"><i th:style="|width:${r.bar}%|"></i></span></td>
+    </tr>
+  </th:block>
 </section>
 <!-- 위: 로고와 지금 화면 이름만 -->
 <header th:fragment="topbar(sub)" class="topbar">
@@ -137,7 +156,7 @@
       도박 문제로 어려움이 있다면 한국도박문제예방치유원 <a href="tel:1336">☎ 1336</a> (24시간 무료)에서 도움을 받을 수 있습니다.</p>
     <p class="foot-src">다루는 경마장: 서울(과천) · 부산경남 · 제주 경마 · 데이터 출처: 한국마사회 공개 자료 (공공데이터포털)
       <th:block th:if="${!#strings.isEmpty(site.contact)}"> · 문의 <a th:href="|mailto:${site.contact}|" th:text="${site.contact}">메일</a></th:block>
-      · <a th:href="@{/about}">이용안내 · 개인정보</a><th:block sec:authorize="!isAuthenticated()"> · <a class="foot-admin" th:href="@{/login}">관리자 로그인</a></th:block></p>
+      · <a th:href="@{/about}+'#privacy'">이용안내 · 개인정보</a><th:block sec:authorize="!isAuthenticated()"> · <a class="foot-admin" th:href="@{/login}">관리자 로그인</a></th:block></p>
     <p class="foot-sns">가치마 소식 <a href="https://www.instagram.com/gachima_kr/" target="_blank" rel="noopener">인스타그램</a>
       · <a href="https://blog.naver.com/gachima" target="_blank" rel="noopener">네이버 블로그</a>
       · <a href="https://t.me/gachima_kr" target="_blank" rel="noopener">텔레그램 채널</a></p>
@@ -145,17 +164,17 @@
 </footer>
 <!-- 아래 탭 바: 경주 · 성적 · 가중치 · 더보기(아이디, 관리, 로그아웃) -->
 <nav th:fragment="tabbar(active)" class="tabbar" aria-label="메뉴">
-  <a th:href="@{/}" th:classappend="${active == 'race'} ? 'on'" th:attr="aria-current=${active == 'race'}">
+  <a th:href="@{/}" th:classappend="${active == 'race'} ? 'on'" th:attr="aria-current=${active == 'race'} ? 'page' : null">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5m0 0h11l-2 4 2 4H4" /></svg><span>경주</span></a>
-  <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'on'" th:attr="aria-current=${active == 'stats'}">
+  <a th:href="@{/stats}" th:classappend="${active == 'stats'} ? 'on'" th:attr="aria-current=${active == 'stats'} ? 'page' : null">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18" /></svg><span>성적</span></a>
-  <a th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'on'" th:attr="aria-current=${active == 'guide'}">
+  <a th:href="@{/guide}" th:classappend="${active == 'guide'} ? 'on'" th:attr="aria-current=${active == 'guide'} ? 'page' : null">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z M12 6v13.5" /></svg><span>가이드</span></a>
   <details class="more" th:classappend="${active == 'admin' or active == 'model' or active == 'about'} ? 'on'">
     <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg><span>더보기</span></summary>
     <div class="sheet">
-      <a th:href="@{/about}">소개 · 이용안내</a>
-      <a th:href="@{/model}" th:classappend="${active == 'model'} ? 'on'">모델 가중치</a>
+      <a th:href="@{/about}" th:classappend="${active == 'about'} ? 'on'" th:attr="aria-current=${active == 'about'} ? 'page' : null">소개 · 이용안내</a>
+      <a th:href="@{/model}" th:classappend="${active == 'model'} ? 'on'" th:attr="aria-current=${active == 'model'} ? 'page' : null">모델 가중치</a>
       <th:block sec:authorize="isAuthenticated()">
         <b sec:authentication="name">아이디</b>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">관리 · 불러오기 · 자동 수집</a>

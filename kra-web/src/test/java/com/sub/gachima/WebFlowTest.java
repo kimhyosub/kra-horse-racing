@@ -138,6 +138,17 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("전날 예상 모델")))
                 .andExpect(content().string(containsString("배당 반영")))
                 .andExpect(content().string(containsString("나이가 어릴수록 유리")));
+        mvc.perform(get("/model").param("date", "20261115").param("meet", "1"))
+                .andExpect(content().string(containsString("<h1>모델 가중치</h1>")))
+                .andExpect(content().string(containsString("11월 15일 (일) 기준")))
+                .andExpect(content().string(containsString("가장 크게 보는 요인")))
+                .andExpect(content().string(containsString("<th scope=\"row\">")))
+                .andExpect(content().string(containsString("/r/20261115/1/1/score")));
+        // 없는 경마장·날짜는 영어 오류 화면 대신 그날 첫 경마장이나 최근 가중치로
+        mvc.perform(get("/model").param("date", "20261115").param("meet", "9"))
+                .andExpect(redirectedUrl("/model?date=20261115&meet=1"));
+        mvc.perform(get("/model").param("date", "20250101").param("meet", "1"))
+                .andExpect(redirectedUrl("/model"));
 
         mvc.perform(get("/r/20261115/4/3")).andExpect(status().isOk());
         mvc.perform(get("/r/20261115/1/99")).andExpect(status().isNotFound());
@@ -175,8 +186,12 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("1위→2위→3위")))
                 .andExpect(content().string(containsString("10.7% / 80%")))        // 삼복승 과거 검증
                 .andExpect(content().string(containsString("1경주 · 적중")))        // 서울 7R 만 승식 배당이 있음
-                .andExpect(content().string(containsString("모델 1위 vs 배당 1위")))
+                .andExpect(content().string(containsString("가치마 당일 1위 vs 배당 1위")))
                 .andExpect(content().string(containsString("가치마 확률은 맞나")))
+                .andExpect(content().string(containsString("돌아온 단위")))
+                .andExpect(content().string(containsString("★ 사후 검증")))
+                .andExpect(content().string(containsString("/300건")))
+                .andExpect(content().string(containsString("경주별 예상 · 결과")))
                 .andExpect(content().string(containsString("19세 미만은 마권을 구매할 수 없습니다")))
                 .andExpect(content().string(containsString("다루는 경마장: 서울(과천) · 부산경남 · 제주 경마 · 데이터 출처: 한국마사회 공개 자료")))
                 .andExpect(content().string(containsString("class=\"tabbar\"")))

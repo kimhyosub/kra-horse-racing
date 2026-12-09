@@ -50,7 +50,14 @@ class PublicBetaTest {
         mvc.perform(get("/admin")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
         mvc.perform(post("/r/20261115/1/7/input").with(csrf()).param("odds_1", "3.0").param("odds_2", "4.0"))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
-        mvc.perform(get("/about")).andExpect(content().string(containsString("참고용 분석")));
+        mvc.perform(get("/about")).andExpect(content().string(containsString("참고용 분석")))
+                .andExpect(content().string(containsString("마권 판매·대행·알선 없음")))       // 첫 화면에 무료·무관·판매 없음
+                .andExpect(content().string(containsString("19세 미만은 마권을 살 수 없습니다")))
+                .andExpect(content().string(containsString("href=\"tel:1336\"")))
+                .andExpect(content().string(containsString("id=\"privacy\"")))
+                .andExpect(content().string(containsString("/guide/expected-value")))
+                .andExpect(content().string(not(containsString("인기 1위"))));
+        mvc.perform(get("/about").param("from", "home")).andExpect(content().string(containsString("지금은 보여 줄 경주가 없어")));
     }
 
     @Test
