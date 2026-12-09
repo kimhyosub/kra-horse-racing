@@ -1,0 +1,35 @@
+== 2026-12-09 21:24:02 자동 배포 a765483: 가이드 점검(critique) 반영: 주간 총평 원 단위 손익 실제로 걷어내기(version 2·그림 다시), 목록 묶음·제목, 404 안내, 앞뒤 글·경주 화면 버튼
+   지금 80486be 말 비교: 화면 이름표 cmp 가 기존 비교 막대 클래스와 겹쳐 본문이 3열로 깨지던 것 바로잡음(cmpx), 휴대폰 말 이름 칸 조금 넓힘
+   + a765483 가이드 점검(critique) 반영: 주간 총평 원 단위 손익 실제로 걷어내기(version 2·그림 다시), 목록 묶음·제목, 404 안내, 앞뒤 글·경주 화면 버튼
+== 2026-12-09 21:24:03 웹 테스트 (별도 폴더)
+[ERROR] COMPILATION ERROR : 
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,63] text blocks are not supported in -source 8
+  (use -source 15 or higher to enable text blocks)
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,67] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,50] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,53] illegal escape character
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.10.1:testCompile (default-testCompile) on project kra-web: Compilation failure: Compilation failure: 
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,63] text blocks are not supported in -source 8
+[ERROR]   (use -source 15 or higher to enable text blocks)
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,67] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,50] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,53] illegal escape character
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+== ❌ 테스트 실패 → 배포하지 않음 (사이트는 80486be 그대로)
+
+== 실패 요약
+[ERROR] COMPILATION ERROR : 
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,63] text blocks are not supported in -source 8
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,67] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,50] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,53] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,63] text blocks are not supported in -source 8
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[25,67] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,50] illegal escape character
+[ERROR] /home/ubuntu/.gachima-autotest/kra-web/src/test/java/com/sub/gachima/GuideFilesTest.java:[26,53] illegal escape character
