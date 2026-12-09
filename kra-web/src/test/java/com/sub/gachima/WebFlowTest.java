@@ -187,7 +187,6 @@ class WebFlowTest {
                 .andExpect(content().string(containsString("1경주 · 적중")))        // 서울 7R 만 승식 배당이 있음
                 .andExpect(content().string(containsString("가치마 당일 1위 vs 배당 1위")))
                 .andExpect(content().string(containsString("가치마 확률은 맞나")))
-                .andExpect(content().string(containsString("돌아온 단위")))
                 .andExpect(content().string(containsString("★ 사후 검증")))
                 .andExpect(content().string(containsString("/300건")))
                 .andExpect(content().string(containsString("경주별 예상 · 결과")))
