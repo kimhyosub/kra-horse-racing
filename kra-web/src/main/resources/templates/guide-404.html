@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <th:block th:replace="~{fragments :: seo('글을 찾을 수 없습니다 · 가치마 가이드', '주소가 바뀌었거나 내려간 글입니다. 가이드 전체에서 찾아보세요.')}"></th:block>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 로고 글꼴: "가치마" 세 글자만 받아 오고, 화면 그리기를 막지 않게 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap&text=%EA%B0%80%EC%B9%98%EB%A7%88" media="print" onload="this.media='all'">
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <!-- 휴대폰 홈 화면에 추가하면 앱처럼 (PWA) -->
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <link rel="apple-touch-icon" th:href="@{/icons/apple-touch-icon.png}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="가치마">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#fbefd2">
+  <link rel="stylesheet" th:href="@{/css/gachima.css}">
+</head>
+<body>
+<div class="wrap">
+  <header th:replace="~{fragments :: topbar('가이드')}"></header>
+  <main>
+  <section class="post">
+    <nav class="crumb" aria-label="위치"><a th:href="@{/guide}">가이드</a></nav>
+    <h1>글을 찾을 수 없습니다</h1>
+    <p class="post-meta">주소가 바뀌었거나, 내려간 글입니다. 아래에서 찾아보세요.</p>
+    <div class="post-cta">
+      <a class="btn ghost" th:href="@{/guide}">가이드 전체</a>
+      <a class="btn ghost" th:href="@{/}">오늘 경주 보기</a>
+    </div>
+  </section>
+  <nav class="post-more" th:unless="${#lists.isEmpty(basic)}">
+    <h2>처음이라면</h2>
+    <a th:each="o : ${basic}" th:href="@{|/guide/${o.slug}|}"><b th:text="${o.title}"></b><small th:if="${o.summary != null}" th:text="${o.summary}"></small></a>
+  </nav>
+  </main>
+  <footer th:replace="~{fragments :: foot}"></footer>
+  <nav th:replace="~{fragments :: tabbar('guide')}"></nav>
+</div>
+</body>
+</html>

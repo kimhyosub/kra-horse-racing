@@ -51,7 +51,8 @@ class GuideTest {
         mvc.perform(get("/guide/gachima-story").with(user("sub").roles("ADMIN"))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("비공개 초안")));
         mvc.perform(get("/guide-img/calibration.png")).andExpect(status().isOk());
-        mvc.perform(get("/guide/none")).andExpect(status().isNotFound());
+        mvc.perform(get("/guide/none")).andExpect(status().isNotFound())
+                .andExpect(content().string(containsString("글을 찾을 수 없습니다")));     // 영어 오류 화면 대신 사이트 안내
         mvc.perform(get("/sitemap.xml")).andExpect(content().string(containsString("/guide/how-to-read</loc>")));
         mvc.perform(get("/admin/posts")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
     }
@@ -61,11 +62,13 @@ class GuideTest {
         String all = mvc.perform(get("/guide")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"gtabs\"")))
                 .andReturn().getResponse().getContentAsString();
-        // 전체: 맨 위에 "처음이라면" 세 편 고정, 그 아래 목록은 최신 글이 위 (주간 총평 → 데이터 분석 → 기초 가이드)
+        // 전체: 제목, "처음이라면" 세 편, 그 아래 묶음: 최신 총평(주간 1편) → 데이터 분석 → 기초 가이드
+        org.junit.jupiter.api.Assertions.assertTrue(all.contains("<h1>가이드</h1>"));
         org.junit.jupiter.api.Assertions.assertTrue(all.contains("처음이라면 이 세 편부터"));
         all = all.substring(all.indexOf("class=\"guide-list\""));
-        int w = all.indexOf("/guide/weekly-2026-11-22"), a = all.indexOf("/guide/favorites-roi"), b = all.indexOf("/guide/how-to-read");
-        org.junit.jupiter.api.Assertions.assertTrue(w > 0 && w < a && a < b, "최신 글이 위");
+        int w = all.indexOf("/guide/weekly-2026-12-06"), a = all.indexOf("/guide/favorites-roi"), b = all.indexOf("/guide/how-to-read");
+        org.junit.jupiter.api.Assertions.assertTrue(w > 0 && w < a && a < b, "총평 → 분석 → 기초");
+        org.junit.jupiter.api.Assertions.assertFalse(all.contains("/guide/weekly-2026-11-22\""), "전체에는 최신 주간 총평 한 편만");
         // 기초 가이드 탭: 읽는 순서(order), 분석 글은 없음
         String basic = mvc.perform(get("/guide").param("cat", "basic")).andReturn().getResponse().getContentAsString();
         org.junit.jupiter.api.Assertions.assertTrue(basic.indexOf("/guide/how-to-read") < basic.indexOf("/guide/expected-value"));
@@ -76,8 +79,15 @@ class GuideTest {
         mvc.perform(get("/guide").param("cat", "nope")).andExpect(status().isOk());              // 모르는 분류 = 전체
         mvc.perform(get("/guide/box-betting"))
                 .andExpect(content().string(containsString("데이터 분석")))
-                .andExpect(content().string(containsString("다른 데이터 분석")))
-                .andExpect(content().string(containsString("2026.11.22")));
+                .andExpect(content().string(containsString("2026.11.22")))
+                .andExpect(content().string(containsString("class=\"post-nav\"")))   // 앞뒤 글
+                .andExpect(content().string(containsString("오늘 경주 보기")));          // 경주 화면으로
+        mvc.perform(get("/guide/how-to-read"))
+                .andExpect(content().string(containsString("다음 편")))                  // 기초 가이드는 읽는 순서대로
+                .andExpect(content().string(containsString("크게 보기")));               // 그림 원본 보기
+        mvc.perform(get("/guide/weekly-2026-12-06"))
+                .andExpect(content().string(containsString("<td class=\"n\">")))     // 숫자 칸 오른쪽 정렬
+                .andExpect(content().string(not(containsString("21,400원"))));
     }
 
     @Test

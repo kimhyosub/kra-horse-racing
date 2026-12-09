@@ -25,30 +25,70 @@
   <header th:replace="~{fragments :: topbar('가이드 · 경마 분석을 처음 보는 분께')}"></header>
   <main>
   <div class="flash" th:if="${msg}" th:text="${msg}"></div>
-  <p class="hint" th:if="${#lists.isEmpty(posts)}">아직 글이 없습니다.</p>
-  <nav class="gtabs" aria-label="분류">
-    <a th:href="@{/guide}" th:classappend="${cat == null} ? 'on'">전체</a>
-    <a th:each="c : ${cats}" th:href="@{/guide(cat=${c.key})}" th:classappend="${cat == c.key} ? 'on'" th:text="${c.value}">분류</a>
+  <header class="gl-head">
+    <h1 th:text="${cat == null} ? '가이드' : ${cats[cat]}">가이드</h1>
+    <p th:if="${cat == null}">가치마를 읽는 법, 데이터로 확인한 경마 상식, 주간·일간 총평을 모았습니다.</p>
+    <p th:if="${cat == 'basic'}">처음이라면 위에서부터 차례로 읽어 보세요.</p>
+  </header>
+  <nav class="gtabs" aria-label="분류" th:with="short=${ {'basic':'기초','analysis':'분석','daily':'일간 총평','weekly':'주간 총평'} }">
+    <a th:href="@{/guide}" th:classappend="${cat == null} ? 'on'" th:attr="aria-current=${cat == null} ? 'page' : null">전체</a>
+    <a th:each="c : ${cats}" th:href="@{/guide(cat=${c.key})}" th:classappend="${cat == c.key} ? 'on'" th:attr="aria-current=${cat == c.key} ? 'page' : null" th:text="${short[c.key]}">분류</a>
   </nav>
-  <p class="hint" th:if="${cat == 'basic'}">처음이라면 위에서부터 차례로 읽어 보세요.</p>
-  <section class="gl-start" th:if="${cat == null}">
-    <b>처음이라면 이 세 편부터</b>
+  <p class="hint" th:if="${#lists.isEmpty(posts)}">아직 글이 없습니다.</p>
+
+  <th:block th:if="${cat == null}">
+  <section class="gl-start">
+    <h2>처음이라면 이 세 편부터</h2>
     <ol>
       <li><a th:href="@{/guide/how-to-read}">가치마 보는 법 <small>전날 예상 · 당일 분석 · ★</small></a></li>
       <li><a th:href="@{/guide/expected-value}">기대값이란 <small>왜 1위보다 ★ 인가</small></a></li>
       <li><a th:href="@{/guide/paper-ledger}">모의 장부와 회수율 읽는 법 <small>왜 300건을 기다리나</small></a></li>
     </ol>
   </section>
-  <section class="guide-list">
-    <a class="guide-card" th:each="p, st : ${posts}" th:href="@{|/guide/${p.slug}|}">
-      <img class="gc-thumb" th:if="${p.cover != null}" th:src="${p.cover}" alt="" loading="lazy" width="112" height="63">
-      <span class="gc-thumb gc-ph" th:unless="${p.cover != null}" th:classappend="|gc-${p.category}|" th:text="${p.categoryLabel}" aria-hidden="true">기초</span>
+  <div class="guide-list">
+    <section class="gl-sec" th:if="${weekly != null or !#lists.isEmpty(daily)}">
+      <div class="gl-sh"><h2>최신 총평</h2><a th:href="@{/guide(cat='weekly')}">주간 전체 ›</a></div>
+      <a class="guide-card" th:if="${weekly != null}" th:href="@{|/guide/${weekly.slug}|}">
+        <img class="gc-thumb gc-wide" th:if="${weekly.cover != null}" th:src="${weekly.cover}" alt="" loading="lazy" width="165" height="63">
+        <div>
+          <span class="gc-meta"><em class="gc-cat" th:text="${weekly.categoryLabel}">주간 총평</em><span th:text="${#temporals.format(weekly.createdAt, 'yyyy.MM.dd')}"></span></span>
+          <b th:text="${weekly.title}">제목</b><p th:text="${weekly.summary}">요약</p>
+        </div>
+      </a>
+      <div class="gl-rows" th:unless="${#lists.isEmpty(daily)}">
+        <a th:each="p : ${daily}" th:href="@{|/guide/${p.slug}|}"><span th:text="${#temporals.format(p.createdAt, 'MM.dd')}"></span><b th:text="${p.title}">제목</b></a>
+        <a class="gl-more" th:href="@{/guide(cat='daily')}">일간 총평 전체 ›</a>
+      </div>
+    </section>
+    <section class="gl-sec" th:unless="${#lists.isEmpty(analysis)}">
+      <div class="gl-sh"><h2>데이터 분석</h2></div>
+      <a class="guide-card" th:each="p : ${analysis}" th:href="@{|/guide/${p.slug}|}" th:insert="~{:: card(${p})}"></a>
+    </section>
+    <section class="gl-sec" th:unless="${#lists.isEmpty(basic)}">
+      <div class="gl-sh"><h2>기초 가이드</h2><span>읽는 순서대로</span></div>
+      <a class="guide-card" th:each="p : ${basic}" th:href="@{|/guide/${p.slug}|}" th:insert="~{:: card(${p})}"></a>
+    </section>
+  </div>
+  </th:block>
+
+  <section class="guide-list" th:if="${cat == 'daily'}">
+    <div class="gl-rows">
+      <a th:each="p : ${posts}" th:href="@{|/guide/${p.slug}|}"><span th:text="${#temporals.format(p.createdAt, 'MM.dd')}"></span><b th:text="${p.title}">제목</b></a>
+    </div>
+  </section>
+  <section class="guide-list" th:if="${cat != null and cat != 'daily'}">
+    <a class="guide-card" th:each="p : ${posts}" th:href="@{|/guide/${p.slug}|}" th:insert="~{:: card(${p})}"></a>
+  </section>
+  <th:block th:if="${false}">
+    <th:block th:fragment="card(p)">
+      <img class="gc-thumb" th:if="${p.cover != null}" th:classappend="${p.category == 'weekly'} ? 'gc-wide'" th:src="${p.cover}" alt="" loading="lazy" width="112" height="63">
+      <span class="gc-thumb gc-ph" th:unless="${p.cover != null}" th:text="${p.categoryLabel}" aria-hidden="true">기초</span>
       <div>
-        <span class="gc-meta"><em th:class="|gc-cat gc-${p.category}|" th:text="${p.categoryLabel}">분류</em><span th:text="${#temporals.format(p.createdAt, 'yyyy.MM.dd')}"></span></span>
+        <span class="gc-meta"><em class="gc-cat" th:text="${p.categoryLabel}">분류</em><span th:text="${#temporals.format(p.createdAt, 'yyyy.MM.dd')}"></span></span>
         <b th:text="${p.title}">제목</b><p th:text="${p.summary}">요약</p>
       </div>
-    </a>
-  </section>
+    </th:block>
+  </th:block>
   <p class="hint" sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/posts}">글 관리</a> · <a th:href="@{/admin/posts/new}">새 글 쓰기</a></p>
   </main>
   <footer th:replace="~{fragments :: foot}"></footer>

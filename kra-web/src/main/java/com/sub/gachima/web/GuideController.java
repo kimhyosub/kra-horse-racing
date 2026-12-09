@@ -35,20 +35,44 @@ public class GuideController {
         model.addAttribute("posts", posts.published(cat));
         model.addAttribute("cat", cat);
         model.addAttribute("cats", Post.CATS);
+        if (cat == null) {   // 전체: 묶음별 (최신 총평 → 데이터 분석 → 기초 가이드). 총평이 쌓여도 기초 글이 묻히지 않게
+            java.util.List<Post> w = posts.published("weekly"), d = posts.published("daily");
+            model.addAttribute("weekly", w.isEmpty() ? null : w.get(0));
+            model.addAttribute("daily", d.size() > 3 ? d.subList(0, 3) : d);
+            model.addAttribute("analysis", posts.published("analysis"));
+            model.addAttribute("basic", posts.published("basic"));
+        }
         return "guide-list";
     }
 
     @GetMapping("/guide/{slug}")
-    public String read(@PathVariable String slug, Model model, Authentication auth) {
-        Post p = posts.bySlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 없습니다"));
+    public String read(@PathVariable String slug, Model model, Authentication auth, javax.servlet.http.HttpServletResponse res) {
+        Post p = posts.bySlug(slug).orElse(null);
         boolean admin = auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        if (!p.isPublished() && !admin) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 없습니다");
+        if (p == null || (!p.isPublished() && !admin)) {   // 옛 주소·오타·비공개 글: 사이트 모양 그대로 안내 (영어 오류 화면 대신)
+            res.setStatus(HttpStatus.NOT_FOUND.value());
+            java.util.List<Post> b = posts.published("basic");
+            model.addAttribute("basic", b.size() > 3 ? b.subList(0, 3) : b);
+            return "guide-404";
+        }
         model.addAttribute("p", p);
         model.addAttribute("html", Markdown.toHtml(p.getBody()));
         model.addAttribute("desc", p.getSummary() != null && !p.getSummary().isEmpty() ? p.getSummary() : Markdown.plain(p.getBody(), 150));
+        // 앞뒤 글: 기초 가이드는 읽는 순서대로 '다음 편', 나머지(총평·분석)는 날짜순 '이전 글 · 다음 글'
+        java.util.List<Post> same = posts.published(p.getCategory());
+        int at = -1;
+        for (int i = 0; i < same.size(); i++) if (same.get(i).getId().equals(p.getId())) at = i;
+        Post older = null, newer = null;
+        if (at >= 0) {
+            if ("basic".equals(p.getCategory())) { newer = at + 1 < same.size() ? same.get(at + 1) : null; older = at > 0 ? same.get(at - 1) : null; }
+            else { older = at + 1 < same.size() ? same.get(at + 1) : null; newer = at > 0 ? same.get(at - 1) : null; }
+        }
+        model.addAttribute("prev", older);
+        model.addAttribute("next", newer);
+        model.addAttribute("isBasic", "basic".equals(p.getCategory()));
         java.util.List<Post> others = new java.util.ArrayList<>();
-        for (Post o : posts.published(p.getCategory())) if (!o.getId().equals(p.getId())) others.add(o);
-        model.addAttribute("others", others.size() > 6 ? others.subList(0, 6) : others);
+        for (Post o : same) if (!o.getId().equals(p.getId()) && o != older && o != newer) others.add(o);
+        model.addAttribute("others", others.size() > 4 ? others.subList(0, 4) : others);
         if (p.getCover() != null) model.addAttribute("ogImage", p.getCover().startsWith("http") ? p.getCover() : site.get().url + p.getCover());
         return "guide";
     }

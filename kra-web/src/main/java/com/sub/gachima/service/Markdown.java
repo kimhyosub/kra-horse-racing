@@ -16,6 +16,8 @@ public final class Markdown {
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
     private static final Pattern IMG_LINE = Pattern.compile("!\\[([^\\]]*)]\\(((?:https?://|/)[^)\\s]*)\\)");
     private static final Pattern IMG = Pattern.compile("!\\[([^\\]]*)]\\(((?:https?://|/)[^)\\s]*)\\)");
+    /** 숫자만 있는 표 칸(15, 598%, 6 · 0, 27 (60%), **16**): 오른쪽 정렬해 자릿수를 맞춘다 */
+    private static final Pattern NUMCELL = Pattern.compile("[0-9.,%·()+~/*\\s\\-−]*[0-9][0-9.,%·()+~/*\\s\\-−]*");
     private static final Pattern LINK = Pattern.compile("\\[([^\\]]+)]\\(((?:https?://|/)[^)\\s]*)\\)");
 
     public static String toHtml(String md) {
@@ -23,7 +25,7 @@ public final class Markdown {
         String[] lines = md.replace("\r\n", "\n").replace('\r', '\n').split("\n", -1);
         StringBuilder out = new StringBuilder();
         List<String> para = new ArrayList<>();
-        int i = 0;
+        int i = 0, figs = 0;
         while (i < lines.length) {
             String l = lines[i], t = l.trim();
             if (t.isEmpty()) { flush(out, para); i++; continue; }
@@ -31,8 +33,14 @@ public final class Markdown {
             if (im.matches()) {
                 flush(out, para);
                 String alt = esc(im.group(1)), src = esc(im.group(2));
-                out.append("<figure><img src=\"").append(src).append("\" alt=\"").append(alt).append("\" loading=\"lazy\">");
-                if (!alt.isEmpty()) out.append("<figcaption>").append(inline(im.group(1))).append("</figcaption>");
+                int[] wh = size(im.group(2));
+                // 첫 그림은 첫 화면에 보이므로 바로 받고, 크기를 적어 그림이 뜰 때 글이 밀리지 않게
+                out.append("<figure><img src=\"").append(src).append("\" alt=\"").append(alt).append('"')
+                   .append(wh == null ? "" : " width=\"" + wh[0] + "\" height=\"" + wh[1] + "\"")
+                   .append(figs++ == 0 ? " fetchpriority=\"high\">" : " loading=\"lazy\">");
+                String big = " <a class=\"fig-big\" href=\"" + src + "\" target=\"_blank\" rel=\"noopener\">크게 보기</a>";
+                if (!alt.isEmpty()) out.append("<figcaption>").append(inline(im.group(1))).append(big).append("</figcaption>");
+                else out.append("<figcaption>").append(big.trim()).append("</figcaption>");
                 out.append("</figure>\n");
                 i++; continue;
             }
@@ -76,7 +84,7 @@ public final class Markdown {
                 i += 2;
                 while (i < lines.length && lines[i].trim().startsWith("|")) {
                     out.append("<tr>");
-                    for (String c : cells(lines[i].trim())) out.append("<td>").append(inline(c)).append("</td>");
+                    for (String c : cells(lines[i].trim())) out.append(NUMCELL.matcher(c.trim()).matches() ? "<td class=\"n\">" : "<td>").append(inline(c)).append("</td>");
                     out.append("</tr>\n");
                     i++;
                 }
@@ -105,6 +113,25 @@ public final class Markdown {
         for (int k = 0; k < para.size(); k++) { if (k > 0) out.append(' '); out.append(inline(para.get(k))); }
         out.append("</p>\n");
         para.clear();
+    }
+
+    private static final java.util.Map<String, int[]> SIZES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 사이트 안 그림(/guide-img/…, static 폴더)의 가로·세로. 못 읽으면 null */
+    static int[] size(String src) {
+        if (src == null || !src.startsWith("/") || src.contains("..")) return null;
+        int[] got = SIZES.computeIfAbsent(src, k -> {
+            try (java.io.InputStream in = Markdown.class.getResourceAsStream("/static" + k)) {
+                if (in == null) return new int[0];
+                try (javax.imageio.stream.ImageInputStream ii = javax.imageio.ImageIO.createImageInputStream(in)) {
+                    java.util.Iterator<javax.imageio.ImageReader> rs = javax.imageio.ImageIO.getImageReaders(ii);
+                    if (!rs.hasNext()) return new int[0];
+                    javax.imageio.ImageReader r = rs.next();
+                    try { r.setInput(ii); return new int[]{r.getWidth(0), r.getHeight(0)}; } finally { r.dispose(); }
+                }
+            } catch (Exception e) { return new int[0]; }
+        });
+        return got.length == 2 ? got : null;
     }
 
     static String esc(String s) {

@@ -1,0 +1,15 @@
+# 가이드 글 파일 지문: slug version sha1(version 줄 뺀 내용). 글을 고치면 version 을 올리고 이 줄도 바꾼다 (GuideFilesTest)
+bet-types 2 3b054bb379b242c7ff1ae4f44e95badf11a77fc2
+body-weight 1 25b9be0064cd9b17e95435da314c602af404290c
+box-betting 1 2a31533b3302080a3fda1c005316da8cced460f2
+expected-value 2 2d5d9b2557cc0a84c3186842d37e013c2ea753fe
+favorites-roi 1 d4482780a7855c013aaf9eaedca25834bf6b7738
+gachima-story 2 495edfbe9b2da2e5974ff36044eba33de1213f98
+how-to-read 2 2f98f1e2d2c2d2408698ccbb3e0f7a9086b7c087
+odds-and-takeout 2 30afbf9d0d19582b06f173ffba5f5d302c55bb4a
+paper-ledger 2 8cb92c6f8d817770fb723411071f43537d7cf677
+probability-bins 1 9566cd4e4cab523b2a08a874fa720dc2fb25b11c
+track-and-weight 2 0b4a0748ba456f2ff5255e335b38629a2286e727
+weekly-2026-11-22 2 a2181da909129c18d4c42adf73185de20cd0e2c9
+weekly-2026-11-29 2 0b528066afeaa3f5187deff5946558aa82a6d9fb
+weekly-2026-12-06 2 14d8283697740009292582125103481041abbf12

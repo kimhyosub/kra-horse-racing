@@ -396,7 +396,7 @@ a.btn{text-decoration:none;display:inline-block}
 .post-body p{margin:0 0 14px}
 .post-body ul,.post-body ol{margin:0 0 14px;padding-left:22px}
 .post-body li{margin:3px 0}
-.post-body blockquote{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);background:var(--value-soft);border-radius:10px}
+.post-body blockquote{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:14.5px}
 .post-body code{font:500 13.5px var(--num);background:var(--bg);padding:1px 5px;border-radius:5px}
 .post-body hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 .post-body a{color:var(--model)}
@@ -404,8 +404,11 @@ a.btn{text-decoration:none;display:inline-block}
 .post-table table{border-collapse:collapse;font-size:14px;min-width:100%}
 .post-table th,.post-table td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;white-space:nowrap}
 .post-table th{font-size:12.5px;color:var(--muted)}
-.post-more{display:grid;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.post-more a{color:var(--ink);font-size:14.5px}
+.post-more{display:grid;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px}
+.post-more h2{margin:0 0 4px;font:800 15px var(--display)}
+.post-more a{display:grid;gap:2px;min-height:44px;align-content:center;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14.5px}
+.post-more a b{font-weight:700}
+.post-more a small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .post-form{display:grid;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
 .post-form label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
 .post-form input:not([type=checkbox]),.post-form textarea{font:15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box}
@@ -413,7 +416,8 @@ a.btn{text-decoration:none;display:inline-block}
 .post-form .pf-row{display:grid;grid-template-columns:1fr 110px;gap:10px}
 .post-form .pf-pre{font:500 12px var(--num);color:var(--muted)}
 .post-form .pf-check{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink)}
-@media (max-width:560px){.post{padding:18px 16px 22px}.post h1{font-size:22px}}
+@media (max-width:560px){.post{padding:18px 16px 22px}.post h1{font-size:23px}.post-body h2{font-size:18px}}
+.post h1{text-wrap:balance}
 .post,.post-body,.post-more,.guide-list{min-width:0}
 .post-table{max-width:100%}
 /* 가이드: 그림 */
@@ -421,6 +425,7 @@ a.btn{text-decoration:none;display:inline-block}
 .post-body figure{margin:6px 0 20px}
 .post-body figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
 .post-body figcaption{margin-top:6px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+.post-body .fig-big{display:inline-flex;align-items:center;min-height:32px;margin-left:6px;color:var(--model);font-weight:600;white-space:nowrap}
 .post-body img.inline{max-width:100%;height:auto;vertical-align:middle;border-radius:6px}
 .post-body{max-width:72ch}
 .guide-card .gc-thumb{flex:0 0 112px;width:112px;height:63px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff}
@@ -529,13 +534,13 @@ a.btn{text-decoration:none;display:inline-block}
 /* 가이드 분류 탭 · 카드 분류 표시 */
 .gtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .gtabs::-webkit-scrollbar{display:none}
-.gtabs a{flex:0 0 auto;font:700 13px var(--body);color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.gtabs a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;font:700 13px var(--body);color:var(--muted);text-decoration:none;padding:0 13px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
 .gtabs a.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .gc-meta{display:flex;align-items:center;gap:8px;margin:0 0 3px;font:500 12px var(--num);color:var(--muted)}
-.gc-cat{font:700 11.5px var(--body);font-style:normal;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.gc-cat.gc-analysis{background:#e6ecfb;background:color-mix(in srgb,var(--model) 14%,transparent);color:var(--model)}
-.gc-cat.gc-weekly{background:var(--value-soft);color:var(--value-ink)}
-.post-cat{display:inline-block;margin:0 0 6px;font:700 12.5px var(--body);color:var(--model);text-decoration:none}
+.gc-cat{font:700 12px var(--body);font-style:normal;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.crumb{display:flex;align-items:center;gap:4px;margin:-6px 0 2px;font:600 13px var(--body);color:var(--muted)}
+.crumb a{display:inline-flex;align-items:center;min-height:36px;color:var(--muted);text-decoration:none}
+.crumb a:last-child{color:var(--ink)}
 .post-more .pm-all{color:var(--muted);font-size:13px;margin-top:4px}
 
 /* 가치마 vs 배당 1위 · 확률 보정표 */
@@ -686,7 +691,8 @@ details.howto[open]{display:grid;gap:4px}
 @media (max-width:720px){
   .post-table table{font-size:13px}
   .post-table th,.post-table td{padding:6px 5px;white-space:normal;word-break:keep-all}
-  .post-table th{font-size:11.5px}
+  .post-table th{font-size:12px}
+  .post-table th:first-child,.post-table td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
 }
 
 /* 3착 안 확률 */
@@ -939,7 +945,7 @@ details.howto[open]{display:grid;gap:4px}
 .guide-card .gc-thumb{aspect-ratio:16/9;height:auto}
 .guide-card .gc-ph{display:grid;place-items:center;box-sizing:border-box;font:700 13px var(--body);color:var(--muted);background:var(--bg)}
 .gl-start{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px}
-.gl-start b{display:block;font-size:15px;margin-bottom:4px}
+.gl-start h2{margin:0 0 2px;font:800 15px var(--display)}
 .gl-start ol{margin:0;padding-left:20px;display:grid;gap:2px}
 .gl-start a{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-height:40px;align-items:center;color:var(--model);font-weight:700;text-decoration:none}
 .gl-start a small{font-weight:400;color:var(--muted);font-size:12.5px}
@@ -1062,3 +1068,35 @@ details.howto[open]{display:grid;gap:4px}
 .cmpx .howto{margin:0}
 .cpx-pre{justify-self:start;max-width:100%;overflow-x:auto}
 .cpx-pre button{min-height:36px;padding:0 13px;white-space:nowrap}
+
+/* 가이드 (2026-12 critique): 목록 제목·묶음, 일간 총평 한 줄 목록, 앞뒤 글, 경주 화면으로 */
+.gl-head{display:grid;gap:4px;padding:2px 2px 0}
+.gl-head h1{margin:0;font:800 24px var(--display);letter-spacing:-.02em}
+.gl-head p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.guide-list{display:grid;gap:10px}
+.gl-sec{display:grid;gap:8px}
+.gl-sec+.gl-sec{margin-top:10px}
+.gl-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}
+.gl-sh h2{margin:0;font:800 17px var(--display);letter-spacing:-.02em}
+.gl-sh a,.gl-sh span{font:600 13px var(--body);color:var(--muted);text-decoration:none}
+.gl-sh a{display:inline-flex;align-items:center;min-height:36px}
+.gl-rows{display:grid;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:2px 16px}
+.gl-rows a{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.gl-rows a:first-child{border-top:0}
+.gl-rows a span{font:600 13px var(--num);color:var(--muted)}
+.gl-rows a b{font-size:14.5px;font-weight:600;line-height:1.4}
+.gl-rows a.gl-more{display:flex;justify-content:flex-end;font:600 13px var(--body);color:var(--muted)}
+.guide-card .gc-thumb.gc-wide{flex-basis:140px;width:140px;aspect-ratio:1650/630}
+@media (max-width:420px){.guide-card .gc-thumb.gc-wide{flex-basis:96px;width:96px}}
+.post-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.post-nav a{display:grid;gap:3px;align-content:center;min-height:64px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.post-nav a:hover{border-color:var(--ink)}
+.post-nav small{font:600 12.5px var(--body);color:var(--muted)}
+.post-nav b{font-size:14.5px;line-height:1.4}
+.post-nav .pn-next{grid-column:2;text-align:right}
+@media (max-width:520px){.post-nav{grid-template-columns:1fr}.post-nav .pn-next{grid-column:1}}
+.post-cta{display:flex;gap:8px;flex-wrap:wrap}
+.post-cta .btn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;text-decoration:none;font-weight:600}
+.post-table td.n{text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .post-body figure img,:root:not([data-theme="light"]) .guide-card .gc-thumb{filter:brightness(.88)}}
+:root[data-theme="dark"] .post-body figure img,:root[data-theme="dark"] .guide-card .gc-thumb{filter:brightness(.88)}
