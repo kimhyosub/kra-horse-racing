@@ -91,14 +91,16 @@ public class ShotApiController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> upload(@RequestHeader(value = "X-Gachima-Token", required = false) String t,
-                                                      @RequestParam("file") MultipartFile file,
+                                                      @RequestParam(value = "file", required = false) MultipartFile file,
                                                       @RequestParam(required = false) String date,
-                                                      @RequestParam int meet, @RequestParam int rc,
+                                                      @RequestParam(required = false) Integer meet, @RequestParam(required = false) Integer rc,
                                                       @RequestParam(defaultValue = "pc") String device) throws Exception {
-        ResponseEntity<Map<String, Object>> bad = check(t);
+        ResponseEntity<Map<String, Object>> bad = check(t);   // 토큰부터: 빈 요청·잘못된 요청도 토큰이 없으면 401
         if (bad != null) return bad;
-        String ct = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        if (file.isEmpty() || !TYPES.contains(ct))
+        if (meet == null || rc == null)
+            return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "meet, rc 가 필요합니다"));
+        String ct = file == null || file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+        if (file == null || file.isEmpty() || !TYPES.contains(ct))
             return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "PNG/JPG/WEBP 스크린샷만 받습니다"));
         String d = date == null || date.isEmpty() ? today() : date;
         if (!d.matches("\\d{8}")) return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "date 는 YYYYMMDD"));

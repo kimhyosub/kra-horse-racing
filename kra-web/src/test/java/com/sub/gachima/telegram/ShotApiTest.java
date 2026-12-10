@@ -26,6 +26,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** 자동 스크린샷 API: 토큰, 찍을 시각(출발 10·3분 전), 배당 화면 저장, 다른 경주 화면이면 저장하지 않고 알림 */
@@ -66,6 +67,8 @@ class ShotApiTest {
         mvc.perform(get("/api/shot/schedule")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/shot/schedule").header(TOKEN, "wrong")).andExpect(status().isUnauthorized());
         mvc.perform(multipart("/api/shot").file(png()).param("meet", "1").param("rc", "7")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/shot")).andExpect(status().isUnauthorized());                       // 빈 요청도 토큰 먼저
+        mvc.perform(post("/api/shot").header(TOKEN, "test-shot-token")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/shot/schedule").header(TOKEN, "test-shot-token"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value("20261115"))
