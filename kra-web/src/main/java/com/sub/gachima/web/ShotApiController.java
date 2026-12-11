@@ -2,6 +2,7 @@ package com.sub.gachima.web;
 
 import com.sub.gachima.service.RaceService;
 import com.sub.gachima.service.RaceService.RaceRef;
+import com.sub.gachima.service.ScreenshotReader;
 import com.sub.gachima.telegram.TelegramBot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * 자동 스크린샷 (PC + 안드로이드 폰, 출발 10분·3분 전) 용 API. 토큰(X-Gachima-Token) 으로만 쓴다.
  *  - GET  /api/shot/schedule?date=YYYYMMDD : 그날 경주와 찍을 시각
- *  - POST /api/shot (file, date, meet, rc)  : 배당 화면 → 읽어서 당일 입력 저장 (텔레그램 사진과 같은 처리)
+ *  - POST /api/shot (file 1~4장, date, meet, rc) : 출전표(맨 위 경주 번호 + 스크롤한 단승 표) → 읽어서 당일 입력 저장
  * 토큰이 설정되지 않았으면(GACHIMA_SHOT_TOKEN 비어 있음) 둘 다 404.
  */
 @RestController
@@ -91,7 +92,7 @@ public class ShotApiController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> upload(@RequestHeader(value = "X-Gachima-Token", required = false) String t,
-                                                      @RequestParam(value = "file", required = false) MultipartFile file,
+                                                      @RequestParam(value = "file", required = false) List<MultipartFile> files,
                                                       @RequestParam(required = false) String date,
                                                       @RequestParam(required = false) Integer meet, @RequestParam(required = false) Integer rc,
                                                       @RequestParam(defaultValue = "pc") String device) throws Exception {
@@ -99,13 +100,19 @@ public class ShotApiController {
         if (bad != null) return bad;
         if (meet == null || rc == null)
             return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "meet, rc 가 필요합니다"));
-        String ct = file == null || file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
-        if (file == null || file.isEmpty() || !TYPES.contains(ct))
-            return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "PNG/JPG/WEBP 스크린샷만 받습니다"));
+        if (files == null || files.isEmpty() || files.size() > 4)
+            return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "스크린샷 1~4장이 필요합니다"));
+        List<ScreenshotReader.Image> imgs = new ArrayList<>();
+        for (MultipartFile f : files) {
+            String ct = f.getContentType() == null ? "" : f.getContentType().toLowerCase(Locale.ROOT);
+            if (f.isEmpty() || !TYPES.contains(ct))
+                return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "PNG/JPG/WEBP 스크린샷만 받습니다"));
+            imgs.add(new ScreenshotReader.Image(f.getBytes(), ct));
+        }
         String d = date == null || date.isEmpty() ? today() : date;
         if (!d.matches("\\d{8}")) return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "date 는 YYYYMMDD"));
         String by = "auto:" + device.replaceAll("[^A-Za-z0-9_-]", "").substring(0, Math.min(16, device.replaceAll("[^A-Za-z0-9_-]", "").length()));
-        TelegramBot.Shot s = bot.autoShot(file.getBytes(), ct, d, meet, rc, by);
+        TelegramBot.Shot s = bot.autoShot(imgs, d, meet, rc, by);
         log.info("자동 캡처 {} {}: {}", s.race, s.ok ? "저장" : "실패", s.message);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("ok", s.ok); out.put("race", s.race); out.put("message", s.message);

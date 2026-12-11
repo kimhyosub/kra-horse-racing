@@ -193,7 +193,7 @@ public class TelegramBot {
      * (화면에서 읽은 경마장·경주가 다르면 저장하지 않음) 텔레그램 허용 대화에 결과를 알린다.
      * 실패하면 "수동으로 올려 주세요" 알림을 보낸다.
      */
-    public Shot autoShot(byte[] img, String mime, String date, int meet, int rc, String by) {
+    public Shot autoShot(List<ScreenshotReader.Image> imgs, String date, int meet, int rc, String by) {
         String label = date.substring(4, 6) + "/" + date.substring(6) + " " + meetName(meet) + " " + rc + "R";
         try {
             if (!reader.isEnabled()) return fail(label, "스크린샷 읽기가 꺼져 있습니다 (ANTHROPIC_API_KEY 필요)");
@@ -201,13 +201,20 @@ public class TelegramBot {
             for (RaceRef x : races.racesOn(date)) if (x.meet == meet && x.rcNo == rc) race = x;
             if (race == null) return fail(label, "이 경주 데이터가 없습니다");
             label = date.substring(4, 6) + "/" + date.substring(6) + " " + race.meetName + " " + rc + "R";
-            ScreenshotReader.Reading r = reader.read(Collections.singletonList(new ScreenshotReader.Image(img, mime)),
-                    race.meetName, rc, race.names);
+            ScreenshotReader.Reading r = reader.read(imgs, race.meetName, rc, race.names);
             if (r.result) return fail(label, "결과 화면이 찍혔습니다");
             if (r.raceNoSeen != null && r.raceNoSeen != rc) return fail(label, "화면의 경주 번호가 " + r.raceNoSeen + "R 입니다 (다른 경주 화면)");
             Integer seenMeet = r.meetSeen == null ? null : meetOf(r.meetSeen);
             if (seenMeet != null && seenMeet != meet) return fail(label, "화면의 경마장이 " + r.meetSeen + " 입니다 (다른 경마장 화면)");
             if (r.odds.size() < 2) return fail(label, "배당을 2두 이상 읽지 못했습니다");
+            // 출전표 화면은 경주 번호가 스크롤로 가려질 수 있어 말 이름으로도 확인: 읽은 이름의 절반 넘게 맞아야 함
+            int seen = 0, match = 0;
+            for (Map.Entry<Integer, String> e : r.names.entrySet()) {
+                if (e.getValue() == null || e.getValue().trim().isEmpty()) continue;
+                seen++;
+                if (same(race.names.get(e.getKey()), e.getValue())) match++;
+            }
+            if (seen >= 2 && match * 2 <= seen) return fail(label, "화면의 말 이름이 이 경주 출전마와 다릅니다 (" + match + "/" + seen + "두 일치)");
             Hint hint = new Hint();
             hint.meet = meet; hint.rc = rc; hint.date = LocalDate.parse(date, DateTimeFormatter.BASIC_ISO_DATE);
             String msg = saveOdds(date, new Choice(race, "자동 캡처로 " + race.meetName + " " + rc + "R 를 찍었습니다."), r, hint, by);

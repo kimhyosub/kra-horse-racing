@@ -86,13 +86,14 @@ class ShotApiTest {
         for (int i = 0; i < odds.length; i++) r.odds.put(i + 1, odds[i]);
         when(reader.read(anyList(), eq("서울"), eq(7), anyMap())).thenReturn(r);
 
-        mvc.perform(multipart("/api/shot").file(png()).header(TOKEN, "test-shot-token").param("meet", "1").param("rc", "7"))
+        mvc.perform(multipart("/api/shot").file(png()).file(png()).header(TOKEN, "test-shot-token").param("meet", "1").param("rc", "7"))   // 맨 위 + 스크롤한 표
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
                 .andExpect(jsonPath("$.race", containsString("서울 7R")));
         List<DayInput> saved = inputs.findAll().stream().filter(x -> "auto:pc".equals(x.getCreatedBy())).collect(Collectors.toList());
         assertEquals(1, saved.size());
         verify(tg).sendMessage(eq(111L), contains("자동 캡처로 서울 7R"), isNull());
+        verify(reader).read(argThat(l -> l.size() == 2), eq("서울"), eq(7), anyMap());
     }
 
     @Test
@@ -108,6 +109,14 @@ class ShotApiTest {
                 .andExpect(jsonPath("$.message", containsString("6R")));
         assertEquals(before, inputs.count());
         verify(tg).sendMessage(eq(111L), contains("⚠️ 자동 캡처"), isNull());
+        // 경주 번호는 안 보이고 말 이름이 다른 경주 것이면 저장 안 함
+        ScreenshotReader.Reading other = new ScreenshotReader.Reading();
+        other.odds.put(1, 3.0); other.odds.put(2, 4.0); other.names.put(1, "없는말하나"); other.names.put(2, "없는말둘");
+        when(reader.read(anyList(), anyString(), eq(4), anyMap())).thenReturn(other);
+        mvc.perform(multipart("/api/shot").file(png()).header(TOKEN, "test-shot-token").param("meet", "1").param("rc", "4"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message", containsString("말 이름")));
+        assertEquals(before, inputs.count());
         mvc.perform(multipart("/api/shot").file(new MockMultipartFile("file", "a.txt", "text/plain", new byte[]{1}))
                         .header(TOKEN, "test-shot-token").param("meet", "1").param("rc", "5"))
                 .andExpect(status().isBadRequest());
