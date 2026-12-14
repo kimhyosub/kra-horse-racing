@@ -66,7 +66,7 @@ class GuideTest {
         org.junit.jupiter.api.Assertions.assertTrue(all.contains("<h1>가이드</h1>"));
         org.junit.jupiter.api.Assertions.assertTrue(all.contains("처음이라면 이 세 편부터"));
         all = all.substring(all.indexOf("class=\"guide-list\""));
-        int w = all.indexOf("/guide/weekly-2026-12-06"), a = all.indexOf("/guide/favorites-roi"), b = all.indexOf("/guide/how-to-read");
+        int w = all.indexOf("/guide/weekly-"), a = all.indexOf("/guide/favorites-roi"), b = all.indexOf("/guide/how-to-read");
         org.junit.jupiter.api.Assertions.assertTrue(w > 0 && w < a && a < b, "총평 → 분석 → 기초");
         org.junit.jupiter.api.Assertions.assertFalse(all.contains("/guide/weekly-2026-11-22\""), "전체에는 최신 주간 총평 한 편만");
         // 기초 가이드 탭: 읽는 순서(order), 분석 글은 없음
