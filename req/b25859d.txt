@@ -1,0 +1,14 @@
+== 2026-12-14 20:08:16 요청 b25859d (코드 ccfcbfe)
+
+$ weekly 2026-12-11
+Traceback (most recent call last):
+  File "/home/ubuntu/kra-horse-racing/kra-analysis/weekly_input.py", line 52, in <module>
+    fri = dt.datetime.strptime(args[0], '%Y%m%d').date()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/_strptime.py", line 554, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/_strptime.py", line 333, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '2026-12-11' does not match format '%Y%m%d'
+== 2026-12-14 20:08:16 요청 끝
