@@ -1,1 +1,1 @@
-py kra-analysis/site_check.py
+weekly 2026-12-11
