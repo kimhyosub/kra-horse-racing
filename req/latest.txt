@@ -1,7 +1,14 @@
-== 2026-12-07 20:50:51 요청 0acdb68 (코드 86f40a8)
+== 2026-12-14 20:08:16 요청 b25859d (코드 ccfcbfe)
 
-$ py kra-analysis/site_check.py
-/        GA4 있음 G-XWEM7SNK27 · 네이버 애널리틱스 없음 · 16,533바이트
-/about   GA4 있음 G-XWEM7SNK27 · 네이버 애널리틱스 없음 · 9,120바이트
-/stats   GA4 있음 G-XWEM7SNK27 · 네이버 애널리틱스 없음 · 122,130바이트
-== 2026-12-07 20:50:53 요청 끝
+$ weekly 2026-12-11
+Traceback (most recent call last):
+  File "/home/ubuntu/kra-horse-racing/kra-analysis/weekly_input.py", line 52, in <module>
+    fri = dt.datetime.strptime(args[0], '%Y%m%d').date()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/_strptime.py", line 554, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/_strptime.py", line 333, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '2026-12-11' does not match format '%Y%m%d'
+== 2026-12-14 20:08:16 요청 끝
