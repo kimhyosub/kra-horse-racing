@@ -3,6 +3,7 @@ package com.sub.gachima.web;
 import com.sub.gachima.service.RaceService;
 import com.sub.gachima.service.RaceService.RaceRef;
 import com.sub.gachima.service.ScreenshotReader;
+import com.sub.gachima.telegram.ShotWatch;
 import com.sub.gachima.telegram.TelegramBot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 자동 스크린샷 (PC + 안드로이드 폰, 출발 10분·3분 전) 용 API. 토큰(X-Gachima-Token) 으로만 쓴다.
+ * 자동 스크린샷 (PC + 안드로이드 폰, 출발 전) 용 API. 사진이 끊기면 ShotWatch 가 알린다. 토큰(X-Gachima-Token) 으로만 쓴다.
  *  - GET  /api/shot/schedule?date=YYYYMMDD : 그날 경주와 찍을 시각
  *  - POST /api/shot (file 1~4장, date, meet, rc) : 출전표(맨 위 경주 번호 + 스크롤한 단승 표) → 읽어서 당일 입력 저장
  * 토큰이 설정되지 않았으면(GACHIMA_SHOT_TOKEN 비어 있음) 둘 다 404.
@@ -36,15 +37,16 @@ public class ShotApiController {
 
     private final RaceService races;
     private final TelegramBot bot;
+    private final ShotWatch watch;
     private final byte[] token;
     private final List<Integer> minutes = new ArrayList<>();
     private final Clock clock;
 
-    public ShotApiController(RaceService races, TelegramBot bot,
+    public ShotApiController(RaceService races, TelegramBot bot, ShotWatch watch,
                              @Value("${gachima.shot.token:}") String token,
                              @Value("${gachima.shot.minutes:10,3}") String minutes,
                              Optional<Clock> clock) {
-        this.races = races; this.bot = bot;
+        this.races = races; this.bot = bot; this.watch = watch;
         this.token = token.trim().getBytes(StandardCharsets.UTF_8);
         for (String m : minutes.split("[,\\s]+")) if (!m.trim().isEmpty()) this.minutes.add(Integer.parseInt(m.trim()));
         this.clock = clock.orElse(Clock.system(KST));
@@ -112,6 +114,7 @@ public class ShotApiController {
         String d = date == null || date.isEmpty() ? today() : date;
         if (!d.matches("\\d{8}")) return ResponseEntity.badRequest().body(Collections.<String, Object>singletonMap("error", "date 는 YYYYMMDD"));
         String by = "auto:" + device.replaceAll("[^A-Za-z0-9_-]", "").substring(0, Math.min(16, device.replaceAll("[^A-Za-z0-9_-]", "").length()));
+        watch.received(d, meet, rc);
         TelegramBot.Shot s = bot.autoShot(imgs, d, meet, rc, by);
         log.info("자동 캡처 {} {}: {}", s.race, s.ok ? "저장" : "실패", s.message);
         Map<String, Object> out = new LinkedHashMap<>();

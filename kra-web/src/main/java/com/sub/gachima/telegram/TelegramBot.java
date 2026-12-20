@@ -228,8 +228,13 @@ public class TelegramBot {
 
     private Shot fail(String label, String why) {
         String msg = "⚠️ 자동 캡처 " + label + ": " + why + ". 필요하면 배당 화면을 직접 보내 주세요.";
-        if (tg.isEnabled()) for (Long chat : chats) safeSend(chat, msg);
+        tellAll(msg);
         return new Shot(false, label, why);
+    }
+
+    /** 허용 대화 모두에게 알림 (텔레그램이 꺼져 있으면 아무것도 안 함) */
+    void tellAll(String msg) {
+        if (tg.isEnabled()) for (Long chat : chats) safeSend(chat, msg);
     }
 
     private static String meetName(int meet) { return meet == 1 ? "서울" : meet == 2 ? "제주" : meet == 3 ? "부경" : meet == 4 ? "영천" : meet + "번 경마장"; }
