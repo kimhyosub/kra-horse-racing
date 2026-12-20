@@ -10,6 +10,7 @@
   3) 내린 폭(25·40·50%)과 인기마·비인기마별 3착 안·단승 적중과 회수율
   4) 처음 인기 1위였던 말의 배당이 오를 때 (오른 폭별, 1위 자리를 잃은 경우)
   5) 언제 내렸는가: 15→10분에 내린 말 vs 10→5분에 내린 말 (세 칸이 다 있는 경주만)
+  6) 배당이 오른 말(33%·50%·2배 이상)의 1착 비율과 예상, 마지막 인기 순위별 (+ 10→5분 30% 급등)
 - 기준값은 마지막 배당에서 만든 것: 우승 확률 = 1/배당 비율, 3착 안 = Harville + 보정(Top3Calib 와 같은 표).
 - 앞 절반 / 뒤 절반(경주일 기준)을 따로 보여 준다. 두 쪽에서 같은 방향이 아니면 믿지 않는다.
 """
@@ -244,6 +245,37 @@ def main():
         print('[%s]' % name)
         for gname, f in groups:
             print('  %-24s %s' % (gname, stat([h for h in part if f(h)])))
+    rise_win(hs, cut)
+
+
+def wstat(hs):
+    """말 수, 1착 실제(회·%) / 예상(회·% ±2표준편차), 단승 회수율(확정 배당)"""
+    n = len(hs)
+    if not n:
+        return '말 0'
+    w, e = sum(h['win'] for h in hs), sum(h['p'] for h in hs)
+    sd = math.sqrt(sum(h['p'] * (1 - h['p']) for h in hs))
+    paid = [h for h in hs if h['final']]
+    roi = sum(h['final'] for h in paid if h['win']) / len(paid) * 100 if paid else 0
+    return '말 %4d | 1착 %3d회 %4.1f%% (예상 %5.1f회 %4.1f%% ±%4.1f회) | 단승 회수율 %3.0f%%' % (
+        n, w, w / n * 100, e, e / n * 100, 2 * sd, roi)
+
+
+def rise_win(hs, cut):
+    print('\n== 6) 배당이 오른 말의 1착 비율 ==')
+    pops = [('전체', lambda h: True), ('마지막 1~3위', lambda h: h['lrank'] <= 3),
+            ('마지막 4~6위', lambda h: 4 <= h['lrank'] <= 6), ('마지막 7위 이하', lambda h: h['lrank'] >= 7)]
+    rises = [('33%↑', lambda h: h['ratio'] >= 1.33), ('50%↑', lambda h: h['ratio'] >= 1.5), ('2배↑', lambda h: h['ratio'] >= 2.0)]
+    for pn, pf in pops:
+        print('[%s]' % pn)
+        for gn, gf in rises:
+            a = [h for h in hs if pf(h) and gf(h)]
+            for name, part in (('전체', a), ('앞반', [h for h in a if h['date'] < cut]), ('뒤반', [h for h in a if h['date'] >= cut])):
+                print('  %-5s %s %s' % (gn if name == '전체' else '', name, wstat(part)))
+    print('[마지막 구간(10→5분)에서 30%↑ 급등, 세 칸 있는 경주]')
+    tri = [h for h in hs if all(h['o'])]
+    for pn, pf in pops:
+        print('  %-8s %s' % (pn, wstat([h for h in tri if pf(h) and h['o'][2] / h['o'][1] >= 1.3])))
 
 
 if __name__ == '__main__':
