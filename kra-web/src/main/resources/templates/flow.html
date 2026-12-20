@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>가치마 · 배당 흐름</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap&text=%EA%B0%80%EC%B9%98%EB%A7%88" media="print" onload="this.media='all'">
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="32x32">
+  <link rel="stylesheet" th:href="@{/css/gachima.css}">
+</head>
+<body>
+<div class="wrap flow">
+  <header th:replace="~{fragments :: topbar('관리 · 배당 흐름')}"></header>
+  <p class="hint">출발 15·10·5분 전 배당이 어떻게 움직였는지 봅니다. 주인만 보이는 화면입니다. <a th:href="@{/admin}">← 관리</a></p>
+
+  <h2 class="sec">이렇게 움직인 말은 3착 안에 얼마나 들었나</h2>
+  <p class="hint" th:text="|결과가 나온 ${p.races}경주. '배당 예상'은 마지막 배당만으로 계산한 3착 안 확률의 평균이라, '실제'가 이보다 높아야 흐름에 쓸모가 있습니다.|"></p>
+  <div class="scroll-x">
+    <table class="days stats flow-t">
+      <thead><tr><th>움직임</th><th>말</th><th>3착 안</th><th>실제</th><th>배당 예상</th><th>차이</th><th>판단</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${p.tallies}" th:classappend="${t.kind.name() == 'ALL'} ? 'total'">
+          <td><b th:text="${t.kind.label}"></b><small th:text="${t.kind.rule}"></small></td>
+          <td th:text="${t.n}"></td>
+          <td th:text="${t.hits}"></td>
+          <td th:text="${t.actualText}"></td>
+          <td th:text="${t.expectedText}"></td>
+          <td th:text="${t.diffText}"></td>
+          <td th:text="${t.verdict}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="sec">경주별 흐름</h2>
+  <p class="hint" th:if="${p.dates.isEmpty()}">아직 출발 25분 안에 저장된 배당이 없습니다.</p>
+  <p class="flow-days" th:unless="${p.dates.isEmpty()}">
+    <a th:each="d : ${p.dates}" th:href="@{/admin/flow(date=${d})}" th:text="${p.label(d)}" th:attr="aria-current=${d == p.date}"></a>
+  </p>
+  <section th:each="f : ${p.flows}" th:id="|r${f.meet}-${f.rcNo}|">
+    <h3 class="flow-h"><a th:href="@{|/r/${f.date}/${f.meet}/${f.rcNo}|(mode='day')}" th:text="|${f.meetName} ${f.rcNo}경주|"></a>
+      <small th:text="|${f.stTime} 출발${f.columns.size() < 2 ? ' · 배당이 한 번뿐이라 비교 전' : ''}|"></small></h3>
+    <div class="scroll-x">
+      <table class="days stats flow-t">
+        <thead><tr><th>말</th>
+          <th th:each="c : ${f.columns}" th:text="|${c.minutes}분 전|"></th>
+          <th>인기 순위</th><th>3착 안 예상</th><th>비슷하게 움직인 말의 기록</th><th th:if="${f.done}">결과</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${f.rows}" th:classappend="${r.up} ? 'up-row'">
+            <td><th:block th:replace="~{fragments :: cloth(${r.no})}"></th:block> <span th:text="${r.name}"></span></td>
+            <td th:each="o : ${r.odds}" th:text="${o == null} ? '-' : ${o}"></td>
+            <td th:classappend="${r.up} ? 'up'" th:text="|${r.up ? '▲ ' : (r.down ? '▼ ' : '')}${r.move}|"></td>
+            <td th:text="${r.expectedText}"></td>
+            <td th:text="${r.record == null} ? '' : (${r.record.n == 0} ? |${r.record.kind.label} · 기록 없음| : |${r.record.kind.label} · ${r.record.n}번 중 ${r.record.hits}번 (${r.record.actualText})|)"></td>
+            <td th:if="${f.done}" th:classappend="${r.hit} ? 'up'" th:text="${r.ordLabel}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>

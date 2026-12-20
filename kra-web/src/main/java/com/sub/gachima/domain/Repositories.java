@@ -24,6 +24,8 @@ public final class Repositories {
         Optional<DayInput> findFirstByRaceOrderByCreatedAtDescIdDesc(Race race);
         /** source: manual(직접 입력) / final(확정 최종 배당, 불러오기 때 자동) */
         Optional<DayInput> findFirstByRaceAndSourceOrderByCreatedAtDescIdDesc(Race race, String source);
+        /** 배당 흐름: 저장된 순서대로 전부 */
+        List<DayInput> findBySourceOrderByCreatedAtAscIdAsc(String source);
     }
 
     public interface PaperBetRepository extends JpaRepository<PaperBet, Long> {

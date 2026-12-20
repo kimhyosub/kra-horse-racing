@@ -32,7 +32,7 @@
       <a th:href="@{${base}(mode='pre')}" th:attr="aria-current=${mode == 'pre'}">전날 예상</a>
       <a th:href="@{${base}(mode='day')}" th:attr="aria-current=${mode == 'day'}">당일 분석</a>
     </div>
-    <nav class="sublinks" aria-label="자세히 보기"><a th:href="@{|${base}/score|}">점수표 ›</a><a th:href="@{|${base}/compare|}">말 비교 ›</a></nav>
+    <nav class="sublinks" aria-label="자세히 보기"><a th:href="@{|${base}/score|}">점수표 ›</a><a th:href="@{|${base}/compare|}">말 비교 ›</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/flow(date=${v.date})} + |#r${v.meet}-${v.rcNo}|">배당 흐름 ›</a></nav>
   </div>
 
   <!-- 전날 예상: 총평 → 순위와 그 근거 -->

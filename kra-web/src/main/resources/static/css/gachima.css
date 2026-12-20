@@ -1172,3 +1172,20 @@ h3.sec{font-size:16px;font-weight:800;margin:14px 2px 8px}
   .mw-t tbody th small{display:inline;margin-left:4px}
   .mw-t tbody th b{display:inline}
 }
+
+/* 배당 흐름 (주인 전용) */
+.scroll-x{overflow-x:auto;min-width:0}
+.flow{grid-template-columns:minmax(0,1fr)}
+.flow>section{min-width:0}
+table.days.stats.flow-t{min-width:0}
+table.days.flow-t th,table.days.flow-t td{padding:7px 8px;font-size:13px}
+table.days.flow-t th:first-child,table.days.flow-t td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+table.days.flow-t tr.up-row td:first-child,table.days.flow-t tr.total td:first-child{background:var(--value-soft)}
+@media (max-width:520px){table.days.stats.flow-t td small{white-space:normal;min-width:7em}}
+table.days.flow-t td small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+table.days.flow-t tr.up-row td{background:var(--value-soft)}
+.flow-h{margin:14px 0 6px;font-size:15px}
+.flow-h small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.flow-days{display:flex;gap:6px;overflow-x:auto}
+.flow-days a{flex:0 0 auto;display:flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:13px}
+.flow-days a[aria-current="true"]{background:var(--ink);color:var(--paper)}
