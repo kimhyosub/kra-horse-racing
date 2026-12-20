@@ -67,7 +67,10 @@ public class CollectService {
                         if (items.isEmpty() && !d.isBefore(LocalDate.now())) { s.emptyDays++; continue; }
                         // 이미 받아 둔 파일보다 적게 오면(장애로 빈 응답·일부만 응답) 덮어쓰지 않는다
                         int had = store.count(api, meet, d);
-                        if (had > 0 && items.size() < had) {
+                        // 예외: 확정배당은 경주 전·중에 받은 파일이 더 클 수 있다(취소마 조합 포함). 그 파일이 아직 확정 전
+                        // (경주일까지 저장)이면, 전부 받은 응답(fetchAll 이 총건수 확인)은 행이 적어도 덮어쓴다
+                        boolean preRaceOdds = "all-odds".equals(api) && !items.isEmpty() && !store.isFinal(api, meet, d);
+                        if (had > 0 && items.size() < had && !preRaceOdds) {
                             s.failed++;
                             log.warn("[{}] meet{} {} → {}행만 와서 기존 {}행을 유지합니다 (서버 장애로 보임, 나중에 다시 받음)", api, meet, d, items.size(), had);
                             continue;

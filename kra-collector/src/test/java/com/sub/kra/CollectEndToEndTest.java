@@ -102,6 +102,26 @@ class CollectEndToEndTest {
         assertEquals(1, s.saved);                            // 5/1(빈 날)만 저장, 5/2 도중 한도
     }
 
+    /** 경주 전에 받은 확정배당이 최종본보다 행이 많아도, 경주 뒤에 받은 것으로 바꾼다 (다른 API 는 기존 유지) */
+    @Test void finalOddsReplaceBiggerPreRaceFile(@TempDir Path dir) throws Exception {
+        ObjectMapper om = new ObjectMapper();
+        KraProperties p = props(dir);
+        p.setFrom("2026-05-02"); p.setTo("2026-05-02");
+        p.getApis().put("all-odds", p.getApis().get("race-result"));
+        RawStore store = new RawStore(p, om);
+        java.time.LocalDate d = java.time.LocalDate.of(2026, 5, 2);
+        java.util.List<com.fasterxml.jackson.databind.JsonNode> five = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) five.add(om.readTree("{\"chulNo\":" + i + "}"));
+        for (String api : new String[]{"race-result", "all-odds"}) {
+            store.save(api, 1, d, five);
+            store.file(api, 1, d).setLastModified(java.sql.Timestamp.valueOf("2026-05-01 21:40:00").getTime());
+        }
+        CollectService.Summary s = new CollectService(p, new KraApiClient(p, om), store).run();
+        assertEquals(3, store.count("all-odds", 1, d));
+        assertEquals(5, store.count("race-result", 1, d));
+        assertEquals(1, s.failed);
+    }
+
     /** 서버 장애로 빈 응답·일부만 온 경우: 이미 받아 둔 파일을 덮어쓰지 않고, 일부만 받은 것은 저장하지 않는다 */
     @Test void keepsExistingDataWhenServerReturnsLess(@TempDir Path dir) throws Exception {
         ObjectMapper om = new ObjectMapper();
