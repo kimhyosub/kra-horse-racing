@@ -8,6 +8,8 @@
 - 1) 마지막 사진 → 확정 배당: 같은 방향으로 더 가는가
   2) ★ 모의 기록을 흐름별로 (단승, 확정 배당 정산)
   3) 내린 폭(25·40·50%)과 인기마·비인기마별 3착 안·단승 적중과 회수율
+  4) 처음 인기 1위였던 말의 배당이 오를 때 (오른 폭별, 1위 자리를 잃은 경우)
+  5) 언제 내렸는가: 15→10분에 내린 말 vs 10→5분에 내린 말 (세 칸이 다 있는 경주만)
 - 기준값은 마지막 배당에서 만든 것: 우승 확률 = 1/배당 비율, 3착 안 = Harville + 보정(Top3Calib 와 같은 표).
 - 앞 절반 / 뒤 절반(경주일 기준)을 따로 보여 준다. 두 쪽에서 같은 방향이 아니면 믿지 않는다.
 """
@@ -132,6 +134,7 @@ def build(data):
         if not ran:
             continue
         keys = sorted(pick)
+        byb = {b: pick[b][1] for b in pick}
         first, (lm, last) = pick[keys[0]][1], pick[keys[-1]]
         lastmin[rid] = lm
         common = set(first) & set(last)
@@ -145,6 +148,7 @@ def build(data):
                 rid=rid, date=r['race_date'], key=(r['race_date'], int(r['meet']), int(r['rc_no']), no),
                 first=first[no], last=last[no], final=float(final) if final else None,
                 erank=rank(first, no), lrank=rank(last, no), ratio=last[no] / first[no],
+                o=[byb[b].get(no) if b in byb else None for b in (0, 1, 2)],
                 p=1 / last[no] / total, q=q[no], win=ords[no] == 1, top=ords[no] <= 3))
     return horses, lastmin
 
@@ -213,6 +217,33 @@ def main():
             print('[%s · %s]' % (pname, name))
             for gname, f in groups:
                 print('  %-10s %s' % (gname, stat([h for h in part if f(h)])))
+
+
+    print('\n== 4) 처음 인기 1위였던 말의 배당이 오를 때 ==')
+    fav = [h for h in hs if h['erank'] == 1]
+    groups = [('처음 1위 전체', lambda h: True), ('15% 이상 오름', lambda h: h['ratio'] >= 1.15),
+              ('33% 이상 오름', lambda h: h['ratio'] >= 1.33), ('1위 자리를 잃음', lambda h: h['lrank'] >= 2),
+              ('1위 자리 지킴', lambda h: h['lrank'] == 1), ('1위 지키며 내림', lambda h: h['lrank'] == 1 and h['ratio'] <= 0.9)]
+    for name, part in halves(fav, cut):
+        print('[%s]' % name)
+        for gname, f in groups:
+            print('  %-12s %s' % (gname, stat([h for h in part if f(h)])))
+
+    print('\n== 5) 언제 내렸는가 (15·10·5분 세 칸이 다 있는 경주) ==')
+    tri = [h for h in hs if all(x for x in h['o'])]
+    print('세 칸이 다 있는 말 %d (경주 %d)' % (len(tri), len({h['rid'] for h in tri})))
+    for h in tri:
+        h['r1'], h['r2'] = h['o'][1] / h['o'][0], h['o'][2] / h['o'][1]
+    groups = [('일찍 내림(15→10 ≤0.85, 10→5 >0.92)', lambda h: h['r1'] <= 0.85 and h['r2'] > 0.92),
+              ('늦게 내림(10→5 ≤0.85, 15→10 >0.92)', lambda h: h['r2'] <= 0.85 and h['r1'] > 0.92),
+              ('계속 내림(둘 다 ≤0.92)', lambda h: h['r1'] <= 0.92 and h['r2'] <= 0.92),
+              ('일찍 올라감(15→10 ≥1.18, 10→5 <1.09)', lambda h: h['r1'] >= 1.18 and h['r2'] < 1.09),
+              ('늦게 올라감(10→5 ≥1.18, 15→10 <1.09)', lambda h: h['r2'] >= 1.18 and h['r1'] < 1.09),
+              ('모든 말', lambda h: True)]
+    for name, part in halves(tri, cut):
+        print('[%s]' % name)
+        for gname, f in groups:
+            print('  %-24s %s' % (gname, stat([h for h in part if f(h)])))
 
 
 if __name__ == '__main__':
