@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.url=jdbc:h2:mem:public;DB_CLOSE_DELAY=-1",
         "gachima.import-dir=target/test-import-public",
         "gachima.auto-import=false",
+        "gachima.ads.client=",   // 서버 환경변수에 ID가 있어도 '없을 때'를 시험
         "gachima.login.user=sub",
         "gachima.login.password=test-pass-123"})
 @AutoConfigureMockMvc
