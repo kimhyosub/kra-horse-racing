@@ -1,7 +1,7 @@
 """주간 총평 재료: 금·토·일 일간 총평 본문과 검증 리포트(/stats) 글을 텍스트로 뽑는다 (서버에서)
 
   python3 kra-analysis/weekly_input.py [금요일 YYYYMMDD] [--full]
-날짜를 안 주면 가장 최근 지난 금요일. 기본은 짧게(하루 1,600자, 검증 리포트는 ★·회수율 줄만) — 채팅에 붙여 넣기 좋게.
+날짜를 안 주면 가장 최근 지난 금요일. 기본은 짧게(하루 3,500자, 검증 리포트는 ★·회수율 줄만) — 채팅에 붙여 넣기 좋게.
 """
 import datetime as dt, re, sys, urllib.request
 from html.parser import HTMLParser
@@ -59,11 +59,11 @@ for i in range(3):
     k = txt.find('총평')
     txt = txt[max(0, k - 40):] if k >= 0 else txt
     print(f'\n===== {d} =====')
-    if FULL or len(txt) <= 1600:
+    if FULL or len(txt) <= 3500:
         print(txt)
     else:
-        print(txt[:1600] + ' …(생략)')
-        k = txt.find('\n가치마는')   # 잘려도 가치마 성적 줄은 꼭
+        print(txt[:3500] + ' …(생략)')
+        k = txt.find('\n가치마 성적표')   # 잘려도 가치마 성적 줄은 꼭
         if k >= 0: print(txt[k:k + 300].strip())
 st = page('/stats')
 print('\n===== 검증 리포트 =====')
