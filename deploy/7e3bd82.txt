@@ -1,0 +1,7 @@
+== 2026-12-22 19:31:47 자동 배포 7e3bd82: 조교(훈련) 기록 받기 training_fetch.py (소속조훈련정보 API49)
+   지금 3099565 테스트: 새 가이드 pre-odds 해시 등록
+   + 7e3bd82 조교(훈련) 기록 받기 training_fetch.py (소속조훈련정보 API49)
+== 2026-12-22 19:31:47 배포
+== git merge 7e3bd82a0eb7b280d184de0b419de96a345bddfd
+== 반영 끝: 7e3bd82 조교(훈련) 기록 받기 training_fetch.py (소속조훈련정보 API49)
+== ✅ 2026-12-22 19:31:47 배포 끝
