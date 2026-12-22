@@ -1,0 +1,7 @@
+== 2026-12-22 20:00:44 자동 배포 88a6ac0: 조교 기록 시험 pre_training_test.py, 명함 600dpi 인쇄 파일
+   지금 7e3bd82 조교(훈련) 기록 받기 training_fetch.py (소속조훈련정보 API49)
+   + 88a6ac0 조교 기록 시험 pre_training_test.py, 명함 600dpi 인쇄 파일
+== 2026-12-22 20:00:44 배포
+== git merge 88a6ac03cbc75e2e97bcb38f073302794a11c6a1
+== 반영 끝: 88a6ac0 조교 기록 시험 pre_training_test.py, 명함 600dpi 인쇄 파일
+== ✅ 2026-12-22 20:00:44 배포 끝
