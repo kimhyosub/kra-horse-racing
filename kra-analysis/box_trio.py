@@ -1,6 +1,6 @@
 """삼복승 박스 지난 경주 검증: 출전 N두 경주에서 인기 상위 k두를 삼복승 박스로 샀다면
 
-  python3 kra-analysis/box_trio.py /srv/kra-data/race-result.csv /srv/kra-data/raw [두수 9] [박스 5] [1조합 금액 300]
+  python3 kra-analysis/box_trio.py /srv/kra-data/race-result.csv /srv/kra-data/raw [두수 9] [박스 5 또는 3-7] [1조합 금액 300]
 
 - 박스에 넣는 말: 단승 확정 배당 순위 상위 k두 (인기 1~k위). 확정 배당은 경주 뒤에 정해지므로
   실제로 살 때(마감 전 배당)와 순위가 조금 다를 수 있다 — 대략적인 기준선.
@@ -17,7 +17,9 @@ import kra_features as K
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/srv/kra-data/race-result.csv'
 RAW = sys.argv[2] if len(sys.argv) > 2 else '/srv/kra-data/raw'
 N = int(sys.argv[3]) if len(sys.argv) > 3 else 9
-BOX = int(sys.argv[4]) if len(sys.argv) > 4 else 5
+_b = sys.argv[4] if len(sys.argv) > 4 else '5'   # '5' = 인기 1~5위, '3-7' = 인기 3~7위
+LO, HI = (int(v) for v in _b.split('-')) if '-' in _b else (1, int(_b))
+BOX = HI - LO + 1
 UNIT = int(sys.argv[5]) if len(sys.argv) > 5 else 300
 NAME = {1: '서울', 2: '제주', 3: '부경', 4: '영천'}
 COMBOS = math.comb(BOX, 3)
@@ -63,7 +65,7 @@ for rk, g in H.groupby('rk'):
     od = to.get((rc, trio))
     if od is None:
         continue
-    top = set(int(x) for x in g.sort_values('winOdds')['chulNo'].values[:BOX])
+    top = set(int(x) for x in g.sort_values('winOdds')['chulNo'].values[LO - 1:HI])
     hit = set(trio) <= top
     fav_rank = sorted(g['winOdds'].rank(method='first')[g['chulNo'].isin(trio)].astype(int))
     rows.append({'meet': meet, 'date': g['date'].iloc[0], 'hit': hit, 'odds': od,
@@ -74,7 +76,7 @@ if D.empty:
 
 cost = D['cost'].sum(); ret = D['ret'].sum()
 r = D['ret'] / D['cost']
-print(f'출전 {N}두 경주 · 인기 상위 {BOX}두 삼복승 박스 ({COMBOS}조합 × {UNIT:,}원 = 경주당 {COMBOS * UNIT:,}원)')
+print(f'출전 {N}두 경주 · 인기 {LO}~{HI}위 {BOX}두 삼복승 박스 ({COMBOS}조합 × {UNIT:,}원 = 경주당 {COMBOS * UNIT:,}원)')
 print(f'기간 {D["date"].min().date()} ~ {D["date"].max().date()} · 삼복승 확정 배당이 있는 {len(D):,}경주\n')
 print(f'  적중        {D["hit"].sum():,}경주 / {len(D):,}경주 = {D["hit"].mean():.1%}')
 print(f'  산 돈       {cost:,.0f}원')
