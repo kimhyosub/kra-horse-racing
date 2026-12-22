@@ -35,7 +35,7 @@ def trio_odds(meet, date):
         if os.path.exists(p):
             try:
                 for x in json.load(open(p, encoding='utf-8')):
-                    if str(x.get('pool', '')).strip() != '삼복승':
+                    if str(x.get('pool', '')).strip() not in ('삼복승', '삼복승식'):
                         continue
                     try:
                         rc = int(float(x['rcNo'])); od = float(x['odds'])
