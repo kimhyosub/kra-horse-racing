@@ -1,0 +1,5 @@
+== 2026-12-22 12:14:26 요청 b59c0e4 (코드 779fc45)
+
+$ py kra-analysis/box_trio.py /srv/kra-data/race-result.csv /srv/kra-data/raw 9 5 300
+계산할 경주가 없습니다 (all-odds 원본 확인)
+== 2026-12-22 12:14:42 요청 끝
