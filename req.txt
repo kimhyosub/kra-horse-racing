@@ -1,1 +1,1 @@
-py kra-analysis/box_trio.py /srv/kra-data/race-result.csv /srv/kra-data/raw 9 5 300
+py kra-analysis/box_trio.py /srv/kra-data/race-result.csv /srv/kra-data/raw 9 3-7 300
