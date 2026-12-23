@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="utf-8">
-  <th:block th:replace="~{fragments :: seo('가치마 소개 · 무료 경마 예상·분석 베타 | 가치마', '가치마는 서울(과천)·부산경남·제주 경마의 전날 예상 순위와 당일 배당으로 다시 계산한 가치마(★) · 요인별 점수표, 공개 모의 장부와 성적을 무료로 보여주는 경마 분석 베타 서비스입니다.')}"></th:block>
+  <th:block th:replace="~{fragments :: seo('가치마 소개 · 무료 경마 예상·분석 | 가치마', '가치마는 서울(과천)·부산경남·제주 경마의 전날 예상 순위와 당일 배당으로 다시 계산한 가치마(★) · 요인별 점수표, 공개 모의 장부와 성적을 무료로 보여주는 경마 분석 서비스입니다.')}"></th:block>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <!-- 로고 글꼴: "가치마" 세 글자만 받아 오고, 화면 그리기를 막지 않게 -->
@@ -82,7 +82,7 @@
       <li>경주·성적·확정 배당은 공공데이터포털의 한국마사회 공개 API에서 받습니다. 데이터가 늦거나 틀릴 수 있으며, 공식 결과는 한국마사회 발표를 따르세요.</li>
       <li>당일 분석은 경주 전 배당이 반영된 경주만 계산됩니다. 배당은 마감 직전까지 바뀌므로 화면의 숫자와 실제 확정 배당이 다를 수 있습니다.</li>
       <li>모델이 무엇을 얼마나 보는지는 <a th:href="@{/model}">모델 가중치</a>에 그대로 공개합니다.</li>
-      <li>베타 기간에는 화면과 계산 방식이 예고 없이 바뀔 수 있습니다.</li>
+      <li>화면과 계산 방식은 개선하면서 예고 없이 바뀔 수 있습니다.</li>
     </ul>
   </section>
 

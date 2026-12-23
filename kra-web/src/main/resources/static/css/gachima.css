@@ -345,7 +345,6 @@ table.pk-tt td{padding:5px 6px}
 .hint.warn{color:var(--ink);background:var(--value-soft);border-radius:10px;padding:8px 12px}
 
 /* ---------- 공개 베타 ---------- */
-.logo b .beta{font:700 11.5px var(--body);font-style:normal;vertical-align:4px;margin-left:5px;padding:2px 6px;border-radius:999px;background:var(--value);color:#1b1400;letter-spacing:0}
 .foot{max-width:none;display:grid;gap:10px;margin-top:10px;padding:14px 2px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.65;color:var(--muted)}
 .foot p{margin:0}
 .foot b{color:var(--ink);font-weight:700;margin-right:4px}
