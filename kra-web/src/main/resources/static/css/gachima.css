@@ -137,7 +137,7 @@ table.days.stats.ledger tr.ref td{color:var(--muted)}
 .pc.top .pc-rank{background:var(--model);color:#fff}
 .pc-name{min-width:0}
 .pc-name b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-name small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-name small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc-p{text-align:right}
 .pc-p b{display:block;font:700 18px var(--num);color:var(--model)}
 .pc-p .bar{display:block;height:5px;border-radius:3px;background:var(--bg);margin-top:4px;overflow:hidden}
@@ -503,6 +503,8 @@ a.btn{text-decoration:none;display:inline-block}
 .rp-legend i{display:inline-block;width:16px;height:3px;border-radius:2px}
 .rp-legend .s-pre i{background:var(--model)} .rp-legend .s-day i{background:repeating-linear-gradient(90deg,var(--model) 0 3px,transparent 3px 6px);opacity:.8} .rp-legend .s-fav i{background:var(--mkt)}
 .rp-note{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.rp-note b{color:var(--ink)}
+.rp-note .rp-more{display:block;margin-top:4px}
 .rp-races{display:grid}
 .rp-race{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:10px;padding:11px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .rp-race:first-child{border-top:0}
@@ -619,7 +621,7 @@ a.btn{text-decoration:none;display:inline-block}
 .hm-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .hm-row:hover{background:var(--bg)}
 .hm-rc b{display:block;font:700 15px var(--num)}
-.hm-rc small{color:var(--muted);font:500 12px var(--num)}
+.hm-rc small{color:var(--muted);font:500 13px var(--num)}
 .hm-pick{display:flex;flex-direction:column;gap:4px;min-width:0}
 .hm-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .hm-name b{font-size:15px}
@@ -628,7 +630,7 @@ a.btn{text-decoration:none;display:inline-block}
 .hm-bar{height:6px;border-radius:999px;background:var(--bg);overflow:hidden;max-width:220px}
 .hm-bar i{display:block;height:100%;background:var(--mkt);border-radius:999px}
 .hm-bar i.clear{background:var(--model)}
-.hm-pick small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-pick small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-p{text-align:right;display:flex;flex-direction:column;gap:2px}
 .hm-p b{font:700 17px var(--num)}
 .hm-p small{font-size:12px;color:var(--muted)}
@@ -937,6 +939,7 @@ details.howto[open]{display:grid;gap:4px}
 .hm-st-x{font-size:12.5px;font-weight:700;color:var(--muted)}
 .hm-st.done .hm-st-h b{color:var(--ink)}
 /* 전광판: 당일 1~3위와 ★ 줄 나눔 */
+.tote>div.res{border-radius:0;background:var(--board);color:inherit;font-size:inherit;font-weight:inherit}
 .tote .sv{border-top:1px solid #ffffff26;padding-top:6px;font-family:var(--body);color:var(--board-muted)}
 .tote .sv b{color:var(--value);font:800 13px var(--num)}
 @media (max-width:640px){.tote .sv{grid-column:2}}
@@ -970,6 +973,7 @@ details.howto[open]{display:grid;gap:4px}
 /* 경주 없는 날 안내 */
 .hm-off{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
 .hm-off b{display:block;font-size:15px;margin-bottom:4px}
+.home .hm-off{border-color:var(--value);background:var(--value-soft,var(--paper))}
 .hm-off p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
 .cp-rg{flex:none;font-style:normal;font:600 11.5px var(--body);color:var(--muted);margin-left:4px;white-space:nowrap}
 /* 가이드 목록: 그림 없는 글도 같은 크기 앞머리, 처음 온 사람 입구 */

@@ -50,7 +50,8 @@
         <b th:if="${t != null}" th:text="|적중 ${t.finWin}/${t.finN}|">-</b><b th:if="${t == null}">-</b>
         <span th:if="${t != null}" th:text="|회수율 ${t.finRoi}|"></span></div>
     </div>
-    <p class="rp-note">모의 장부는 출발 전 마지막 배당의 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공식 기록입니다. 사후 검증은 출발 전 입력이 없던 경주까지 확정 배당으로 다시 계산한 값이라 건수가 더 많습니다. 회수율 100%는 기록한 단위만큼 그대로 돌아왔다는 뜻입니다. 건수가 적을 때는 몇 건의 큰 배당에 크게 흔들려서, 300건 전에는 결론을 내리지 않습니다.</p>
+    <p class="rp-note">출발 전 마지막 배당의 ★ 를 단승 1단위로 기록하고 확정 배당으로 정산한 공식 기록입니다. <b>건수가 적을 때는 몇 건의 큰 배당에 크게 흔들려서, 300건 전에는 결론을 내리지 않습니다.</b></p>
+    <details class="rp-fold"><summary>사후 검증과 회수율 읽는 법</summary><p class="rp-note">사후 검증은 출발 전 입력이 없던 경주까지 확정 배당으로 다시 계산한 값이라 건수가 더 많습니다. 회수율 100%는 기록한 단위만큼 그대로 돌아왔다는 뜻입니다.</p></details>
   </section>
 
   <!-- 시장과 비교 · 확률 보정 -->
@@ -69,8 +70,8 @@
     </div>
     <p class="rp-note" th:with="v=${rp.versus}">
       <b th:text="${v.verdict}"></b>
-      <span th:text="|두 1위가 같은 말인 경주가 ${v.sameRate}이고, 다른 ${v.diff}경주에서는 가치마 1위만 이긴 경주 ${v.oursOnly}번 · 배당 1위만 이긴 경주 ${v.marketOnly}번입니다.|"></span>
-      <span th:text="|과거 2년(3,969경주) 우승률은 모델 1위 ${v.backOurs} · 배당 1위 ${v.backMarket}로 거의 같았고, 계속 샀을 때 단승 회수율은 ${v.backOursRoi} · ${v.backMarketRoi}였습니다.|"></span>
+      <span class="rp-more" th:text="|두 1위가 같은 말인 경주가 ${v.sameRate}이고, 다른 ${v.diff}경주에서는 가치마 1위만 이긴 경주 ${v.oursOnly}번 · 배당 1위만 이긴 경주 ${v.marketOnly}번입니다.|"></span>
+      <span class="rp-more" th:text="|과거 2년(3,969경주) 우승률은 모델 1위 ${v.backOurs} · 배당 1위 ${v.backMarket}로 거의 같았고, 계속 샀을 때 단승 회수율은 ${v.backOursRoi} · ${v.backMarketRoi}였습니다.|"></span>
       1위를 맞히는 것만으로는 배당 1위를 크게 넘기 어렵다는 뜻이라, 가치마는 우승 확률보다 <a th:href="@{/guide/expected-value}">기대값(★)</a>을 기준으로 삼습니다.
     </p>
     <p class="rp-model">

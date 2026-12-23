@@ -25,6 +25,11 @@
   <header th:replace="~{fragments :: topbar('전날 예상하고 당일 배당으로 다시 읽는 경마 분석')}"></header>
   <main>
 
+  <section class="hm-off" th:if="${h.nextDayLabel != null}">
+    <b th:text="|지금은 경주가 없는 날 · 다음 경주일은 보통 ${h.nextDayLabel}|">지금은 경주가 없는 날 · 다음 경주일은 보통 12월 11일 (금)</b>
+    <p>전날 예상은 그 전날 밤에, 당일 분석은 당일 배당이 들어오면 올라옵니다. 아래는 지난 경주일 기록입니다.</p>
+  </section>
+
   <section class="hm-hero">
     <small th:text="${h.upcoming} ? '다가오는 경주일' : '최근 경주일'">다가오는 경주일</small>
     <h1 th:text="${h.label}">2026년 11월 27일 (금)</h1>
@@ -36,11 +41,6 @@
     </div>
   </section>
 
-  <section class="hm-off" th:if="${h.nextDayLabel != null}">
-    <b>지금은 경주가 없는 날입니다</b>
-    <p><span th:text="|다음 경주일은 보통 ${h.nextDayLabel}입니다.|">다음 경주일은 보통 12월 11일 (금)입니다.</span>
-      전날 예상은 그 전날 밤에, 당일 분석은 경주 당일 배당이 들어오면 올라옵니다. 아래는 지난 경주일 기록입니다.</p>
-  </section>
 
   <section class="hm-stars" th:with="sr=${h.starRows}" th:unless="${#lists.isEmpty(sr)}">
     <header><h2>오늘의 ★</h2><a th:href="@{/guide/expected-value}">★ 란?</a></header>
